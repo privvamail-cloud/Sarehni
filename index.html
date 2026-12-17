@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-t="violet">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
@@ -9,17 +9,62 @@
   :root{
     --bg:#0d0b14; --panel:#151222; --panel2:#1d1930; --line:#2a2440;
     --txt:#efeaf7; --dim:#948cae; --a1:#8b5cf6; --a2:#ec4899;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(139,92,246,.20), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(236,72,153,.16), transparent 65%);
+    --blur:0px;
+  }
+  html[data-t="glass"]{
+    --bg:#eef1fb; --panel:rgba(255,255,255,.60); --panel2:rgba(255,255,255,.74);
+    --line:rgba(146,156,196,.42); --txt:#1c1b2e; --dim:#6d6c88; --a1:#7c9bff; --a2:#b892ff;
+    --bgimg:radial-gradient(700px 500px at 80% -10%, #cdd8ff, transparent 62%),
+            radial-gradient(700px 500px at 10% 110%, #f3d4ff, transparent 62%);
+    --blur:16px;
+  }
+  html[data-t="ocean"]{
+    --bg:#071426; --panel:#0d1f36; --panel2:#123055; --line:#1b3f6b;
+    --txt:#e6f1ff; --dim:#7ea2c7; --a1:#3b82f6; --a2:#06b6d4;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(59,130,246,.24), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(6,182,212,.18), transparent 65%);
+  }
+  html[data-t="mint"]{
+    --bg:#06120e; --panel:#0c1f18; --panel2:#122b22; --line:#1b3d30;
+    --txt:#e8fff5; --dim:#7fb6a0; --a1:#10b981; --a2:#84cc16;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(16,185,129,.22), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(132,204,22,.16), transparent 65%);
+  }
+  html[data-t="rose"]{
+    --bg:#16060b; --panel:#230a12; --panel2:#2e0f1a; --line:#43152a;
+    --txt:#ffe9f0; --dim:#c08a9d; --a1:#f43f5e; --a2:#fb923c;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(244,63,94,.22), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(251,146,60,.16), transparent 65%);
+  }
+  html[data-t="gold"]{
+    --bg:#100d06; --panel:#1c1710; --panel2:#262017; --line:#3a2f1d;
+    --txt:#fdf6e3; --dim:#b3a178; --a1:#d4af37; --a2:#f5c86b;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(212,175,55,.20), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(245,200,107,.14), transparent 65%);
+  }
+  html[data-t="noir"]{
+    --bg:#0a0a0c; --panel:#141417; --panel2:#1c1c21; --line:#2a2a31;
+    --txt:#f2f2f5; --dim:#8f8f9c; --a1:#6b7280; --a2:#a1a1aa;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(255,255,255,.07), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(255,255,255,.05), transparent 65%);
+  }
+  html[data-t="mystic"]{
+    --bg:#050b12; --panel:#0a1520; --panel2:#0f1f2e; --line:#1b3346;
+    --txt:#dff3ff; --dim:#7d9db3; --a1:#0f766e; --a2:#312e81;
+    --bgimg:radial-gradient(700px 420px at 80% -10%, rgba(49,46,129,.30), transparent 65%),
+            radial-gradient(700px 420px at 10% 110%, rgba(15,118,110,.22), transparent 65%);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;min-height:100%}
   body{
-    background:
-      radial-gradient(700px 420px at 80% -10%, rgba(139,92,246,.20), transparent 65%),
-      radial-gradient(700px 420px at 10% 110%, rgba(236,72,153,.16), transparent 65%),
-      var(--bg);
+    background-image:var(--bgimg); background-color:var(--bg);
+    background-attachment:fixed;
     color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
     display:flex;justify-content:center;min-height:100dvh;
+    transition:background-color .3s, color .3s;
   }
   .wrap{width:100%;max-width:470px;padding:22px 18px 40px;display:flex;flex-direction:column}
   .hide{display:none !important}
@@ -28,7 +73,7 @@
     width:76px;height:76px;border-radius:26px;margin:26px auto 14px;
     background:linear-gradient(145deg,var(--a1),var(--a2));
     display:flex;align-items:center;justify-content:center;
-    box-shadow:0 16px 40px rgba(139,92,246,.35);
+    box-shadow:0 16px 40px rgba(0,0,0,.28);
   }
   h1{font-size:30px;margin:0 0 8px;text-align:center;letter-spacing:.5px}
   .sub{color:var(--dim);font-size:14.5px;line-height:1.8;text-align:center;margin:0 auto 26px;max-width:330px}
@@ -55,62 +100,95 @@
   .err{color:#ff8fa8;font-size:13.5px;margin-top:12px;text-align:center;min-height:18px}
   .ok{color:#7ee2b0}
 
-  /* inbox */
-  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-  .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
-      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:0 0 auto}
+  /* top */
+  .top{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;
+      flex:0 0 auto;background-size:cover;background-position:center;color:#fff;overflow:hidden}
   .top h2{font-size:17px;margin:0}
   .top .u{font-size:12.5px;color:var(--dim);direction:ltr;text-align:right}
-  .top .out{margin-inline-start:auto;font-size:12.5px;color:var(--dim);background:none;border:0;width:auto;padding:6px;cursor:pointer}
+  .top .actions{margin-inline-start:auto;display:flex;gap:6px}
+  .top .ic{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:38px;height:38px;
+      padding:0;margin:0;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--txt)}
+  .top .ic.tx{width:auto;padding:0 12px;font-size:12.5px;color:var(--dim);font-weight:600}
 
-  .linkbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}
+  .linkbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px;
+      backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
   .linkbox .lbl{font-size:12.5px;color:var(--dim);margin-bottom:8px}
   .linkbox .url{
-    direction:ltr;text-align:left;font-size:12.5px;color:#c9bdf5;word-break:break-all;
+    direction:ltr;text-align:left;font-size:12.5px;color:var(--a1);word-break:break-all;
     background:var(--panel2);border-radius:12px;padding:11px 12px;line-height:1.5;
   }
   .row{display:flex;gap:8px;margin-top:10px}
   .row button{flex:1;margin:0;padding:11px;font-size:13.5px;border-radius:12px}
 
   .count{font-size:13px;color:var(--dim);margin:0 0 12px}
-  .msg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;position:relative}
-  .msg .txt{font-size:15px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;padding-inline-end:22px}
+  .msg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;
+      position:relative;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  .msg .txt{font-size:15px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word}
   .msg .when{font-size:11px;color:var(--dim);margin-top:9px}
-  .msg .del{position:absolute;top:11px;left:12px;background:none;border:0;color:#5d5478;font-size:16px;width:auto;padding:4px;margin:0;cursor:pointer}
-  .msg .del:active{color:#ff8fa8}
   .empty{text-align:center;color:var(--dim);font-size:14px;line-height:2;padding:44px 20px}
   .spinner{text-align:center;color:var(--dim);font-size:14px;padding:34px}
 
-  /* public send page */
+  /* send page */
   .who{text-align:center;margin:22px 0 4px;font-size:15px;color:var(--dim)}
   .who b{color:var(--txt);font-size:19px;display:block;margin-top:8px}
   .sent{text-align:center;padding:40px 10px}
   .sent .big{font-size:46px;line-height:1;margin-bottom:16px}
   .sent h3{margin:0 0 10px;font-size:21px}
   .sent p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 6px}
-  .foot{text-align:center;color:#5d5478;font-size:11.5px;margin-top:30px}
+  .foot{text-align:center;color:var(--dim);font-size:11.5px;margin-top:30px;opacity:.75}
   .anonrow{display:flex;align-items:center;gap:11px;margin-top:14px;background:var(--panel2);
     border:1px solid var(--line);border-radius:15px;padding:12px 14px}
   .anonrow .atxt{font-size:13px;line-height:1.5;flex:1;color:var(--dim)}
   .anonrow .atxt b{display:block;font-size:14px;margin-bottom:2px;color:var(--txt)}
   .switch{position:relative;width:48px;height:28px;flex:0 0 auto}
   .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
-  .switch span{position:absolute;inset:0;border-radius:99px;background:#332c4d;transition:.2s}
+  .switch span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
   .switch span:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
     background:#fff;transition:.2s}
   .switch input:checked + span{background:linear-gradient(145deg,var(--a1),var(--a2))}
   .switch input:checked + span:after{transform:translateX(-20px)}
-  .msg .tag{background:rgba(139,92,246,.14);color:#bda7f7;border-radius:8px;padding:3px 8px;font-size:11px}
-  .msg .meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--dim)}
-  .msg .acts{margin-inline-start:auto;display:flex;gap:4px}
-  .msg .acts button{width:28px;height:28px;padding:0;margin:0;border-radius:9px;background:transparent;
-    border:1px solid var(--line);color:#5d5478;font-size:13px;display:flex;align-items:center;justify-content:center}
+
+  .msg .tag{background:rgba(127,127,160,.16);color:var(--dim);border-radius:8px;padding:3px 8px;font-size:11px}
+  .msg .meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--dim);flex-wrap:wrap}
+  .msg .acts{margin-inline-start:auto;display:flex;gap:5px}
+  .msg .acts button{width:30px;height:30px;padding:0;margin:0;border-radius:9px;background:transparent;
+    border:1px solid var(--line);color:var(--dim);font-size:13px;display:flex;align-items:center;justify-content:center}
   .msg .acts button.on{color:var(--a1);border-color:var(--a1)}
   .msg.pin{border-color:var(--a1)}
   .stats{display:flex;gap:9px;margin-bottom:16px}
-  .stats div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
+  .stats div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center;
+    backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
   .stats b{display:block;font-size:20px;margin-bottom:3px}
   .stats span{font-size:11px;color:var(--dim)}
+
+  /* wall */
+  .wallcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;
+    backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  .wallcard .t{font-size:15px;line-height:1.75;white-space:pre-wrap;word-wrap:break-word}
+  .wallcard .w{font-size:11px;color:var(--dim);margin-top:9px}
+
+  /* sheets */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:470px;margin:0 auto;
+    background:var(--panel);border-top:1px solid var(--line);border-radius:24px 24px 0 0;
+    padding:18px 18px 26px;max-height:86vh;overflow:auto;
+    box-shadow:0 -18px 50px rgba(0,0,0,.35);animation:up .22s ease-out}
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .shTitle{font-size:16px;font-weight:700;margin:2px 0 14px;text-align:center}
+  .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sw{border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;align-items:center;gap:9px;
+    background:var(--panel2);cursor:pointer;margin:0;width:100%;font-size:13px;font-weight:600;color:var(--txt)}
+  .sw .dot{width:26px;height:26px;border-radius:50%;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .sw.on{border-color:var(--a1)}
+  .pav{display:flex;justify-content:center;margin:4px 0 14px}
+  .pav .av{width:84px;height:84px;font-size:34px;border:3px solid var(--line)}
+  .egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 4px}
+  .egrid button{margin:0;padding:0;height:44px;border-radius:13px;background:var(--panel2);
+    border:1px solid var(--line);font-size:20px;display:flex;align-items:center;justify-content:center}
+  .egrid button.on{border-color:var(--a1)}
+  .hint{font-size:12px;color:var(--dim);text-align:center;margin:10px 0 0;line-height:1.6}
 </style>
 </head>
 <body>
@@ -128,6 +206,7 @@
     <p class="sub">اعمل حسابك، هيطلعلك لينك خاص بيك، ابعته لأصحابك، وهم يبعتولك رسائل من غير اسم.</p>
     <button id="goSignup">اعمل حساب جديد</button>
     <button class="ghost" id="goLogin">عندي حساب بالفعل</button>
+    <button class="ghost" id="goWall">شوف رسايل الناس العامة 👀</button>
   </section>
 
   <!-- SIGNUP -->
@@ -166,7 +245,10 @@
         <h2 id="ibName">—</h2>
         <div class="u" id="ibUser">@—</div>
       </div>
-      <button class="out" id="doLogout">خروج</button>
+      <div class="actions">
+        <button class="ic" id="btnTheme" title="الشكل"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="9.6" cy="15.2" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+        <button class="ic tx" id="doLogout">خروج</button>
+      </div>
     </div>
 
     <div class="linkbox">
@@ -180,6 +262,16 @@
 
     <div class="count" id="ibCount"></div>
     <div id="ibList"><div class="spinner">بنجيب الرسائل…</div></div>
+  </section>
+
+  <!-- PUBLIC WALL -->
+  <section id="wall" class="hide">
+    <div class="top">
+      <h2 style="font-size:20px">الرسايل العامة</h2>
+      <div class="actions"><button class="ic" id="wallBack">✕</button></div>
+    </div>
+    <p class="count" style="line-height:1.7">رسايل الناس اللي قرروا يظهروها للعامة — من غير أسماء.</p>
+    <div id="wallList"><div class="spinner">بنجيب…</div></div>
   </section>
 
   <!-- PUBLIC SEND -->
@@ -210,15 +302,39 @@
   <div class="foot">صارحني</div>
 </div>
 
+<!-- THEME SHEET -->
+<div class="scrim hide" id="scrim"></div>
+<div class="sheet hide" id="themeSheet">
+  <div class="shTitle">اختار شكل التطبيق</div>
+  <div class="themes" id="themeGrid"></div>
+  <button class="ghost" data-close="1">تمام</button>
+</div>
+
+<!-- PROFILE SHEET -->
+<div class="sheet hide" id="profSheet">
+  <div class="shTitle">البروفايل</div>
+  <div class="pav"><div class="av" id="pAv">؟</div></div>
+  <button class="small" id="pickImg" style="width:100%">ارفع صورة من جهازك</button>
+  <input type="file" id="imgFile" accept="image/*" style="display:none" />
+  <button class="small ghost" id="randAv" style="width:100%;margin-top:8px">صورة عشوائية</button>
+  <div class="egrid" id="egrid"></div>
+  <p class="hint">أو اختار شكل جاهز من اللي فوق</p>
+  <button id="saveProf">حفظ</button>
+  <button class="ghost" data-close="1">إلغاء</button>
+</div>
+
 <script>
 (function(){
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
 
   var $ = function(id){ return document.getElementById(id); };
-  var sections = ["home","signup","login","inbox","send","sent"];
+  var sections = ["home","signup","login","inbox","wall","send","sent"];
   var currentUser = null;
   var sendTo = null;
   var myName = null;
+  var me = {};
+  var msgCache = {};
+  var draftAv = null;
 
   try { currentUser = localStorage.getItem("sarehni.me") || null; } catch(e){ currentUser = null; }
 
@@ -277,27 +393,160 @@
     $(id).classList.remove("hide");
     window.scrollTo(0,0);
   }
-  function jget(url){
-    return fetch(url).then(function(r){ return r.json(); });
-  }
-  function jput(url, val){
-    return fetch(url, {method:"PUT", body: JSON.stringify(val)}).then(function(r){ return r.json(); });
-  }
-  function jpost(url, val){
-    return fetch(url, {method:"POST", body: JSON.stringify(val)}).then(function(r){ return r.json(); });
-  }
-  function jdel(url){
-    return fetch(url, {method:"DELETE"}).then(function(r){ return r.json(); });
-  }
+  function jget(url){ return fetch(url).then(function(r){ return r.json(); }); }
+  function jput(url, val){ return fetch(url, {method:"PUT", body: JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jpost(url, val){ return fetch(url, {method:"POST", body: JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jdel(url){ return fetch(url, {method:"DELETE"}).then(function(r){ return r.json(); }); }
   function fmt(ts){
     var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
     var ap = h<12 ? "ص" : "م"; h = h%12; if(!h) h=12;
     var day = d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"});
     return day + " · " + h + ":" + (m<10?"0"+m:m) + " " + ap;
   }
-  function linkFor(u){
-    return location.origin + location.pathname + "#/u/" + u;
+  function linkFor(u){ return location.origin + location.pathname + "#/u/" + u; }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
+
+  /* ---------- theme ---------- */
+  var THEMES = [
+    {id:"violet", n:"صارحني", c:"linear-gradient(135deg,#8b5cf6,#ec4899)"},
+    {id:"glass",  n:"زجاج",   c:"linear-gradient(135deg,#cdd8ff,#f3d4ff)"},
+    {id:"ocean",  n:"بحر",    c:"linear-gradient(135deg,#3b82f6,#06b6d4)"},
+    {id:"mint",   n:"نعناع",  c:"linear-gradient(135deg,#10b981,#84cc16)"},
+    {id:"rose",   n:"ورد",    c:"linear-gradient(135deg,#f43f5e,#fb923c)"},
+    {id:"gold",   n:"ذهب",    c:"linear-gradient(135deg,#d4af37,#f5c86b)"},
+    {id:"noir",   n:"أسود",   c:"linear-gradient(135deg,#1f1f24,#4b4b57)"},
+    {id:"mystic", n:"غامض",   c:"linear-gradient(135deg,#312e81,#0f766e)"}
+  ];
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-t", t);
+    try { localStorage.setItem("sarehni.theme", t); } catch(e){}
+  }
+  (function initTheme(){
+    var t = "violet";
+    try { t = localStorage.getItem("sarehni.theme") || "violet"; } catch(e){}
+    applyTheme(t);
+  })();
+
+  var themeGrid = $("themeGrid");
+  THEMES.forEach(function(th){
+    var b = document.createElement("button");
+    b.className = "sw";
+    b.setAttribute("data-theme", th.id);
+    b.innerHTML = '<span class="dot" style="background:' + th.c + '"></span><span>' + th.n + '</span>';
+    themeGrid.appendChild(b);
+  });
+  function paintThemeSel(){
+    var cur = document.documentElement.getAttribute("data-t");
+    Array.prototype.forEach.call(themeGrid.children, function(b){
+      b.classList.toggle("on", b.getAttribute("data-theme") === cur);
+    });
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(id){
+    $("scrim").classList.remove("hide");
+    $(id).classList.remove("hide");
+    if (id === "themeSheet") paintThemeSel();
+    if (id === "profSheet") openProfile();
+  }
+  function closeSheets(){
+    $("scrim").classList.add("hide");
+    $("themeSheet").classList.add("hide");
+    $("profSheet").classList.add("hide");
+  }
+  $("scrim").onclick = closeSheets;
+  $("btnTheme").onclick = function(){ openSheet("themeSheet"); };
+  $("ibAv").onclick = function(){ openSheet("profSheet"); };
+
+  /* ---------- avatars ---------- */
+  var EMOJIS = ["🦊","🐼","🦁","🐯","🦄","🐨","🐺","🦉","🐙","🦋","🌙","⭐","🔥","🌊","🍀","🎧","🎨","👑"];
+  var GRADS = [
+    "linear-gradient(145deg,#8b5cf6,#ec4899)","linear-gradient(145deg,#3b82f6,#06b6d4)",
+    "linear-gradient(145deg,#10b981,#84cc16)","linear-gradient(145deg,#f43f5e,#fb923c)",
+    "linear-gradient(145deg,#d4af37,#f5c86b)","linear-gradient(145deg,#312e81,#0f766e)"
+  ];
+  function hashStr(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+  function paintAvatar(el, u){
+    u = u || {};
+    el.style.backgroundImage = "";
+    el.style.background = "";
+    el.textContent = "";
+    if (u.avatar && String(u.avatar).indexOf("data:") === 0){
+      el.style.backgroundImage = "url(" + u.avatar + ")";
+      el.style.backgroundSize = "cover";
+      el.style.backgroundPosition = "center";
+      el.style.backgroundRepeat = "no-repeat";
+    } else if (u.avatar){
+      el.style.background = GRADS[hashStr(u.avatar) % GRADS.length];
+      el.textContent = u.avatar;
+    } else {
+      el.style.background = "linear-gradient(145deg,var(--a1),var(--a2))";
+      el.textContent = (u.name || u.username || "؟").charAt(0);
+    }
+  }
+
+  /* ---------- profile ---------- */
+  function openProfile(){
+    draftAv = me.avatar || null;
+    paintAvatar($("pAv"), {avatar: draftAv, name: me.name || currentUser});
+    var g = $("egrid");
+    g.innerHTML = "";
+    EMOJIS.forEach(function(em){
+      var b = document.createElement("button");
+      b.textContent = em;
+      b.setAttribute("data-em", em);
+      if (draftAv === em) b.classList.add("on");
+      g.appendChild(b);
+    });
+  }
+  $("egrid").onclick = function(ev){
+    var em = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-em");
+    if (!em) return;
+    draftAv = em;
+    Array.prototype.forEach.call($("egrid").children, function(b){
+      b.classList.toggle("on", b.textContent === em);
+    });
+    paintAvatar($("pAv"), {avatar: em, name: me.name});
+  };
+  $("randAv").onclick = function(){
+    var em = EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    draftAv = em;
+    Array.prototype.forEach.call($("egrid").children, function(b){
+      b.classList.toggle("on", b.textContent === em);
+    });
+    paintAvatar($("pAv"), {avatar: em, name: me.name});
+  };
+  $("pickImg").onclick = function(){ $("imgFile").click(); };
+  $("imgFile").onchange = function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var s = 180, c = document.createElement("canvas");
+        var m = Math.min(img.width, img.height);
+        c.width = s; c.height = s;
+        c.getContext("2d").drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, s, s);
+        draftAv = c.toDataURL("image/jpeg", 0.82);
+        paintAvatar($("pAv"), {avatar: draftAv, name: me.name});
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  $("saveProf").onclick = function(){
+    if (!currentUser) return;
+    jput(BASE + "/users/" + currentUser + "/avatar.json", draftAv || null)
+      .then(function(){
+        me.avatar = draftAv;
+        paintAvatar($("ibAv"), me);
+        closeSheets();
+      })
+      .catch(function(){ closeSheets(); });
+  };
 
   /* ---------- signup ---------- */
   $("doSignup").onclick = function(){
@@ -313,7 +562,7 @@
     jget(BASE + "/users/" + user + ".json").then(function(existing){
       if (existing){ e.textContent = "اسم المستخدم ده محجوز، جرب حاجة تانية"; return; }
       return jput(BASE + "/users/" + user + ".json", {
-        name: name, pass: sha256(pass), created: Date.now()
+        name: name, pass: sha256(pass), created: Date.now(), lastSeen: Date.now()
       }).then(function(){
         try { localStorage.setItem("sarehni.me", user); } catch(err){}
         currentUser = user;
@@ -332,6 +581,7 @@
     jget(BASE + "/users/" + user + ".json").then(function(u){
       if (!u){ e.textContent = "مفيش حساب بالاسم ده"; return; }
       if (u.pass !== sha256(pass)){ e.textContent = "كلمة السر غلط"; return; }
+      if (u.banned){ e.textContent = "الحساب ده متوقف"; return; }
       try { localStorage.setItem("sarehni.me", user); } catch(err){}
       currentUser = user;
       openInbox();
@@ -345,20 +595,28 @@
     $("ibCount").textContent = "";
 
     jget(BASE + "/users/" + currentUser + ".json").then(function(u){
-      u = u || {name: currentUser};
-      $("ibName").textContent = u.name || currentUser;
+      if (!u){ return; }
+      if (u.banned){
+        try { localStorage.removeItem("sarehni.me"); } catch(e){}
+        currentUser = null; show("home"); return;
+      }
+      me = u;
       myName = u.name || currentUser;
-      $("ibAv").textContent = (u.name || currentUser).charAt(0);
+      $("ibName").textContent = u.name || currentUser;
       $("ibUser").textContent = "@" + currentUser;
       $("ibUrl").textContent = linkFor(currentUser);
+      paintAvatar($("ibAv"), u);
+      jput(BASE + "/users/" + currentUser + "/lastSeen.json", Date.now()).catch(function(){});
     }).catch(function(){});
 
     jget(BASE + "/messages/" + currentUser + ".json").then(function(v){
       v = v || {};
       var arr = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; })
         .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
-      $("ibCount").textContent = arr.length ? arr.length + " رسالة" : "";
+      msgCache = {};
+      arr.forEach(function(m){ msgCache[m.id] = m; });
       if (!arr.length){
+        $("ibCount").textContent = "";
         $("ibList").innerHTML = '<div class="empty">لسه مفيش رسائل.<br>ابعت لينكك لأصحابك وهما يبعتولك 🤍</div>';
         return;
       }
@@ -376,8 +634,9 @@
                 '<div class="meta"><span class="tag">' + tag + '</span>' +
                 '<span>' + fmt(m.ts || Date.now()) + '</span>' +
                 '<span class="acts">' +
-                '<button data-pin="' + m.id + '" class="' + (m.pinned ? 'on' : '') + '">' + (m.pinned ? '\u2605' : '\u2606') + '</button>' +
-                '<button data-del="' + m.id + '">\u2715</button>' +
+                '<button data-pub="' + m.id + '" class="' + (m.pub ? 'on' : '') + '" title="اظهرها للعامة">' + (m.pub ? I_GLOBE : I_EYE) + '</button>' +
+                '<button data-pin="' + m.id + '" class="' + (m.pinned ? 'on' : '') + '" title="ثبّتها">' + (m.pinned ? '\u2605' : '\u2606') + '</button>' +
+                '<button data-del="' + m.id + '" title="امسحها">\u2715</button>' +
                 '</span></div></div>';
       });
       $("ibList").innerHTML = html;
@@ -386,14 +645,35 @@
     });
   }
 
-  function esc(s){
-    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  }
+  var I_EYE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 12s3.6-6.6 10-6.6S22 12 22 12s-3.6 6.6-10 6.6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+  var I_GLOBE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 2.7 15.3 0 18-2.7-2.7-2.7-15.3 0-18Z"/></svg>';
 
+  /* ---------- message actions ---------- */
   document.addEventListener("click", function(ev){
     var t = ev.target;
     if (!t || !t.getAttribute) return;
-    var id = t.getAttribute("data-del");
+
+    var th = t.getAttribute("data-theme");
+    if (th){ applyTheme(th); paintThemeSel(); return; }
+
+    if (t.getAttribute("data-close")){ closeSheets(); return; }
+
+    var pub = t.getAttribute("data-pub");
+    if (pub){
+      var nowOn = !t.classList.contains("on");
+      var m = msgCache[pub] || {};
+      var p1 = jput(BASE + "/messages/" + currentUser + "/" + pub + "/pub.json", nowOn);
+      p1.then(function(){
+        if (nowOn){
+          return jput(BASE + "/public/" + currentUser + "_" + pub + ".json", {
+            text: m.text || "", ts: m.ts || Date.now()
+          });
+        }
+        return jdel(BASE + "/public/" + currentUser + "_" + pub + ".json");
+      }).then(function(){ openInbox(); }).catch(function(){ openInbox(); });
+      return;
+    }
+
     var pin = t.getAttribute("data-pin");
     if (pin){
       var on = t.classList.contains("on");
@@ -401,13 +681,45 @@
         .then(function(){ openInbox(); });
       return;
     }
+
+    var id = t.getAttribute("data-del");
     if (id){
       var card = t.closest ? t.closest(".msg") : null;
       if (card && card.parentNode) card.parentNode.removeChild(card);
-      jdel(BASE + "/messages/" + currentUser + "/" + id + ".json").then(function(){ openInbox(); });
+      jdel(BASE + "/messages/" + currentUser + "/" + id + ".json")
+        .then(function(){ return jdel(BASE + "/public/" + currentUser + "_" + id + ".json"); })
+        .then(function(){ openInbox(); })
+        .catch(function(){ openInbox(); });
     }
   });
 
+  /* ---------- wall ---------- */
+  function openWall(){
+    show("wall");
+    $("wallList").innerHTML = '<div class="spinner">بنجيب…</div>';
+    jget(BASE + "/public.json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ return v[k]; })
+        .filter(function(x){ return x && x.text; })
+        .sort(function(a,b){ return (b.ts||0)-(a.ts||0); })
+        .slice(0,120);
+      if (!arr.length){
+        $("wallList").innerHTML = '<div class="empty">لسه مفيش رسايل عامة.<br>أول رسالة ممكن تكون رسالتك 🤍</div>';
+        return;
+      }
+      var html = "";
+      arr.forEach(function(x){
+        html += '<div class="wallcard"><div class="t">' + esc(x.text) + '</div>' +
+                '<div class="w">' + fmt(x.ts || Date.now()) + '</div></div>';
+      });
+      $("wallList").innerHTML = html;
+    }).catch(function(){
+      $("wallList").innerHTML = '<div class="empty">مش قادر أجيب. اتأكد من النت.</div>';
+    });
+  }
+  $("wallBack").onclick = function(){ location.hash = ""; };
+
+  /* ---------- copy / share ---------- */
   $("copyLink").onclick = function(){
     var url = linkFor(currentUser);
     var done = function(){
@@ -458,7 +770,8 @@
     var anon = $("sdAnon").checked;
     jpost(BASE + "/messages/" + sendTo + ".json", {
       text: text, ts: Date.now(), anon: anon,
-      fromName: anon ? null : (myName || null)
+      fromName: anon ? null : (myName || null),
+      fromUser: currentUser || null
     })
       .then(function(){
         $("doSend").disabled = false;
@@ -479,13 +792,15 @@
   function route(){
     var h = location.hash || "";
     var m = h.match(/^#\/u\/([a-zA-Z0-9_]+)/);
-    if (m){ openSend(m[1].toLowerCase()); return; }
+    if (m){ closeSheets(); openSend(m[1].toLowerCase()); return; }
+    if (h === "#/wall"){ closeSheets(); openWall(); return; }
     if (currentUser){ openInbox(); return; }
     show("home");
   }
 
   $("goSignup").onclick = function(){ show("signup"); };
   $("goLogin").onclick = function(){ show("login"); };
+  $("goWall").onclick = function(){ location.hash = "#/wall"; };
   $("backHome1").onclick = function(){ show("home"); };
   $("backHome2").onclick = function(){ show("home"); };
 

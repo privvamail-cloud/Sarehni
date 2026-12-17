@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#0d0b14" />
+<meta name="theme-color" content="#0b0912" />
 <meta name="robots" content="noindex,nofollow" />
 <title>لوحة الإدارة · صارحني</title>
 <style>
   :root{
     --bg:#0b0912; --panel:#151222; --panel2:#1d1930; --line:#2a2440;
-    --txt:#efeaf7; --dim:#948cae; --a1:#8b5cf6; --a2:#ec4899; --red:#ff6b81; --green:#34d399;
+    --txt:#efeaf7; --dim:#948cae; --a1:#8b5cf6; --a2:#ec4899; --red:#ff6b81; --green:#34d399; --amber:#fbbf24;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;min-height:100%}
@@ -26,48 +26,68 @@
   .head .badge{font-size:11px;background:linear-gradient(145deg,var(--a1),var(--a2));padding:4px 10px;border-radius:99px;font-weight:700}
   .head .out{margin-inline-start:auto;background:none;border:1px solid var(--line);color:var(--dim);
     border-radius:11px;padding:8px 14px;font-size:12.5px;font-family:inherit;cursor:pointer}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-  .cards div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:center}
-  .cards b{display:block;font-size:24px;margin-bottom:4px}
-  .cards span{font-size:11.5px;color:var(--dim)}
-  h2{font-size:15px;margin:24px 0 12px;color:var(--dim);font-weight:600}
-  .u{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:9px;
-     display:flex;align-items:center;gap:12px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+  .cards div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 8px;text-align:center}
+  .cards b{display:block;font-size:21px;margin-bottom:3px}
+  .cards span{font-size:10.5px;color:var(--dim);line-height:1.4;display:block}
+  .chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:6px}
+  .chart .ct{font-size:12px;color:var(--dim);margin-bottom:12px}
+  .bars{display:flex;align-items:flex-end;gap:7px;height:86px}
+  .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+  .bars .bar{width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--a2),var(--a1));min-height:3px}
+  .bars .d{font-size:9.5px;color:var(--dim)}
+  .bars .n{font-size:10px;color:var(--txt);opacity:.8}
+  h2{font-size:15px;margin:24px 0 12px;color:var(--dim);font-weight:600;display:flex;align-items:center;gap:8px}
+  .u{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:9px;
+     display:flex;align-items:center;gap:11px}
+  .u.banned{opacity:.62;border-color:var(--red)}
   .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
-      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:0 0 auto}
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:0 0 auto;
+      background-size:cover;background-position:center;color:#fff;overflow:hidden}
   .u .info{flex:1;min-width:0}
-  .u .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .u .un{font-size:12px;color:var(--dim);direction:ltr;text-align:right}
-  .u .cnt{font-size:11.5px;color:var(--dim);background:var(--panel2);border-radius:9px;padding:5px 9px;white-space:nowrap}
-  .u .acts{display:flex;gap:5px}
+  .u .nm{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u .un{font-size:11.5px;color:var(--dim);direction:ltr;text-align:right}
+  .u .sub{font-size:10.5px;color:var(--dim);margin-top:3px}
+  .u .cnt{font-size:11px;color:var(--dim);background:var(--panel2);border-radius:9px;padding:5px 8px;white-space:nowrap}
+  .u .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .u .acts button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:9px;
-     width:32px;height:32px;font-size:13px;cursor:pointer;padding:0;font-family:inherit}
-  .u .acts button.danger:hover{color:var(--red);border-color:var(--red)}
+     min-width:32px;height:32px;font-size:12px;cursor:pointer;padding:0 8px;font-family:inherit}
+  .u .acts button.danger:hover,.u .acts button.danger.on{color:var(--red);border-color:var(--red)}
   .m{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:8px}
   .m .t{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-wrap:break-word}
-  .m .meta{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--dim)}
-  .m .tag{background:rgba(139,92,246,.14);color:#bda7f7;border-radius:7px;padding:2px 7px;font-size:10.5px}
+  .m .meta{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:10.5px;color:var(--dim);flex-wrap:wrap}
+  .m .tag{background:rgba(139,92,246,.14);color:#bda7f7;border-radius:7px;padding:2px 7px}
+  .m .tag.warn{background:rgba(251,191,36,.16);color:var(--amber)}
+  .m .tag.pub{background:rgba(52,211,153,.15);color:var(--green)}
   .m .del{margin-inline-start:auto;background:none;border:0;color:#5d5478;cursor:pointer;font-size:14px;padding:2px 6px}
   .m .del:hover{color:var(--red)}
   .empty{text-align:center;color:var(--dim);font-size:13.5px;padding:30px}
   .gate{max-width:340px;margin:14vh auto 0;text-align:center}
   .gate .ic{width:66px;height:66px;border-radius:22px;margin:0 auto 16px;
-     background:linear-gradient(145deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:28px}
+     background:linear-gradient(145deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center}
   input{width:100%;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
      color:var(--txt);font-size:15.5px;font-family:inherit;outline:none;text-align:center;margin-top:16px}
   input:focus{border-color:var(--a1)}
   .btn{width:100%;padding:14px;border:0;border-radius:14px;font-size:15.5px;font-weight:700;font-family:inherit;
      cursor:pointer;margin-top:12px;background:linear-gradient(145deg,var(--a1),var(--a2));color:#fff}
   .err{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
-  .refresh{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:11px;
-     padding:8px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;float:left;margin-top:8px}
+  .refresh{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;
+     padding:6px 12px;font-size:12px;font-family:inherit;cursor:pointer;margin-inline-start:auto;font-weight:600}
+  .tabs{display:flex;gap:7px;margin-bottom:12px}
+  .tabs button{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:11px;
+     padding:8px 13px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .tabs button.on{color:var(--txt);border-color:var(--a1)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <section id="gate" class="gate">
-    <div class="ic">🔒</div>
+    <div class="ic">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8">
+        <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>
+      </svg>
+    </div>
     <h1>لوحة الإدارة</h1>
     <p style="color:var(--dim);font-size:13.5px;margin-top:10px">خاصة بصاحب المنصة بس.</p>
     <input id="pw" type="password" placeholder="كلمة السر" />
@@ -85,13 +105,23 @@
     <div class="cards">
       <div><b id="cUsers">0</b><span>مستخدم</span></div>
       <div><b id="cMsgs">0</b><span>رسالة</span></div>
-      <div><b id="cToday">0</b><span>النهاردة</span></div>
+      <div><b id="cToday">0</b><span>رسايل النهاردة</span></div>
+      <div><b id="cActive">0</b><span>دخلوا النهاردة</span></div>
+    </div>
+
+    <div class="chart">
+      <div class="ct">حركة آخر ٧ أيام (رسايل)</div>
+      <div class="bars" id="bars"></div>
     </div>
 
     <h2>المستخدمين <button class="refresh" id="reload">تحديث</button></h2>
     <div id="users"><div class="empty">بيحمّل…</div></div>
 
-    <h2>آخر الرسائل</h2>
+    <h2>الرسايل</h2>
+    <div class="tabs">
+      <button id="tabAll" class="on">الكل</button>
+      <button id="tabSus">مشبوهة (لنفسه)</button>
+    </div>
     <div id="feed"><div class="empty">بيحمّل…</div></div>
   </section>
 
@@ -100,20 +130,34 @@
 <script>
 (function(){
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
-  var PASS = "hamody123";   // كلمة سر الإدارة
+  var PASS = "hamody123";   /* كلمة سر الإدارة — غيّرها من هنا */
 
   var $ = function(id){ return document.getElementById(id); };
-  var users = {}, msgsAll = {};
+  var users = {}, msgsAll = {}, filter = "all";
 
-  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function fmt(ts){
+    if (!ts) return "—";
     var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
     var ap = h < 12 ? "ص" : "م"; h = h % 12; if (!h) h = 12;
     return d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"}) + " · " + h + ":" + (m<10?"0"+m:m) + " " + ap;
   }
+  function ago(ts){
+    if (!ts) return "لسه ما دخلش";
+    var s = Math.floor((Date.now()-ts)/1000);
+    if (s < 60) return "دلوقتي";
+    if (s < 3600) return "من " + Math.floor(s/60) + " دقيقة";
+    if (s < 86400) return "من " + Math.floor(s/3600) + " ساعة";
+    var d = Math.floor(s/86400);
+    if (d === 1) return "امبارح";
+    if (d < 30) return "من " + d + " يوم";
+    return "من " + Math.floor(d/30) + " شهر";
+  }
   function jget(u){ return fetch(u).then(function(r){ return r.json(); }); }
+  function jput(u,v){ return fetch(u,{method:"PUT",body:JSON.stringify(v)}).then(function(r){ return r.json(); }); }
   function jdel(u){ return fetch(u, {method:"DELETE"}).then(function(r){ return r.json(); }); }
   function baseUrl(){ return location.origin + location.pathname.replace(/admin\.html$/, ""); }
+  function sameDay(a,b){ return new Date(a).toDateString() === new Date(b).toDateString(); }
 
   function unlock(){
     if ($("pw").value !== PASS){ $("pwErr").textContent = "كلمة السر غلط"; return; }
@@ -129,89 +173,136 @@
     location.reload();
   };
   $("reload").onclick = load;
+  $("tabAll").onclick = function(){ filter="all"; paintTabs(); renderFeed(); };
+  $("tabSus").onclick = function(){ filter="sus"; paintTabs(); renderFeed(); };
+  function paintTabs(){
+    $("tabAll").classList.toggle("on", filter==="all");
+    $("tabSus").classList.toggle("on", filter==="sus");
+  }
 
   function load(){
     $("users").innerHTML = '<div class="empty">بيحمّل…</div>';
     $("feed").innerHTML = '<div class="empty">بيحمّل…</div>';
-    Promise.all([
-      jget(BASE + "/users.json"),
-      jget(BASE + "/messages.json")
-    ]).then(function(r){
-      users = r[0] || {};
-      msgsAll = r[1] || {};
-      render();
-    }).catch(function(){
-      $("users").innerHTML = '<div class="empty">مش قادر أجيب الداتا</div>';
+    Promise.all([ jget(BASE + "/users.json"), jget(BASE + "/messages.json") ])
+      .then(function(r){
+        users = r[0] || {};
+        msgsAll = r[1] || {};
+        renderStats(); renderUsers(); renderFeed();
+      })
+      .catch(function(){
+        $("users").innerHTML = '<div class="empty">مش قادر أجيب الداتا</div>';
+        $("feed").innerHTML = '';
+      });
+  }
+
+  function flatMsgs(){
+    var out = [];
+    Object.keys(msgsAll).forEach(function(uid){
+      var m = msgsAll[uid] || {};
+      Object.keys(m).forEach(function(k){
+        var x = m[k] || {};
+        out.push({uid:uid, id:k, m:x});
+      });
     });
+    out.sort(function(a,b){ return (b.m.ts||0)-(a.m.ts||0); });
+    return out;
   }
 
-  function countOf(uid){
-    var m = msgsAll[uid] || {};
-    return Object.keys(m).length;
+  function isSelf(x){
+    if (x.m.fromUser) return String(x.m.fromUser).toLowerCase() === String(x.uid).toLowerCase();
+    if (x.m.anon === false && x.m.fromName && users[x.uid]) return x.m.fromName === users[x.uid].name;
+    return false;
   }
 
-  function render(){
+  function renderStats(){
     var uids = Object.keys(users);
-    var totalMsgs = 0, today = 0;
-    var now = new Date();
-    Object.keys(msgsAll).forEach(function(uid){
-      var m = msgsAll[uid] || {};
-      Object.keys(m).forEach(function(k){
-        totalMsgs++;
-        var d = new Date(m[k].ts || 0);
-        if (d.toDateString() === now.toDateString()) today++;
-      });
-    });
+    var flat = flatMsgs();
+    var now = Date.now();
+    var todayMsgs = flat.filter(function(x){ return x.m.ts && sameDay(x.m.ts, now); }).length;
+    var activeToday = uids.filter(function(u){ return users[u].lastSeen && sameDay(users[u].lastSeen, now); }).length;
     $("cUsers").textContent = uids.length;
-    $("cMsgs").textContent = totalMsgs;
-    $("cToday").textContent = today;
+    $("cMsgs").textContent = flat.length;
+    $("cToday").textContent = todayMsgs;
+    $("cActive").textContent = activeToday;
 
-    if (!uids.length){
-      $("users").innerHTML = '<div class="empty">مفيش مستخدمين لسه</div>';
-    } else {
-      uids.sort(function(a,b){ return (users[b].created||0)-(users[a].created||0); });
-      var h = "";
-      uids.forEach(function(uid){
-        var u = users[uid];
-        var uname = u.username || uid;
-        var link = baseUrl() + "#/u/" + uname;
-        h += '<div class="u">' +
-          '<div class="av">' + esc((u.name||"؟").charAt(0)) + '</div>' +
-          '<div class="info"><div class="nm">' + esc(u.name||"—") + '</div>' +
-          '<div class="un">@' + esc(uname) + '</div></div>' +
-          '<span class="cnt">' + countOf(uid) + ' رسالة</span>' +
-          '<span class="acts">' +
-            '<button data-copy="' + esc(link) + '" title="انسخ اللينك">⧉</button>' +
-            '<button class="danger" data-deluser="' + uid + '" title="احذف">✕</button>' +
-          '</span></div>';
-      });
-      $("users").innerHTML = h;
+    var days = [], counts = [];
+    for (var i=6;i>=0;i--){
+      var d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i);
+      days.push(d);
+      counts.push(flat.filter(function(x){
+        if (!x.m.ts) return false;
+        var dd = new Date(x.m.ts); dd.setHours(0,0,0,0);
+        return dd.getTime() === d.getTime();
+      }).length);
     }
-
-    var flat = [];
-    Object.keys(msgsAll).forEach(function(uid){
-      var m = msgsAll[uid] || {};
-      Object.keys(m).forEach(function(k){
-        flat.push({uid: uid, id: k, m: m[k]});
-      });
+    var max = Math.max.apply(null, counts.concat([1]));
+    var h = "";
+    days.forEach(function(d, i){
+      var pct = Math.round(counts[i] / max * 100);
+      var lbl = d.toLocaleDateString("ar-EG",{weekday:"short"});
+      h += '<div class="b"><span class="n">' + counts[i] + '</span>' +
+           '<div class="bar" style="height:' + Math.max(pct,3) + '%"></div>' +
+           '<span class="d">' + lbl + '</span></div>';
     });
-    flat.sort(function(a,b){ return (b.m.ts||0)-(a.m.ts||0); });
-    flat = flat.slice(0, 40);
+    $("bars").innerHTML = h;
+  }
 
+  function renderUsers(){
+    var uids = Object.keys(users);
+    if (!uids.length){ $("users").innerHTML = '<div class="empty">مفيش مستخدمين لسه</div>'; return; }
+    uids.sort(function(a,b){ return (users[b].created||0)-(users[a].created||0); });
+    var h = "";
+    uids.forEach(function(uid){
+      var u = users[uid] || {};
+      var link = baseUrl() + "#/u/" + uid;
+      var av = "";
+      var style = "";
+      var txt = esc((u.name||"؟").charAt(0));
+      if (u.avatar && String(u.avatar).indexOf("data:") === 0){
+        style = ' style="background-image:url(' + u.avatar + ');background-size:cover;background-position:center"';
+        txt = "";
+      } else if (u.avatar){
+        txt = esc(u.avatar);
+      }
+      var n = 0;
+      var mm = msgsAll[uid] || {};
+      Object.keys(mm).forEach(function(k){ if (!mm[k].deleted) n++; });
+      h += '<div class="u' + (u.banned ? ' banned' : '') + '">' +
+        '<div class="av"' + style + '>' + txt + '</div>' +
+        '<div class="info"><div class="nm">' + esc(u.name||"—") + (u.banned ? ' · موقوف' : '') + '</div>' +
+        '<div class="un">@' + esc(uid) + '</div>' +
+        '<div class="sub">دخل ' + esc(ago(u.lastSeen)) + ' · اتسجل ' + esc(fmt(u.created)) + '</div></div>' +
+        '<span class="cnt">' + n + ' رسالة</span>' +
+        '<span class="acts">' +
+          '<button data-copy="' + esc(link) + '" title="انسخ اللينك">نسخ</button>' +
+          '<button data-ban="' + esc(uid) + '" class="danger' + (u.banned ? ' on' : '') + '" title="ايقاف/تشغيل">' + (u.banned ? 'تشغيل' : 'إيقاف') + '</button>' +
+          '<button class="danger" data-deluser="' + esc(uid) + '" title="احذف">حذف</button>' +
+        '</span></div>';
+    });
+    $("users").innerHTML = h;
+  }
+
+  function renderFeed(){
+    var flat = flatMsgs();
+    if (filter === "sus") flat = flat.filter(isSelf);
+    flat = flat.slice(0, 60);
     if (!flat.length){
-      $("feed").innerHTML = '<div class="empty">مفيش رسائل لسه</div>';
-    } else {
-      var f = "";
-      flat.forEach(function(x){
-        var to = "@" + (users[x.uid] ? (users[x.uid].username || x.uid) : x.uid);
-        var tag = x.m.anon === false ? ("من " + (x.m.fromName || "مستخدم")) : "مجهولة";
-        f += '<div class="m"><div class="t">' + esc(x.m.text||"") + '</div>' +
-             '<div class="meta"><span class="tag">' + tag + '</span>' +
-             '<span>إلى ' + esc(to) + '</span><span>' + fmt(x.m.ts||Date.now()) + '</span>' +
-             '<button class="del" data-delmsg="' + x.uid + '|' + x.id + '">✕</button></div></div>';
-      });
-      $("feed").innerHTML = f;
+      $("feed").innerHTML = '<div class="empty">' + (filter==="sus" ? 'مفيش رسايل مشبوهة 👌' : 'مفيش رسايل لسه') + '</div>';
+      return;
     }
+    var f = "";
+    flat.forEach(function(x){
+      var owner = users[x.uid] ? (users[x.uid].name || x.uid) : x.uid;
+      var tag = x.m.anon === false ? ("من " + (x.m.fromName || "مستخدم")) : "مجهولة";
+      f += '<div class="m"><div class="t">' + esc(x.m.text||"") + '</div>' +
+           '<div class="meta"><span class="tag">' + esc(tag) + '</span>' +
+           '<span>إلى ' + esc(owner) + '</span>' +
+           '<span>' + esc(fmt(x.m.ts||Date.now())) + '</span>' +
+           (isSelf(x) ? '<span class="tag warn">بعتت لنفسه</span>' : '') +
+           (x.m.pub ? '<span class="tag pub">عامة</span>' : '') +
+           '<button class="del" data-delmsg="' + esc(x.uid) + '|' + esc(x.id) + '">✕</button></div></div>';
+    });
+    $("feed").innerHTML = f;
   }
 
   document.addEventListener("click", function(ev){
@@ -221,8 +312,15 @@
     var copy = t.getAttribute("data-copy");
     if (copy){
       if (navigator.clipboard) navigator.clipboard.writeText(copy);
-      t.textContent = "✓";
-      setTimeout(function(){ t.textContent = "⧉"; }, 1200);
+      var old = t.textContent; t.textContent = "✓";
+      setTimeout(function(){ t.textContent = old; }, 1200);
+      return;
+    }
+
+    var bn = t.getAttribute("data-ban");
+    if (bn){
+      var isBanned = !!(users[bn] && users[bn].banned);
+      jput(BASE + "/users/" + bn + "/banned.json", !isBanned).then(load);
       return;
     }
 
