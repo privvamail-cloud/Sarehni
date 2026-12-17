@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#0d0b14" />
+<meta name="robots" content="noindex,nofollow" />
+<title>لوحة الإدارة · صارحني</title>
+<style>
+  :root{
+    --bg:#0b0912; --panel:#151222; --panel2:#1d1930; --line:#2a2440;
+    --txt:#efeaf7; --dim:#948cae; --a1:#8b5cf6; --a2:#ec4899; --red:#ff6b81; --green:#34d399;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{background:
+      radial-gradient(700px 400px at 85% -10%, rgba(139,92,246,.16), transparent 65%),
+      radial-gradient(600px 400px at 5% 110%, rgba(236,72,153,.12), transparent 65%),
+      var(--bg);
+    color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
+    display:flex;justify-content:center;min-height:100dvh}
+  .wrap{width:100%;max-width:760px;padding:20px 16px 60px}
+  .hide{display:none !important}
+  h1{font-size:22px;margin:0}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .head .badge{font-size:11px;background:linear-gradient(145deg,var(--a1),var(--a2));padding:4px 10px;border-radius:99px;font-weight:700}
+  .head .out{margin-inline-start:auto;background:none;border:1px solid var(--line);color:var(--dim);
+    border-radius:11px;padding:8px 14px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .cards div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;text-align:center}
+  .cards b{display:block;font-size:24px;margin-bottom:4px}
+  .cards span{font-size:11.5px;color:var(--dim)}
+  h2{font-size:15px;margin:24px 0 12px;color:var(--dim);font-weight:600}
+  .u{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:9px;
+     display:flex;align-items:center;gap:12px}
+  .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:0 0 auto}
+  .u .info{flex:1;min-width:0}
+  .u .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u .un{font-size:12px;color:var(--dim);direction:ltr;text-align:right}
+  .u .cnt{font-size:11.5px;color:var(--dim);background:var(--panel2);border-radius:9px;padding:5px 9px;white-space:nowrap}
+  .u .acts{display:flex;gap:5px}
+  .u .acts button{background:none;border:1px solid var(--line);color:var(--dim);border-radius:9px;
+     width:32px;height:32px;font-size:13px;cursor:pointer;padding:0;font-family:inherit}
+  .u .acts button.danger:hover{color:var(--red);border-color:var(--red)}
+  .m{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:8px}
+  .m .t{font-size:14.5px;line-height:1.65;white-space:pre-wrap;word-wrap:break-word}
+  .m .meta{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--dim)}
+  .m .tag{background:rgba(139,92,246,.14);color:#bda7f7;border-radius:7px;padding:2px 7px;font-size:10.5px}
+  .m .del{margin-inline-start:auto;background:none;border:0;color:#5d5478;cursor:pointer;font-size:14px;padding:2px 6px}
+  .m .del:hover{color:var(--red)}
+  .empty{text-align:center;color:var(--dim);font-size:13.5px;padding:30px}
+  .gate{max-width:340px;margin:14vh auto 0;text-align:center}
+  .gate .ic{width:66px;height:66px;border-radius:22px;margin:0 auto 16px;
+     background:linear-gradient(145deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;font-size:28px}
+  input{width:100%;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+     color:var(--txt);font-size:15.5px;font-family:inherit;outline:none;text-align:center;margin-top:16px}
+  input:focus{border-color:var(--a1)}
+  .btn{width:100%;padding:14px;border:0;border-radius:14px;font-size:15.5px;font-weight:700;font-family:inherit;
+     cursor:pointer;margin-top:12px;background:linear-gradient(145deg,var(--a1),var(--a2));color:#fff}
+  .err{color:var(--red);font-size:13px;margin-top:12px;min-height:18px}
+  .refresh{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:11px;
+     padding:8px 14px;font-size:12.5px;font-family:inherit;cursor:pointer;float:left;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="gate" class="gate">
+    <div class="ic">🔒</div>
+    <h1>لوحة الإدارة</h1>
+    <p style="color:var(--dim);font-size:13.5px;margin-top:10px">خاصة بصاحب المنصة بس.</p>
+    <input id="pw" type="password" placeholder="كلمة السر" />
+    <div class="err" id="pwErr"></div>
+    <button class="btn" id="enter">دخول</button>
+  </section>
+
+  <section id="dash" class="hide">
+    <div class="head">
+      <h1>الإدارة</h1>
+      <span class="badge">ADMIN</span>
+      <button class="out" id="lock">قفل</button>
+    </div>
+
+    <div class="cards">
+      <div><b id="cUsers">0</b><span>مستخدم</span></div>
+      <div><b id="cMsgs">0</b><span>رسالة</span></div>
+      <div><b id="cToday">0</b><span>النهاردة</span></div>
+    </div>
+
+    <h2>المستخدمين <button class="refresh" id="reload">تحديث</button></h2>
+    <div id="users"><div class="empty">بيحمّل…</div></div>
+
+    <h2>آخر الرسائل</h2>
+    <div id="feed"><div class="empty">بيحمّل…</div></div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
+  var PASS = "hamody123";   // كلمة سر الإدارة
+
+  var $ = function(id){ return document.getElementById(id); };
+  var users = {}, msgsAll = {};
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function fmt(ts){
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    var ap = h < 12 ? "ص" : "م"; h = h % 12; if (!h) h = 12;
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"}) + " · " + h + ":" + (m<10?"0"+m:m) + " " + ap;
+  }
+  function jget(u){ return fetch(u).then(function(r){ return r.json(); }); }
+  function jdel(u){ return fetch(u, {method:"DELETE"}).then(function(r){ return r.json(); }); }
+  function baseUrl(){ return location.origin + location.pathname.replace(/admin\.html$/, ""); }
+
+  function unlock(){
+    if ($("pw").value !== PASS){ $("pwErr").textContent = "كلمة السر غلط"; return; }
+    try { sessionStorage.setItem("sar7ny.admin","1"); } catch(e){}
+    $("gate").classList.add("hide");
+    $("dash").classList.remove("hide");
+    load();
+  }
+  $("enter").onclick = unlock;
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") unlock(); });
+  $("lock").onclick = function(){
+    try { sessionStorage.removeItem("sar7ny.admin"); } catch(e){}
+    location.reload();
+  };
+  $("reload").onclick = load;
+
+  function load(){
+    $("users").innerHTML = '<div class="empty">بيحمّل…</div>';
+    $("feed").innerHTML = '<div class="empty">بيحمّل…</div>';
+    Promise.all([
+      jget(BASE + "/users.json"),
+      jget(BASE + "/messages.json")
+    ]).then(function(r){
+      users = r[0] || {};
+      msgsAll = r[1] || {};
+      render();
+    }).catch(function(){
+      $("users").innerHTML = '<div class="empty">مش قادر أجيب الداتا</div>';
+    });
+  }
+
+  function countOf(uid){
+    var m = msgsAll[uid] || {};
+    return Object.keys(m).length;
+  }
+
+  function render(){
+    var uids = Object.keys(users);
+    var totalMsgs = 0, today = 0;
+    var now = new Date();
+    Object.keys(msgsAll).forEach(function(uid){
+      var m = msgsAll[uid] || {};
+      Object.keys(m).forEach(function(k){
+        totalMsgs++;
+        var d = new Date(m[k].ts || 0);
+        if (d.toDateString() === now.toDateString()) today++;
+      });
+    });
+    $("cUsers").textContent = uids.length;
+    $("cMsgs").textContent = totalMsgs;
+    $("cToday").textContent = today;
+
+    if (!uids.length){
+      $("users").innerHTML = '<div class="empty">مفيش مستخدمين لسه</div>';
+    } else {
+      uids.sort(function(a,b){ return (users[b].created||0)-(users[a].created||0); });
+      var h = "";
+      uids.forEach(function(uid){
+        var u = users[uid];
+        var uname = u.username || uid;
+        var link = baseUrl() + "#/u/" + uname;
+        h += '<div class="u">' +
+          '<div class="av">' + esc((u.name||"؟").charAt(0)) + '</div>' +
+          '<div class="info"><div class="nm">' + esc(u.name||"—") + '</div>' +
+          '<div class="un">@' + esc(uname) + '</div></div>' +
+          '<span class="cnt">' + countOf(uid) + ' رسالة</span>' +
+          '<span class="acts">' +
+            '<button data-copy="' + esc(link) + '" title="انسخ اللينك">⧉</button>' +
+            '<button class="danger" data-deluser="' + uid + '" title="احذف">✕</button>' +
+          '</span></div>';
+      });
+      $("users").innerHTML = h;
+    }
+
+    var flat = [];
+    Object.keys(msgsAll).forEach(function(uid){
+      var m = msgsAll[uid] || {};
+      Object.keys(m).forEach(function(k){
+        flat.push({uid: uid, id: k, m: m[k]});
+      });
+    });
+    flat.sort(function(a,b){ return (b.m.ts||0)-(a.m.ts||0); });
+    flat = flat.slice(0, 40);
+
+    if (!flat.length){
+      $("feed").innerHTML = '<div class="empty">مفيش رسائل لسه</div>';
+    } else {
+      var f = "";
+      flat.forEach(function(x){
+        var to = "@" + (users[x.uid] ? (users[x.uid].username || x.uid) : x.uid);
+        var tag = x.m.anon === false ? ("من " + (x.m.fromName || "مستخدم")) : "مجهولة";
+        f += '<div class="m"><div class="t">' + esc(x.m.text||"") + '</div>' +
+             '<div class="meta"><span class="tag">' + tag + '</span>' +
+             '<span>إلى ' + esc(to) + '</span><span>' + fmt(x.m.ts||Date.now()) + '</span>' +
+             '<button class="del" data-delmsg="' + x.uid + '|' + x.id + '">✕</button></div></div>';
+      });
+      $("feed").innerHTML = f;
+    }
+  }
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+
+    var copy = t.getAttribute("data-copy");
+    if (copy){
+      if (navigator.clipboard) navigator.clipboard.writeText(copy);
+      t.textContent = "✓";
+      setTimeout(function(){ t.textContent = "⧉"; }, 1200);
+      return;
+    }
+
+    var du = t.getAttribute("data-deluser");
+    if (du){
+      if (!confirm("تحذف الحساب ده وكل رسائله؟")) return;
+      Promise.all([
+        jdel(BASE + "/users/" + du + ".json"),
+        jdel(BASE + "/messages/" + du + ".json")
+      ]).then(load);
+      return;
+    }
+
+    var dm = t.getAttribute("data-delmsg");
+    if (dm){
+      var p = dm.split("|");
+      if (!confirm("تحذف الرسالة دي؟")) return;
+      jdel(BASE + "/messages/" + p[0] + "/" + p[1] + ".json").then(load);
+      return;
+    }
+  });
+
+  try {
+    if (sessionStorage.getItem("sar7ny.admin") === "1"){
+      $("gate").classList.add("hide");
+      $("dash").classList.remove("hide");
+      load();
+    }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
