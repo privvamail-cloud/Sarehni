@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
+<meta name="theme-color" content="#0d0b14" />
+<title>صارحني</title>
+<style>
+  :root{
+    --bg:#0d0b14; --panel:#151222; --panel2:#1d1930; --line:#2a2440;
+    --txt:#efeaf7; --dim:#948cae; --a1:#8b5cf6; --a2:#ec4899;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(700px 420px at 80% -10%, rgba(139,92,246,.20), transparent 65%),
+      radial-gradient(700px 420px at 10% 110%, rgba(236,72,153,.16), transparent 65%),
+      var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Kufi Arabic","Helvetica Neue",Arial,sans-serif;
+    display:flex;justify-content:center;min-height:100dvh;
+  }
+  .wrap{width:100%;max-width:470px;padding:22px 18px 40px;display:flex;flex-direction:column}
+  .hide{display:none !important}
+
+  .logo{
+    width:76px;height:76px;border-radius:26px;margin:26px auto 14px;
+    background:linear-gradient(145deg,var(--a1),var(--a2));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 16px 40px rgba(139,92,246,.35);
+  }
+  h1{font-size:30px;margin:0 0 8px;text-align:center;letter-spacing:.5px}
+  .sub{color:var(--dim);font-size:14.5px;line-height:1.8;text-align:center;margin:0 auto 26px;max-width:330px}
+
+  label{display:block;font-size:13px;color:var(--dim);margin:14px 0 7px}
+  input,textarea{
+    width:100%;padding:14px 15px;border-radius:15px;background:var(--panel2);
+    border:1px solid var(--line);color:var(--txt);font-size:15.5px;
+    font-family:inherit;outline:none;text-align:right;
+  }
+  input:focus,textarea:focus{border-color:var(--a1)}
+  textarea{resize:none;min-height:120px;line-height:1.6}
+  input.ltr{direction:ltr;text-align:left}
+
+  button{
+    width:100%;padding:15px;border:0;border-radius:15px;font-size:16px;font-weight:700;
+    font-family:inherit;cursor:pointer;margin-top:16px;
+    background:linear-gradient(145deg,var(--a1),var(--a2));color:#fff;
+  }
+  button:active{transform:scale(.985)}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+  button.small{padding:10px 14px;font-size:13.5px;width:auto;margin:0;border-radius:12px}
+
+  .err{color:#ff8fa8;font-size:13.5px;margin-top:12px;text-align:center;min-height:18px}
+  .ok{color:#7ee2b0}
+
+  /* inbox */
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .av{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:0 0 auto}
+  .top h2{font-size:17px;margin:0}
+  .top .u{font-size:12.5px;color:var(--dim);direction:ltr;text-align:right}
+  .top .out{margin-inline-start:auto;font-size:12.5px;color:var(--dim);background:none;border:0;width:auto;padding:6px;cursor:pointer}
+
+  .linkbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:18px}
+  .linkbox .lbl{font-size:12.5px;color:var(--dim);margin-bottom:8px}
+  .linkbox .url{
+    direction:ltr;text-align:left;font-size:12.5px;color:#c9bdf5;word-break:break-all;
+    background:var(--panel2);border-radius:12px;padding:11px 12px;line-height:1.5;
+  }
+  .row{display:flex;gap:8px;margin-top:10px}
+  .row button{flex:1;margin:0;padding:11px;font-size:13.5px;border-radius:12px}
+
+  .count{font-size:13px;color:var(--dim);margin:0 0 12px}
+  .msg{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin-bottom:11px;position:relative}
+  .msg .txt{font-size:15px;line-height:1.7;white-space:pre-wrap;word-wrap:break-word;padding-inline-end:22px}
+  .msg .when{font-size:11px;color:var(--dim);margin-top:9px}
+  .msg .del{position:absolute;top:11px;left:12px;background:none;border:0;color:#5d5478;font-size:16px;width:auto;padding:4px;margin:0;cursor:pointer}
+  .msg .del:active{color:#ff8fa8}
+  .empty{text-align:center;color:var(--dim);font-size:14px;line-height:2;padding:44px 20px}
+  .spinner{text-align:center;color:var(--dim);font-size:14px;padding:34px}
+
+  /* public send page */
+  .who{text-align:center;margin:22px 0 4px;font-size:15px;color:var(--dim)}
+  .who b{color:var(--txt);font-size:19px;display:block;margin-top:8px}
+  .sent{text-align:center;padding:40px 10px}
+  .sent .big{font-size:46px;line-height:1;margin-bottom:16px}
+  .sent h3{margin:0 0 10px;font-size:21px}
+  .sent p{color:var(--dim);font-size:14px;line-height:1.8;margin:0 0 6px}
+  .foot{text-align:center;color:#5d5478;font-size:11.5px;margin-top:30px}
+  .anonrow{display:flex;align-items:center;gap:11px;margin-top:14px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:15px;padding:12px 14px}
+  .anonrow .atxt{font-size:13px;line-height:1.5;flex:1;color:var(--dim)}
+  .anonrow .atxt b{display:block;font-size:14px;margin-bottom:2px;color:var(--txt)}
+  .switch{position:relative;width:48px;height:28px;flex:0 0 auto}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .switch span{position:absolute;inset:0;border-radius:99px;background:#332c4d;transition:.2s}
+  .switch span:after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
+    background:#fff;transition:.2s}
+  .switch input:checked + span{background:linear-gradient(145deg,var(--a1),var(--a2))}
+  .switch input:checked + span:after{transform:translateX(-20px)}
+  .msg .tag{background:rgba(139,92,246,.14);color:#bda7f7;border-radius:8px;padding:3px 8px;font-size:11px}
+  .msg .meta{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--dim)}
+  .msg .acts{margin-inline-start:auto;display:flex;gap:4px}
+  .msg .acts button{width:28px;height:28px;padding:0;margin:0;border-radius:9px;background:transparent;
+    border:1px solid var(--line);color:#5d5478;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .msg .acts button.on{color:var(--a1);border-color:var(--a1)}
+  .msg.pin{border-color:var(--a1)}
+  .stats{display:flex;gap:9px;margin-bottom:16px}
+  .stats div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}
+  .stats b{display:block;font-size:20px;margin-bottom:3px}
+  .stats span{font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="logo">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+        <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="#fff" stroke-width="1.7"/>
+        <path d="m4 7.5 7.1 5.2a1.5 1.5 0 0 0 1.8 0L20 7.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>صارحني</h1>
+    <p class="sub">اعمل حسابك، هيطلعلك لينك خاص بيك، ابعته لأصحابك، وهم يبعتولك رسائل من غير اسم.</p>
+    <button id="goSignup">اعمل حساب جديد</button>
+    <button class="ghost" id="goLogin">عندي حساب بالفعل</button>
+  </section>
+
+  <!-- SIGNUP -->
+  <section id="signup" class="hide">
+    <h1 style="margin-top:18px">حساب جديد</h1>
+    <p class="sub" style="margin-bottom:8px">اختار اسمك واسم المستخدم اللي هيبقى في اللينك.</p>
+    <label>اسمك</label>
+    <input id="suName" placeholder="مثال: حمودي" maxlength="24" />
+    <label>اسم المستخدم (انجليزي)</label>
+    <input id="suUser" class="ltr" placeholder="hamody" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    <label>كلمة السر</label>
+    <input id="suPass" type="password" placeholder="••••••" />
+    <div class="err" id="suErr"></div>
+    <button id="doSignup">اعمل الحساب</button>
+    <button class="ghost" id="backHome1">رجوع</button>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login" class="hide">
+    <h1 style="margin-top:18px">تسجيل الدخول</h1>
+    <p class="sub" style="margin-bottom:8px">ادخل عشان تشوف الرسائل اللي وصلتك.</p>
+    <label>اسم المستخدم</label>
+    <input id="liUser" class="ltr" placeholder="hamody" autocapitalize="off" autocorrect="off" spellcheck="false" />
+    <label>كلمة السر</label>
+    <input id="liPass" type="password" placeholder="••••••" />
+    <div class="err" id="liErr"></div>
+    <button id="doLogin">دخول</button>
+    <button class="ghost" id="backHome2">رجوع</button>
+  </section>
+
+  <!-- INBOX -->
+  <section id="inbox" class="hide">
+    <div class="top">
+      <div class="av" id="ibAv">؟</div>
+      <div>
+        <h2 id="ibName">—</h2>
+        <div class="u" id="ibUser">@—</div>
+      </div>
+      <button class="out" id="doLogout">خروج</button>
+    </div>
+
+    <div class="linkbox">
+      <div class="lbl">لينكك اللي تبعته للناس</div>
+      <div class="url" id="ibUrl"></div>
+      <div class="row">
+        <button class="small" id="copyLink">انسخ اللينك</button>
+        <button class="small ghost" id="shareLink">شارك</button>
+      </div>
+    </div>
+
+    <div class="count" id="ibCount"></div>
+    <div id="ibList"><div class="spinner">بنجيب الرسائل…</div></div>
+  </section>
+
+  <!-- PUBLIC SEND -->
+  <section id="send" class="hide">
+    <div class="who">ابعت رسالة لـ<b id="sdName">—</b></div>
+    <label>رسالتك</label>
+    <textarea id="sdText" placeholder="اكتب اللي في نفسك…" maxlength="600"></textarea>
+    <div class="anonrow">
+      <div class="switch"><input type="checkbox" id="sdAnon" checked><span></span></div>
+      <div class="atxt"><b>ابعت من غير اسم</b>اقفل الزرار لو عايز اسمك يبان</div>
+    </div>
+    <div class="err" id="sdErr"></div>
+    <button id="doSend">ابعت</button>
+  </section>
+
+  <!-- SENT -->
+  <section id="sent" class="hide">
+    <div class="sent">
+      <div class="big">
+        <svg width="62" height="62" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7ee2b0" stroke-width="1.6"/><path d="m7.5 12.3 3 3 6-6.2" stroke="#7ee2b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>وصلت ✅</h3>
+      <p>رسالتك اتبعتت من غير اسمك.</p>
+      <button id="sendAnother">ابعت رسالة تانية</button>
+    </div>
+  </section>
+
+  <div class="foot">صارحني</div>
+</div>
+
+<script>
+(function(){
+  var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var sections = ["home","signup","login","inbox","send","sent"];
+  var currentUser = null;
+  var sendTo = null;
+  var myName = null;
+
+  try { currentUser = localStorage.getItem("sarehni.me") || null; } catch(e){ currentUser = null; }
+
+  /* ---------- sha256 ---------- */
+  function sha256(input){
+    var ascii;
+    try { ascii = unescape(encodeURIComponent(input)); } catch(e){ ascii = input; }
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var mp = Math.pow, mw = mp(2,32), result = "";
+    var words = [], bitLen = ascii.length*8;
+    var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [], pc = k.length;
+    var comp = {};
+    for (var cand=2; pc<64; cand++){
+      if (!comp[cand]){
+        for (var i=0;i<313;i+=cand){ comp[i]=cand; }
+        hash[pc] = (mp(cand,.5)*mw)|0;
+        k[pc++] = (mp(cand,1/3)*mw)|0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length%64 - 56) ascii += "\x00";
+    for (i=0;i<ascii.length;i++){
+      var j = ascii.charCodeAt(i);
+      if (j>>8) return "";
+      words[i>>2] |= j << ((3-i)%4)*8;
+    }
+    words[words.length] = ((bitLen/mw)|0);
+    words[words.length] = (bitLen);
+    for (j=0;j<words.length;){
+      var w = words.slice(j, j+=16);
+      var oldHash = hash;
+      hash = hash.slice(0,8);
+      for (i=0;i<64;i++){
+        var w15 = w[i-15], w2 = w[i-2];
+        var a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e,6)^rr(e,11)^rr(e,25)) + ((e&hash[5])^((~e)&hash[6])) + k[i]
+          + (w[i] = (i<16) ? w[i] : (w[i-16] + (rr(w15,7)^rr(w15,18)^(w15>>>3)) + w[i-7] + (rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+        var t2 = (rr(a,2)^rr(a,13)^rr(a,22)) + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash = [(t1+t2)|0].concat(hash);
+        hash[4] = (hash[4]+t1)|0;
+      }
+      for (i=0;i<8;i++) hash[i] = (hash[i]+oldHash[i])|0;
+    }
+    for (i=0;i<8;i++){
+      for (j=3;j+1;j--){
+        var b = (hash[i]>>(j*8))&255;
+        result += ((b<16)?0:"") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  /* ---------- helpers ---------- */
+  function show(id){
+    sections.forEach(function(s){ $(s).classList.add("hide"); });
+    $(id).classList.remove("hide");
+    window.scrollTo(0,0);
+  }
+  function jget(url){
+    return fetch(url).then(function(r){ return r.json(); });
+  }
+  function jput(url, val){
+    return fetch(url, {method:"PUT", body: JSON.stringify(val)}).then(function(r){ return r.json(); });
+  }
+  function jpost(url, val){
+    return fetch(url, {method:"POST", body: JSON.stringify(val)}).then(function(r){ return r.json(); });
+  }
+  function jdel(url){
+    return fetch(url, {method:"DELETE"}).then(function(r){ return r.json(); });
+  }
+  function fmt(ts){
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    var ap = h<12 ? "ص" : "م"; h = h%12; if(!h) h=12;
+    var day = d.toLocaleDateString("ar-EG",{day:"numeric",month:"short"});
+    return day + " · " + h + ":" + (m<10?"0"+m:m) + " " + ap;
+  }
+  function linkFor(u){
+    return location.origin + location.pathname + "#/u/" + u;
+  }
+
+  /* ---------- signup ---------- */
+  $("doSignup").onclick = function(){
+    var name = $("suName").value.trim();
+    var user = $("suUser").value.trim().toLowerCase();
+    var pass = $("suPass").value;
+    var e = $("suErr"); e.textContent = "";
+
+    if (name.length < 2){ e.textContent = "اكتب اسمك"; return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(user)){ e.textContent = "اسم المستخدم حروف انجليزي وأرقام بس، من 3 لـ 20"; return; }
+    if (pass.length < 4){ e.textContent = "كلمة السر 4 حروف على الأقل"; return; }
+
+    jget(BASE + "/users/" + user + ".json").then(function(existing){
+      if (existing){ e.textContent = "اسم المستخدم ده محجوز، جرب حاجة تانية"; return; }
+      return jput(BASE + "/users/" + user + ".json", {
+        name: name, pass: sha256(pass), created: Date.now()
+      }).then(function(){
+        try { localStorage.setItem("sarehni.me", user); } catch(err){}
+        currentUser = user;
+        openInbox();
+      });
+    }).catch(function(){ e.textContent = "مفيش نت، جرب تاني"; });
+  };
+
+  /* ---------- login ---------- */
+  $("doLogin").onclick = function(){
+    var user = $("liUser").value.trim().toLowerCase();
+    var pass = $("liPass").value;
+    var e = $("liErr"); e.textContent = "";
+    if (!user || !pass){ e.textContent = "اكتب اسم المستخدم وكلمة السر"; return; }
+
+    jget(BASE + "/users/" + user + ".json").then(function(u){
+      if (!u){ e.textContent = "مفيش حساب بالاسم ده"; return; }
+      if (u.pass !== sha256(pass)){ e.textContent = "كلمة السر غلط"; return; }
+      try { localStorage.setItem("sarehni.me", user); } catch(err){}
+      currentUser = user;
+      openInbox();
+    }).catch(function(){ e.textContent = "مفيش نت، جرب تاني"; });
+  };
+
+  /* ---------- inbox ---------- */
+  function openInbox(){
+    show("inbox");
+    $("ibList").innerHTML = '<div class="spinner">بنجيب الرسائل…</div>';
+    $("ibCount").textContent = "";
+
+    jget(BASE + "/users/" + currentUser + ".json").then(function(u){
+      u = u || {name: currentUser};
+      $("ibName").textContent = u.name || currentUser;
+      myName = u.name || currentUser;
+      $("ibAv").textContent = (u.name || currentUser).charAt(0);
+      $("ibUser").textContent = "@" + currentUser;
+      $("ibUrl").textContent = linkFor(currentUser);
+    }).catch(function(){});
+
+    jget(BASE + "/messages/" + currentUser + ".json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; })
+        .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+      $("ibCount").textContent = arr.length ? arr.length + " رسالة" : "";
+      if (!arr.length){
+        $("ibList").innerHTML = '<div class="empty">لسه مفيش رسائل.<br>ابعت لينكك لأصحابك وهما يبعتولك 🤍</div>';
+        return;
+      }
+      var anonN = arr.filter(function(m){ return m.anon !== false; }).length;
+      $("ibCount").innerHTML = '<div class="stats">' +
+        '<div><b>' + arr.length + '</b><span>إجمالي</span></div>' +
+        '<div><b>' + anonN + '</b><span>مجهولة</span></div>' +
+        '<div><b>' + (arr.length - anonN) + '</b><span>باسم</span></div></div>';
+      arr.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.ts||0)-(a.ts||0); });
+      var html = "";
+      arr.forEach(function(m){
+        var tag = (m.anon === false && m.fromName) ? ('من ' + esc(m.fromName)) : 'مجهولة';
+        html += '<div class="msg' + (m.pinned ? ' pin' : '') + '" data-id="' + m.id + '">' +
+                '<div class="txt">' + esc(m.text || "") + '</div>' +
+                '<div class="meta"><span class="tag">' + tag + '</span>' +
+                '<span>' + fmt(m.ts || Date.now()) + '</span>' +
+                '<span class="acts">' +
+                '<button data-pin="' + m.id + '" class="' + (m.pinned ? 'on' : '') + '">' + (m.pinned ? '\u2605' : '\u2606') + '</button>' +
+                '<button data-del="' + m.id + '">\u2715</button>' +
+                '</span></div></div>';
+      });
+      $("ibList").innerHTML = html;
+    }).catch(function(){
+      $("ibList").innerHTML = '<div class="empty">مش قادر أجيب الرسائل. اتأكد من النت.</div>';
+    });
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    var id = t.getAttribute("data-del");
+    var pin = t.getAttribute("data-pin");
+    if (pin){
+      var on = t.classList.contains("on");
+      jput(BASE + "/messages/" + currentUser + "/" + pin + "/pinned.json", !on)
+        .then(function(){ openInbox(); });
+      return;
+    }
+    if (id){
+      var card = t.closest ? t.closest(".msg") : null;
+      if (card && card.parentNode) card.parentNode.removeChild(card);
+      jdel(BASE + "/messages/" + currentUser + "/" + id + ".json").then(function(){ openInbox(); });
+    }
+  });
+
+  $("copyLink").onclick = function(){
+    var url = linkFor(currentUser);
+    var done = function(){
+      $("copyLink").textContent = "اتنسخ ✅";
+      setTimeout(function(){ $("copyLink").textContent = "انسخ اللينك"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){ fallbackCopy(url, done); });
+    } else fallbackCopy(url, done);
+  };
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  $("shareLink").onclick = function(){
+    var url = linkFor(currentUser);
+    if (navigator.share){
+      navigator.share({title:"صارحني", text:"ابعتلي رسالة من غير اسم 👇", url: url}).catch(function(){});
+    } else { $("copyLink").click(); }
+  };
+  $("doLogout").onclick = function(){
+    try { localStorage.removeItem("sarehni.me"); } catch(e){}
+    currentUser = null;
+    location.hash = "";
+    show("home");
+  };
+
+  /* ---------- public send page ---------- */
+  function openSend(user){
+    sendTo = user;
+    show("send");
+    $("sdErr").textContent = "";
+    $("sdText").value = "";
+    $("sdName").textContent = "…";
+    jget(BASE + "/users/" + user + ".json").then(function(u){
+      if (!u){ $("sdName").textContent = "شخص مش موجود"; return; }
+      $("sdName").textContent = u.name || user;
+    }).catch(function(){ $("sdName").textContent = "…"; });
+  }
+
+  $("doSend").onclick = function(){
+    var text = $("sdText").value.trim();
+    var e = $("sdErr"); e.textContent = "";
+    if (text.length < 1){ e.textContent = "اكتب رسالة الأول"; return; }
+    $("doSend").disabled = true;
+    var anon = $("sdAnon").checked;
+    jpost(BASE + "/messages/" + sendTo + ".json", {
+      text: text, ts: Date.now(), anon: anon,
+      fromName: anon ? null : (myName || null)
+    })
+      .then(function(){
+        $("doSend").disabled = false;
+        show("sent");
+      })
+      .catch(function(){
+        $("doSend").disabled = false;
+        e.textContent = "مبعتتش، اتأكد من النت";
+      });
+  };
+
+  $("sendAnother").onclick = function(){
+    $("sdText").value = "";
+    show("send");
+  };
+
+  /* ---------- router ---------- */
+  function route(){
+    var h = location.hash || "";
+    var m = h.match(/^#\/u\/([a-zA-Z0-9_]+)/);
+    if (m){ openSend(m[1].toLowerCase()); return; }
+    if (currentUser){ openInbox(); return; }
+    show("home");
+  }
+
+  $("goSignup").onclick = function(){ show("signup"); };
+  $("goLogin").onclick = function(){ show("login"); };
+  $("backHome1").onclick = function(){ show("home"); };
+  $("backHome2").onclick = function(){ show("home"); };
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
