@@ -3117,7 +3117,7 @@
       var btn = ev.target.closest ? ev.target.closest("[data-rx],[data-more]") : null;
       if (!btn) return;
       var e = btn.getAttribute("data-rx");
-      if (e){ toggleReaction(mid, rid, e); hideRxBar(); return; }
+      if (e){ toggleReaction(mid, rid, e); hideRxBar(); try { closeSheets(); } catch(x){} return; }
       showRxMore(r);
     });
   }
@@ -3138,7 +3138,7 @@
       var b = ev.target.closest ? ev.target.closest("[data-rx]") : null;
       if (!b) return;
       toggleReaction(RX.mid, RX.rid, b.getAttribute("data-rx"));
-      hideRxBar();
+      hideRxBar(); try { closeSheets(); } catch(x){}
     });
   }
   document.addEventListener("click", function(ev){
