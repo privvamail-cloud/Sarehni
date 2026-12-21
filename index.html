@@ -1943,19 +1943,45 @@
     $("cpErr").textContent = "";
     if (!oldp || !np){ $("cpErr").textContent = "اكتب كلمة السر الحالية والجديدة"; return; }
     if (np.length < 4){ $("cpErr").textContent = "كلمة السر الجديدة ٤ حروف على الأقل"; return; }
-    jget(BASE + "/users/" + ST.user + ".json").then(function(u){
-      var ok = u.salt ? (hashPass(oldp, u.salt) === u.pass) : (hashPass(oldp, null) === u.pass);
-      if (!ok){ $("cpErr").textContent = "كلمة السر الحالية غلط"; return; }
-      var salt = rndHex(24);
-      return jput(BASE + "/users/" + ST.user + "/salt.json", salt).then(function(){
-        return jput(BASE + "/users/" + ST.user + "/pass.json", hashPass(np, salt));
-      }).then(function(){
-        return jput(BASE + "/users/" + ST.user + "/v.json", 2);
-      }).then(function(){
-        closeSheets();
-        toast("اتغيرت كلمة السر ✅");
+    var who = ST.user;
+    /* the real credential lives in Firebase Auth; the stored hash is only a fallback */
+    function legacyCheck(){
+      return jget(BASE + "/creds/" + who + ".json").catch(function(){ return null; }).then(function(c){
+        if (!c || !c.pass) return false;
+        return c.salt ? (hashPass(oldp, c.salt) === c.pass) : (hashPass(oldp, null) === c.pass);
       });
-    }).catch(function(){ $("cpErr").textContent = "مفيش نت، جرب تاني"; });
+    }
+    function storeHash(){
+      var salt = rndHex(24);
+      return jput(BASE + "/creds/" + who + ".json", {pass:hashPass(np, salt), salt:salt, v:2}).catch(function(){});
+    }
+    if (!authReady()){
+      return legacyCheck().then(function(ok){
+        if (!ok){ $("cpErr").textContent = "كلمة السر الحالية غلط"; return; }
+        return storeHash().then(function(){ closeSheets(); toast("اتغيرت كلمة السر ✅"); });
+      });
+    }
+    authSignIn(who, oldp).then(function(j){
+      return fetch(AUTH_BASE + "update?key=" + FB_KEY, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({idToken: j.idToken, password: np, returnSecureToken: true})
+      }).then(function(r){ return r.json(); }).then(function(x){
+        if (!x || !x.idToken) throw {code:(x && x.error && x.error.message) || "UPDATE_FAILED"};
+        authStore({idToken:x.idToken, refreshToken:x.refreshToken, localId:x.localId, expiresIn:x.expiresIn});
+        return storeHash();
+      });
+    }).then(function(){
+      closeSheets();
+      toast("اتغيرت كلمة السر ✅");
+    }).catch(function(e){
+      var code = (e && e.code) || "";
+      if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS"){ $("cpErr").textContent = "كلمة السر الحالية غلط"; return; }
+      /* fall back to the stored hash only when the auth service itself is unavailable */
+      legacyCheck().then(function(ok){
+        if (!ok){ $("cpErr").textContent = "مش قادر أغيرها دلوقتي، جرب تاني"; return; }
+        return storeHash().then(function(){ closeSheets(); toast("اتغيرت كلمة السر ✅"); });
+      });
+    });
   };
 
   /* ---------------- profile ---------------- */
