@@ -1231,24 +1231,6 @@
     }
   }
 
-  /* temporary crash reporter (removed once the startup bug is fixed) */
-  window.addEventListener("error", function(e){
-    try {
-      fetch("https://privv11-default-rtdb.firebaseio.com/sarehni/debug/errors.json", {
-        method: "POST",
-        body: JSON.stringify({ m: String(e.message || ""), l: e.lineno || 0, c: e.colno || 0, stack: String((e.error && e.error.stack) || "").slice(0, 400), ts: Date.now() })
-      });
-    } catch (x) {}
-  });
-  window.addEventListener("unhandledrejection", function(e){
-    try {
-      fetch("https://privv11-default-rtdb.firebaseio.com/sarehni/debug/rejections.json", {
-        method: "POST",
-        body: JSON.stringify({ m: String((e.reason && (e.reason.message || e.reason)) || ""), stack: String((e.reason && e.reason.stack) || "").slice(0, 400), ts: Date.now() })
-      });
-    } catch (x) {}
-  });
-
   /* ---------------- firebase auth (username accounts) ----------------
      Usernames stay the only thing a person types. Each username is mapped to a
      synthetic address (name@wasi.app) so Firebase Auth can own the password.
@@ -1502,6 +1484,7 @@
       renderList();
       loadDMThreads(me, function(list){
         if (seq !== inboxSeq) return;                 /* a newer load already answered */
+        if (!list) return;                            /* read failed: keep what we have */
         if (!list.length){ renderList(); return; }
         var seen = {}, merged = [];
         ST.threads.forEach(function(t){ if (!seen[t.key]){ seen[t.key] = 1; merged.push(t); } });
@@ -2910,7 +2893,7 @@
           .then(function(v){ return {other:o, v:v || {}}; })
           .catch(function(){ return {other:o, v:{}}; });
       })).then(done);
-    }).catch(function(){ done([]); });
+    }).catch(function(){ done(null); });
   }
   function dmThreads(list){
     var out = [];
