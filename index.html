@@ -220,6 +220,14 @@
   .chips.onhdr .chip2.on{background:#fff;border-color:#fff;color:var(--hdr)}
   .chips.onhdr .chip2.plus{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
   .tick.off{color:rgba(17,27,33,.32)}
+  .ctwrap{padding:22px 16px 10px;display:flex;flex-direction:column;align-items:center;background:var(--panel);flex:1 1 auto;overflow-y:auto}
+  .ctav{width:104px;height:104px;border-radius:52px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;background:linear-gradient(145deg,#1daa61,#25d366);background-size:cover;background-position:center}
+  .ctname{font-size:22px;font-weight:600;color:var(--txt);margin-top:14px;text-align:center}
+  .ctuser{font-size:14px;color:var(--dim);margin-top:4px;direction:ltr}
+  .ctrow{display:flex;gap:10px;margin-top:22px;width:100%;justify-content:center;flex-wrap:wrap}
+  .ctbtn{flex:1 1 0;min-width:74px;max-width:96px;border:0;background:var(--panel2);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer}
+  .ctbtn:active{transform:scale(.97)}
+  .ctbtn span{color:var(--txt);font-size:12.5px}
   .chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;background:var(--panel);scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip2{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:17px;padding:7px 14px;font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -408,13 +416,46 @@
   <div class="chatlist" id="ibList"><div class="spin">بنجيب الرسايل…</div></div>
   <button class="fab" id="fabNew" aria-label="محادثة جديدة"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.4A1.4 1.4 0 0 1 5.4 4h13.2A1.4 1.4 0 0 1 20 5.4v9.2a1.4 1.4 0 0 1-1.4 1.4H10l-4.6 3.6c-.5.4-1.4 0-1.4-.7V5.4Z"/><path d="M11.2 7.4h1.6v2.4h2.4v1.6h-2.4v2.4h-1.6v-2.4H8.8V9.8h2.4V7.4Z" fill="#00a884"/></svg></button>
 </section>
+<!-- ================= CONTACT ================= -->
+<section id="contact" class="scr hide">
+  <div class="hdr plain">
+    <button class="hbtn" id="ctBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1 id="ctTitle">جهة اتصال</h1>
+    <button class="hbtn" id="ctEdit" aria-label="تعديل"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8Z"/></svg></button>
+  </div>
+  <div class="ctwrap">
+    <div class="ctav" id="ctAv">؟</div>
+    <div class="ctname" id="ctName">—</div>
+    <div class="ctuser" id="ctUser">@—</div>
+    <div class="ctrow">
+      <button class="ctbtn" id="ctMsg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg><span>مراسلة</span></button>
+      <button class="ctbtn" id="ctCall"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg><span>مكالمة</span></button>
+      <button class="ctbtn" id="ctVideo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5v11A1.5 1.5 0 0 1 14.5 19h-9A1.5 1.5 0 0 1 4 17.5v-11Z"/><path d="M17.6 10.3l3-2.2c.5-.4 1.2 0 1.2.6v6.6c0 .6-.7 1-1.2.6l-3-2.2v-3.4Z"/></svg><span>فيديو</span></button>
+      <button class="ctbtn" id="ctSave"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c.7-3.8 3.8-5.9 7.4-5.9s6.7 2.1 7.4 5.9" stroke-linecap="round"/></svg><span id="ctSaveTxt">حفظ</span></button>
+    </div>
+  </div>
+</section>
+
+<div class="sheet hide" id="contactSheet">
+  <div class="shT" id="contactSheetT">جهة اتصال جديدة</div>
+  <div style="padding:0 18px 8px">
+    <div class="flabel">اسم المستخدم</div>
+    <input class="inp ltr" id="ctUserIn" placeholder="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="20" />
+    <div class="flabel" style="margin-top:10px">الاسم اللي تشوفه</div>
+    <input class="inp" id="ctNameIn" placeholder="اكتب اسم زي ما تحب" maxlength="40" />
+    <div class="hint" id="ctErr" style="color:#d33;margin-top:8px"></div>
+  </div>
+  <button class="sbtn" id="ctDoSave" style="justify-content:center;color:var(--accent);font-weight:600">حفظ</button>
+  <button class="sbtn" data-close="1" style="justify-content:center;color:var(--dim)">إلغاء</button>
+</div>
+
 <!-- ================= CHAT ================= -->
 <section id="chat" class="scr hide">
   <div class="hdr">
     <button class="hbtn" id="chatBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="who">
       <div class="av sm" id="chAv">؟</div>
-      <div class="txts"><b id="chName">…</b><span id="chStatus"></span></div>
+      <div class="txts" id="chWho" style="cursor:pointer"><b id="chName">…</b><span id="chStatus"></span></div>
     </div>
     <button class="hbtn" id="chVideo" aria-label="مكالمة فيديو"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5v11A1.5 1.5 0 0 1 14.5 19h-9A1.5 1.5 0 0 1 4 17.5v-11Z"/><path d="M17.6 10.3l3-2.2c.5-.4 1.2 0 1.2.6v6.6c0 .6-.7 1-1.2.6l-3-2.2v-3.4Z"/></svg></button>
     <button class="hbtn" id="chCall" aria-label="اتصال"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button>
@@ -858,6 +899,7 @@
       <input id="findUser" placeholder="اكتب اسم المستخدم" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;border:0;background:transparent;font:inherit;font-size:15px;color:var(--txt);outline:none;min-width:0" />
     </div>
   </div>
+  <button class="sbtn" id="newContactBtn" style="color:var(--accent);font-weight:600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c.7-3.8 3.8-5.9 7.4-5.9s6.7 2.1 7.4 5.9" stroke-linecap="round"/><path d="M18.5 6.5v4M16.5 8.5h4" stroke-linecap="round"/></svg>جهة اتصال جديدة</button>
   <div id="findList" style="max-height:46vh;overflow-y:auto;padding-bottom:6px"></div>
   <button class="sbtn" data-close="1" style="justify-content:center;color:var(--accent);font-weight:600">إلغاء</button>
 </div>
@@ -895,11 +937,11 @@
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
   var LS_USER = "sarehni.me", LS_TOK = "sarehni.token", LS_THEME = "sarehni.theme.v2", LS_SEEN = "sarehni.seen";
   var $ = function(id){ return document.getElementById(id); };
-  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs"];
+  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs","contact"];
 
   var ST = {
     user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
-    tab:"msgs", screen:null, idToken:null, uid:null, draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
+    tab:"msgs", screen:null, idToken:null, uid:null, contacts:{}, ctUser:null, draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
   };
 
   /* ---------------- storage helpers ---------------- */
@@ -1087,7 +1129,7 @@
   }
 
   /* ---------------- sheets ---------------- */
-  var SHEETS = ["menuSheet","newSheet","msgSheet","themeSheet","passSheet","infoSheet","aboutSheet","statusSheet"];
+  var SHEETS = ["menuSheet","newSheet","msgSheet","themeSheet","passSheet","infoSheet","aboutSheet","statusSheet","contactSheet"];
   function openSheet(id){
     closeSheets();
     $("scrim").classList.remove("hide");
@@ -1129,6 +1171,23 @@
     "linear-gradient(145deg,#d4af37,#f5c86b)","linear-gradient(145deg,#4338ca,#0f766e)"
   ];
   function hashStr(s){ var h=0; s=String(s||""); for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+  /* ---------------- contacts (local names) ---------------- */
+  function loadContacts(){
+    if (!ST.user) return Promise.resolve({});
+    return jget(BASE + "/contacts/" + ST.user + ".json").then(function(v){
+      ST.contacts = v || {};
+      return ST.contacts;
+    }).catch(function(){ ST.contacts = {}; return {}; });
+  }
+  function displayName(u){
+    if (!u) return "";
+    var c = ST.contacts && ST.contacts[u];
+    if (c && c.name) return c.name;
+    var p = ST.users && ST.users[u];
+    return (p && p.name) || u;
+  }
+  function isContact(u){ return !!(ST.contacts && ST.contacts[u]); }
+
   function paintAvatar(el, u, fallback){
     if (!el) return;
     u = u || {};
@@ -1226,6 +1285,7 @@
       applyTheme(curTheme() || "green");
     }
     jput(BASE + "/users/" + u + "/lastSeen.json", Date.now()).catch(function(){});
+    loadContacts();
     ST.tab = "msgs";
     show("inbox");
     loadInbox();
@@ -1467,10 +1527,11 @@
       var last = t.msgs[t.msgs.length - 1] || {};
       var prev = String(last.text || "").replace(/\s+/g, " ").trim();
       if (prev.length > 70) prev = prev.slice(0, 70) + "…";
+      var shown = t.dm ? displayName(t.other) : t.name;
       h += '<div class="crow' + (t.unread ? " unread" : "") + '" data-thread="' + esc(t.key) + '">' +
         '<div class="av" data-av="' + esc(t.key) + '"></div>' +
         '<div class="mid">' +
-          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(t.name) + '</div>' +
+          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(shown) + '</div>' +
           '<div class="pv">' + esc(prev) + '</div>' +
         '</div>' +
         '<div class="side">' +
@@ -1680,7 +1741,7 @@
     ST.thread = t;
     show("chat");
     paintAvatar($("chAv"), threadAvatar(t));
-    $("chName").textContent = t.name;
+    $("chName").textContent = t.dm ? displayName(t.other) : t.name;
     $("chStatus").textContent = t.anon ? "رسالة مجهولة" : "";
     if (!t.anon && t.fromUser){
       jget(BASE + "/users/" + t.fromUser + ".json").then(function(u){
@@ -1758,6 +1819,7 @@
   }
 
   $("chatBack").onclick = function(){ ST.thread = null; show("inbox"); setTab("msgs"); loadInbox(); };
+  $("chWho").onclick = function(){ if (ST.thread && ST.thread.dm) openContact(ST.thread.other); };
 
   /* long press a bubble */
   var bTimer = null;
@@ -1891,6 +1953,7 @@
   $("findUser").oninput = function(){ renderFind(this.value); };
   $("findList").addEventListener("click", function(ev){
     var r = ev.target.closest ? ev.target.closest("[data-find]") : null;
+    if (ev.target.closest && ev.target.closest("#newContactBtn")){ closeSheets(); openContactSheet(null); return; }
     if (!r) return;
     closeSheets();
     openDM(r.getAttribute("data-find"));
@@ -2840,6 +2903,52 @@
     if (ST.screen === "inbox" && tickN % 3 === 0){ loadInbox(true); return; }
     if (ST.screen === "calls"){ paintCalls(); return; }
   }, 4000);
+
+  /* ---------------- contact profile ---------------- */
+  function openContact(u){
+    if (!u) return;
+    ST.ctUser = u;
+    var p = (ST.users && ST.users[u]) || {};
+    paintAvatar($("ctAv"), p, u);
+    $("ctName").textContent = displayName(u);
+    $("ctUser").textContent = "@" + u;
+    $("ctSaveTxt").textContent = isContact(u) ? "تعديل" : "حفظ";
+    show("contact");
+  }
+  $("ctBack").onclick = function(){ show("inbox"); setTab("msgs"); loadInbox(); };
+  $("ctEdit").onclick = function(){ openContactSheet(ST.ctUser); };
+  $("ctSave").onclick = function(){ openContactSheet(ST.ctUser); };
+  $("ctMsg").onclick = function(){ var u = ST.ctUser; if (u) openDM(u); };
+  $("ctCall").onclick = function(){ var u = ST.ctUser; if (u){ openDM(u); setTimeout(function(){ if ($("chCall")) $("chCall").click(); }, 400); } };
+  $("ctVideo").onclick = function(){ var u = ST.ctUser; if (u){ openDM(u); setTimeout(function(){ if ($("chVideo")) $("chVideo").click(); }, 400); } };
+
+  function openContactSheet(u){
+    $("contactSheetT").textContent = u ? "تعديل جهة الاتصال" : "جهة اتصال جديدة";
+    $("ctUserIn").value = u || "";
+    $("ctUserIn").disabled = !!u;
+    var c = u && ST.contacts[u];
+    $("ctNameIn").value = (c && c.name) || (u && displayName(u)) || "";
+    $("ctErr").textContent = "";
+    openSheet("contactSheet");
+  }
+  $("ctDoSave").onclick = function(){
+    var u = ($("ctUserIn").value || "").trim().toLowerCase().replace(/^@/, "");
+    var nm = ($("ctNameIn").value || "").trim();
+    $("ctErr").textContent = "";
+    if (!/^[a-z0-9_]{3,20}$/.test(u)){ $("ctErr").textContent = "اسم المستخدم مش صحيح"; return; }
+    if (u === ST.user){ $("ctErr").textContent = "ده حسابك انت"; return; }
+    if (!nm){ $("ctErr").textContent = "اكتب اسم"; return; }
+    jget(BASE + "/users/" + u + ".json").then(function(ex){
+      if (!ex){ $("ctErr").textContent = "مفيش حد بالاسم ده"; return; }
+      jput(BASE + "/contacts/" + ST.user + "/" + u + ".json", {name:nm, added:Date.now()}).then(function(){
+        ST.contacts[u] = {name:nm};
+        closeSheets();
+        toast("اتحفظت جهة الاتصال ✅");
+        renderList();
+        if (ST.screen === "contact"){ $("ctName").textContent = nm; $("ctSaveTxt").textContent = "تعديل"; }
+      }).catch(function(){ $("ctErr").textContent = "مش قادر أحفظ، جرب تاني"; });
+    }).catch(function(){ $("ctErr").textContent = "مفيش نت، جرب تاني"; });
+  };
 
   /* ---------------- router ---------------- */
   function route(){
