@@ -259,6 +259,12 @@
             }
           }
         }
+      },
+      "media": {
+        "$pair": {
+          ".read": "auth != null && (($pair.beginsWith(root.child('sarehni').child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('sarehni').child('uids').child(auth.uid).val())))",
+          ".write": "auth != null && (($pair.beginsWith(root.child('sarehni').child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('sarehni').child('uids').child(auth.uid).val())))"
+        }
       }
     }
   }
