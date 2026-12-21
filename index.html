@@ -1879,6 +1879,7 @@
 
   function renderChat(){
     var t = ST.thread; if (!t) return;
+    if (t.group && window.__P && window.__P.renderGroup) return window.__P.renderGroup(t);
     if (t.dm){ renderDMChat(); return; }
     var box = $("chMsgs");
     box.innerHTML = '<div class="spin" style="color:#54656f">بنجيب الرسايل…</div>';
@@ -1957,6 +1958,7 @@
   function sendReply(){
     var t = ST.thread;
     if (!t || !ST.user) return;
+    if (t.group && window.__P && window.__P.sendGroup) return window.__P.sendGroup(t);
     var txt = $("chInput").value.trim();
     if (!txt) return;
     $("chSend").disabled = true;
@@ -3774,6 +3776,7 @@
   }
   function liveChat(){
     var t = ST.thread; if (!t || !ST.user) return;
+    if (t.group && window.__P && window.__P.liveGroup) return window.__P.liveGroup(t);
     if (!t.dm){ if (!document.hidden) renderChat(); return; }
     var pair = pairOf(ST.user, t.other);
     Promise.all([
@@ -3907,5 +3910,7 @@
 <script src="parity1.js"></script>
 <script src="parity2.js"></script>
 <script src="parity3.js"></script>
+<script src="parity4.js"></script>
+<script src="parity5.js"></script>
 </body>
 </html>
