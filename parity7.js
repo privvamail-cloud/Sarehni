@@ -16,7 +16,67 @@
     var field = row.querySelector(".field");
     if (field) field.insertBefore(b, field.firstChild);
     b.onclick = pick;
+    var mic = document.createElement("button");
+    mic.className = "cbtn"; mic.id = "chMic"; mic.setAttribute("aria-label", "تسجيل صوتي");
+    mic.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14.5a3.2 3.2 0 0 0 3.2-3.2V6.2a3.2 3.2 0 1 0-6.4 0v5.1a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11.3a6 6 0 0 1-12 0H4.4a7.6 7.6 0 0 0 6.8 7.5v2.4h1.6v-2.4a7.6 7.6 0 0 0 6.8-7.5H18Z"/></svg>';
+    mic.onclick = recToggle;
+    if (field) field.insertBefore(mic, field.firstChild);
   }, 1500);
+
+  /* ---------- voice notes ---------- */
+  var rec = {mr:null, chunks:[], t0:0, on:false, timer:null};
+  function recToggle(){
+    if (!ST.thread || !ST.thread.dm){ W.toast("الصوت في المحادثات الفردية بس دلوقتي"); return; }
+    if (rec.on){ stopRec(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder){ W.toast("الجهاز ده مش بيسجل صوت"); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      var mr = new MediaRecorder(stream);
+      rec.mr = mr; rec.chunks = []; rec.on = true; rec.t0 = Date.now();
+      mr.ondataavailable = function(e){ if (e.data && e.data.size) rec.chunks.push(e.data); };
+      mr.onstop = function(){
+        try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+        var dur = Math.round((Date.now() - rec.t0) / 1000);
+        var blob = new Blob(rec.chunks, {type: mr.mimeType || "audio/webm"});
+        var rd = new FileReader();
+        rd.onload = function(){ sendVoice(rd.result, dur); };
+        rd.readAsDataURL(blob);
+      };
+      mr.start();
+      var mic = document.getElementById("chMic");
+      if (mic) mic.style.color = "#e53935";
+      var n = 0;
+      rec.timer = setInterval(function(){
+        n++;
+        var inp = document.getElementById("chInput");
+        if (inp && !inp.value) inp.placeholder = "بيسجل… " + n + " ث";
+      }, 1000);
+    }).catch(function(){ W.toast("محتاج إذن المايك"); });
+  }
+  function stopRec(){
+    if (rec.timer){ clearInterval(rec.timer); rec.timer = null; }
+    var inp = document.getElementById("chInput"); if (inp) inp.placeholder = "مراسلة";
+    var mic = document.getElementById("chMic"); if (mic) mic.style.color = "";
+    rec.on = false;
+    try { if (rec.mr && rec.mr.state !== "inactive") rec.mr.stop(); } catch(e){}
+  }
+  function sendVoice(dataUrl, dur){
+    var t = ST.thread; if (!t || !t.dm) return;
+    var mid = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var p = pair();
+    W.toast("بنرفع الرسالة الصوتية…");
+    W.jput(BASE + "/media/" + p + "/" + mid + ".json", {type:"voice", data:dataUrl, dur:dur, ts:Date.now(), by:me()}).then(function(){
+      return W.jpost(BASE + "/dm/" + p + ".json", {from:me(), ts:Date.now(), media:mid, voice:1, dur:dur});
+    }).then(function(){ return W.jget(BASE + "/dm/" + p + ".json").catch(function(){ return null; }); })
+      .then(function(v){
+        if (v){
+          var arr = Object.keys(v).map(function(k){ var m = v[k] || {}; m.id = k; return m; });
+          arr.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+          t.msgs = arr;
+          if (ST.screen === "chat" && ST.thread === t) { try { W.loadInbox(true); } catch(e){} }
+        }
+        W.toast("اتبعتت ✅");
+      }).catch(function(){ W.toast("الرفع مش متاح لحد ما قواعد /media تتنشر"); });
+  }
 
   function pick(){
     if (!ST.thread || !ST.thread.dm){ W.toast("المرفقات في المحادثات الفردية بس دلوقتي"); return; }
@@ -92,6 +152,14 @@
       W.jget(mediaUrl(p, m.media)).catch(function(){ return null; }).then(function(v){
         if (!v || !v.data) return;
         cache[key] = v.data;
+        if (v.type === "voice" || m.voice){
+          if (el.querySelector(".mvoice")) return;
+          var au = document.createElement("audio");
+          au.className = "mvoice"; au.controls = true; au.preload = "none"; au.src = v.data;
+          au.style.cssText = "display:block;width:220px;margin:2px 0 4px";
+          el.insertBefore(au, el.firstChild);
+          return;
+        }
         draw(v.data);
       });
     });
