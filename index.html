@@ -206,6 +206,15 @@
   .hdr.lite .hbtn:active,.hdr.plain .hbtn:active{background:rgba(11,20,26,.07)}
   .sbar.lite{background:var(--panel);padding:0 12px 10px}
   .sbar.lite .pill{background:var(--panel2);border-radius:26px;padding:9px 16px;color:var(--dim2)}
+  .sbar.onhdr{background:var(--hdr);padding:0 12px 10px}
+  .sbar.onhdr .pill{background:#fff;color:#8696a0;border-radius:26px;padding:9px 16px}
+  .sbar.onhdr input{color:#111b21}
+  .sbar.onhdr input::placeholder{color:#8696a0}
+  .chips.onhdr{background:var(--hdr);padding-bottom:11px}
+  .chips.onhdr .chip2{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
+  .chips.onhdr .chip2.on{background:#fff;border-color:#fff;color:var(--hdr)}
+  .chips.onhdr .chip2.plus{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
+  .tick.off{color:rgba(17,27,33,.32)}
   .chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;background:var(--panel);scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip2{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--dim);border-radius:17px;padding:7px 14px;font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
@@ -891,7 +900,7 @@
 
   var ST = {
     user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
-    tab:"msgs", draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
+    tab:"msgs", screen:null, draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
   };
 
   /* ---------------- storage helpers ---------------- */
@@ -1027,6 +1036,7 @@
   function show(id){
     SCREENS.forEach(function(s){ var el = $(s); if (el) el.classList.add("hide"); });
     var el = $(id); if (el) el.classList.remove("hide");
+    ST.screen = id;
     closeSheets(); closeEmoji();
     var sv = $("stView"); if (sv) sv.classList.add("hide");
     var t = TABMAP[id] || null;
@@ -1267,10 +1277,10 @@
   $("qSearch").oninput = function(){ renderList(); };
 
   /* ---------------- inbox ---------------- */
-  function loadInbox(){
+  function loadInbox(quiet){
     var me = ST.user;
     if (!me) return;
-    $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>';
+    if (!quiet) $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>';
     jget(BASE + "/users/" + me + ".json").then(function(u){
       if (!u) return;
       if (u.banned){ clearSession(); show("welcome"); return; }
@@ -1497,7 +1507,7 @@
     b.innerHTML = v ? SEND_ICON : MIC_ICON;
     b.setAttribute("aria-label", v ? "ابعت" : "تسجيل صوتي");
   }
-  $("chInput").addEventListener("input", function(){ autoGrow(this); updateSendBtn(); });
+  $("chInput").addEventListener("input", function(){ autoGrow(this); updateSendBtn(); pingTyping(); });
   $("chInput").addEventListener("keydown", function(ev){
     if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); sendReply(); }
   });
@@ -1524,13 +1534,13 @@
       (m.text ? esc(m.text) : "") +
       '<div class="mt"><span>' + clockOf(m.ts) + '</span></div>' + react + '</div>';
   }
-  function bubbleOut(r, parentId){
+  function bubbleOut(r, parentId, unread){
     var q = r.reply ? '<div class="qrep"><b>' + esc(r.reply.name || "") + '</b><span>' + esc(r.reply.text || "") + '</span></div>' : '';
     var media = r.img ? '<img class="mimg" src="' + r.img + '" />' : (r.audio ? '<audio controls preload="none" src="' + r.audio + '"></audio>' : "");
     var react = r.react ? '<span class="ract">' + esc(r.react) + '</span>' : '';
     return '<div class="msg out' + (r.react ? " hasreact" : "") + '%TAIL%" data-msg="' + esc(parentId || "") + '" data-reply="' + esc(r.id || "") + '">' + q + media +
       (r.text ? esc(r.text) : "") +
-      '<div class="mt"><span class="tick">✓✓</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
+      '<div class="mt"><span class="tick' + (unread ? ' off' : '') + '">✓✓</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
   }
 
   function renderChat(){
@@ -1590,6 +1600,7 @@
     $("chErr").classList.add("hide");
     renderChat();
     renderList();
+    if (t.dm) markRead(t);
   }
 
   var cdTimer = null;
@@ -2633,7 +2644,7 @@
       if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
-      var html = mine ? bubbleOut(m, m.id) : bubbleIn(m);
+      var html = mine ? bubbleOut(m, m.id, !(t.readAt && m.ts && t.readAt >= m.ts)) : bubbleIn(m);
       h += html.replace("%TAIL%", prevSide === side ? "" : " tail");
       prevSide = side;
       ST.replies[m.id] = m;
@@ -2680,6 +2691,61 @@
     });
     return out;
   }
+
+  /* ---------------- live (real-time) ---------------- */
+  var liveSig = "", lastPing = 0, typPrev = null, tickN = 0;
+
+  function markRead(t){
+    if (!t || !t.dm || !ST.user) return;
+    jput(BASE + "/dmRead/" + pairOf(ST.user, t.other) + "/" + ST.user + ".json", Date.now()).catch(function(){});
+  }
+  function pingTyping(){
+    var t = ST.thread;
+    if (!t || !t.dm || !ST.user) return;
+    var now = Date.now();
+    if (now - lastPing < 2500) return;
+    lastPing = now;
+    jput(BASE + "/dmTyping/" + pairOf(ST.user, t.other) + "/" + ST.user + ".json", now).catch(function(){});
+  }
+  function setTyping(on){
+    var el = $("chStatus"); if (!el) return;
+    if (on){
+      if (typPrev === null) typPrev = el.textContent;
+      if (el.textContent !== "بيكتب…") el.textContent = "بيكتب…";
+    } else if (typPrev !== null){
+      el.textContent = typPrev; typPrev = null;
+    }
+  }
+  function liveChat(){
+    var t = ST.thread; if (!t || !ST.user) return;
+    if (!t.dm){ if (!document.hidden) renderChat(); return; }
+    var pair = pairOf(ST.user, t.other);
+    Promise.all([
+      jget(BASE + "/dm/" + pair + ".json").catch(function(){ return {}; }),
+      jget(BASE + "/dmRead/" + pair + "/" + t.other + ".json").catch(function(){ return 0; }),
+      jget(BASE + "/dmTyping/" + pair + "/" + t.other + ".json").catch(function(){ return 0; })
+    ]).then(function(r){
+      var v = r[0] || {}, readAt = r[1] || 0, typ = r[2] || 0;
+      var msgs = Object.keys(v).map(function(k){ var m = v[k] || {}; m.id = k; return m; });
+      msgs.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      var sig = msgs.map(function(m){ return m.id + ":" + (m.react||""); }).join("|") + "|" + readAt;
+      var grew = msgs.length !== t.msgs.length;
+      t.msgs = msgs;
+      t.readAt = readAt;
+      t.lastTs = msgs.length ? msgs[msgs.length-1].ts : 0;
+      msgs.forEach(function(m){ if (m.from !== ST.user) ST.seen[m.id] = 1; });
+      if (sig !== liveSig){ liveSig = sig; saveSeen(); if (ST.screen === "chat") renderDMChat(); renderList(); }
+      if (grew && msgs.length && msgs[msgs.length-1].from !== ST.user) markRead(t);
+      if (ST.screen === "chat") setTyping(!!(typ && Date.now() - typ < 7000));
+    }).catch(function(){});
+  }
+  setInterval(function(){
+    if (!ST.user || document.hidden) return;
+    tickN++;
+    if (ST.screen === "chat" && ST.thread){ liveChat(); return; }
+    if (ST.screen === "inbox" && tickN % 3 === 0){ loadInbox(true); return; }
+    if (ST.screen === "calls"){ paintCalls(); return; }
+  }, 4000);
 
   /* ---------------- router ---------------- */
   function route(){
