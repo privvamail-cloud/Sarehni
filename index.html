@@ -3885,6 +3885,14 @@
   }
   window.addEventListener("hashchange", route);
 
+  /* ---------------- parity bridge (exposes internals to parity*.js) ---------------- */
+  window.__W = {ST:ST, BASE:BASE, jget:jget, jput:jput, jpost:jpost, jdel:jdel, show:show, toast:toast,
+    askConfirm:askConfirm, openSheet:openSheet, closeSheets:closeSheets, openDM:openDM, openChat:openChat,
+    loadInbox:loadInbox, renderList:renderList, displayName:displayName, esc:esc, pairOf:pairOf,
+    findThread:findThread, msgById:msgById, paintAvatar:paintAvatar, clockOf:clockOf, listTime:listTime,
+    dayLabel:dayLabel, ago:ago, norm:norm, vb:vb, openContact:openContact, isContact:isContact,
+    findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex};
+
   /* ---------------- init ---------------- */
   (function init(){
     var t = lsGet(LS_THEME);
@@ -3896,5 +3904,8 @@
   })();
 })();
 </script>
+<script src="parity1.js"></script>
+<script src="parity2.js"></script>
+<script src="parity3.js"></script>
 </body>
 </html>
