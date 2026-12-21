@@ -461,10 +461,13 @@
     var rec = await apiOr("/admins/" + user, null);
     return { id: user, name: (rec && rec.name) || user, role: (rec && rec.role) || "owner", at: Date.now() };
   }
+  var GATE_ALT = false;
   async function doLogin() {
     var pass = $("gatePass").value;
     var user = ($("gateUser") && $("gateUser").value || "").trim().toLowerCase();
-    if (!pass) { $("gateErr").textContent = "اكتب كود الدخول"; return; }
+    if (!pass) { $("gateErr").textContent = GATE_ALT ? "اكتب كود الدخول" : "اكتب كلمة السر"; return; }
+    if (!GATE_ALT && !user) { $("gateErr").textContent = "اكتب اسم المستخدم"; return; }
+    if (GATE_ALT) user = "";
     $("gateBtn").disabled = true;
     $("gateErr").textContent = "";
     if (user) {
@@ -503,6 +506,19 @@
       $("gateBtn").disabled = false;
     }
   }
+  (function () {
+    var a = $("gateAlt");
+    if (!a) return;
+    function setAlt(on) {
+      GATE_ALT = on;
+      var u = $("gateUser"), p = $("gatePass");
+      if (u) { u.style.display = on ? "none" : ""; }
+      if (p) p.placeholder = on ? "كود الإدارة" : "كلمة السر";
+      a.textContent = on ? "رجوع لدخول الحساب" : "دخول بكود إدارة قديم";
+    }
+    a.onclick = function (ev) { ev.preventDefault(); setAlt(!GATE_ALT); };
+  })();
+
   async function bootToken() { await authRefresh(); }
 
   async function enterApp() {
