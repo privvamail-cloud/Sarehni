@@ -127,10 +127,15 @@
     } catch (e) { }
     return false;
   }
-  async function authGate(pass) {
+  function adminEmail(id) {
+    var clean = String(id || "owner").toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    return "adm" + (clean || "owner") + "@wasi.app";
+  }
+  async function authGate(pass, id) {
+    var email = adminEmail(id);
     var r = await fetch(AUTH_BASE + "signInWithPassword?key=" + FB_KEY, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "panel@wasi.app", password: pass, returnSecureToken: true })
+      body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
     });
     var j = await r.json();
     if (j && j.idToken) { authStore(j); return j.localId; }
@@ -138,7 +143,7 @@
     if (code === "EMAIL_NOT_FOUND") {
       var r2 = await fetch(AUTH_BASE + "signUp?key=" + FB_KEY, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "panel@wasi.app", password: pass, returnSecureToken: true })
+        body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
       });
       var j2 = await r2.json();
       if (j2 && j2.idToken) { authStore(j2); return j2.localId; }
@@ -448,7 +453,7 @@
       var a = await tryLogin(pass);
       if (!a) { $("gateErr").textContent = "كود الدخول غلط"; $("gateBtn").disabled = false; return; }
       var uid = null;
-      try { uid = await authGate(pass); }
+      try { uid = await authGate(pass, a.id); }
       catch (e) {
         var m = String(e && e.message || "");
         if (m === "WEAK_PASSWORD : Password should be at least 6 characters") m = "كود الدخول لازم ٦ حروف على الأقل عشان يشتغل كبصمة دخول";
