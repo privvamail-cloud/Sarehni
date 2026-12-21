@@ -1155,7 +1155,7 @@
      Usernames stay the only thing a person types. Each username is mapped to a
      synthetic address (name@wasi.app) so Firebase Auth can own the password.
      While FB_KEY is empty the app behaves exactly as before: no auth, no token. */
-  var FB_KEY = "";                      /* Firebase Web API key - see README */
+  var FB_KEY = "AIzaSyDc76tMCaT-HA0JARkEjaEv_tH4LiV241w"; /* Firebase Web API key (public by design, not a secret) */
   var AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
   var LS_IDT = "sarehni.idt", LS_RT = "sarehni.rt";
 
@@ -1325,15 +1325,17 @@
         finish();
       }).catch(function(e){
         var code = (e && e.code) || "";
-        if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS" || code === "EMAIL_NOT_FOUND" || code === "NO_KEY"){
+        var cfgGap = (code === "CONFIGURATION_NOT_FOUND" || code === "OPERATION_NOT_ALLOWED" || code === "EMAIL_PASSWORD_PROVIDER_DISABLED" || code === "API_KEY_INVALID");
+        if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS" || code === "EMAIL_NOT_FOUND" || code === "NO_KEY" || cfgGap){
           return legacyOk().then(function(ok){
             if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
             if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS"){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
+            if (cfgGap) return finish();
             return authSignUp(user, pass).then(function(j){
               authStore(j);
               u.uid = j.localId;
               return bindUid(user, j.localId).then(function(){ return moveCreds(user, u); });
-            }).then(finish);
+            }).then(finish).catch(function(){ finish(); });
           });
         }
         if (code === "TOO_MANY_ATTEMPTS_TRY_LATER"){ liErr("محاولات كتير، استنى شوية وجرب تاني"); btn.disabled = false; return; }
