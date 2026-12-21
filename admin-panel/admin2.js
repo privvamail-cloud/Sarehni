@@ -19,7 +19,7 @@
     { k: "broadcast", l: "الإشعارات" }
   ];
   var DURATIONS = [
-    { k: "1", l: "يوم" }, { k: "7", l: "أسبوع" }, { k: "30", l: "شهر" }, { k: "0", l: "دائم" }
+    { k: "1", l: "يوم" }, { k: "7", l: "أسبوع" }, { k: "30", l: "شهر" }, { k: "0", l: "دائم" }, { k: "-2", l: "دقيقتين (اختبار الانتهاء)" }
   ];
 
   function isOwner() { return !!(S.admin && S.admin.role === "owner"); }
@@ -107,6 +107,7 @@
       if (!Object.keys(perms).length) perms = Object.assign({}, ROLES[role].perms);
       var body = { name: name, role: role, perms: perms, active: true, by: S.admin.id, grantedAt: Date.now() };
       if (dur > 0) body.expiresAt = Date.now() + dur * 86400000;
+      if (dur < 0) body.expiresAt = Date.now() + 2 * 60000;
       await put("/adminTeam/" + rec.uid, body);
       await W.logAction("team.add", user, role + (dur ? " · " + dur + "d" : " · permanent"));
       toast("اتضاف للفريق");
