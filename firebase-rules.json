@@ -216,6 +216,49 @@
             ".validate": "newData.hasChildren(['from','to','text','ts']) || !newData.exists()"
           }
         }
+      },
+      "groupIndex": {
+        "$u": {
+          ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
+          ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+        }
+      },
+      "groups": {
+        "$gid": {
+          ".read": "auth != null && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists() || !data.exists())",
+          ".write": "auth != null && ((!data.exists() && newData.child('owner').val() == root.child('sarehni').child('uids').child(auth.uid).val()) || (data.exists() && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'owner' || data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'admin')))",
+          "msgs": {
+            "$mid": {
+              ".write": "auth != null && root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists()",
+              ".read": "auth != null && root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists()"
+            }
+          }
+        }
+      },
+      "bots": {
+        ".read": "auth != null",
+        "$b": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('sarehni').child('adminUids').child(auth.uid).val() == true || root.child('sarehni').child('admins').child(auth.uid).exists())"
+        }
+      },
+      "botLog": {
+        ".read": "auth != null && (root.child('sarehni').child('adminUids').child(auth.uid).val() == true || root.child('sarehni').child('admins').child(auth.uid).exists())",
+        "$b": {
+          "$pair": {
+            ".write": "auth != null && ($pair.beginsWith(root.child('sarehni').child('uids').child(auth.uid).val() + '__') || $pair.endsWith('__' + root.child('sarehni').child('uids').child(auth.uid).val()))"
+          }
+        }
+      },
+      "statusViews": {
+        "$owner": {
+          "$sid": {
+            "$uid": {
+              ".read": "auth != null",
+              ".write": "auth != null"
+            }
+          }
+        }
       }
     }
   }
