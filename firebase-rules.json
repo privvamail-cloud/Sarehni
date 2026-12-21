@@ -3,7 +3,7 @@
     ".read": false,
     ".write": false,
     "users": {
-      ".read": true,
+      ".read": "auth != null",
       "$u": {
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid) || (data.exists() && root.child('uids').child(auth.uid).val() == $u))"
       }
@@ -57,8 +57,9 @@
       }
     },
     "sessions": {
+      ".read": "auth != null && root.child('adminUids').child(auth.uid).val() == true",
       "$tok": {
-        ".read": "auth != null",
+        ".read": "auth != null && data.child('u').val() == root.child('uids').child(auth.uid).val()",
         ".write": "auth != null"
       }
     },
