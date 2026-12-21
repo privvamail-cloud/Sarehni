@@ -9,7 +9,7 @@
   "use strict";
 
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
-  var OWNER_HASH = "480918d822ef1541fc17fb7da4942fca663636ae738658d8a9f270dc4ab12851";
+  var OWNER_HASH = "1acc538075ded84979e3bd9cb9f335de0755912366cb311a9e958ab16e2d785b";
   var SESS_KEY = "wasi.admin.v1";
 
   /* ---------------- tiny utils ---------------- */
