@@ -1810,13 +1810,8 @@
     if (!t || !ST.user) return;
     var txt = $("chInput").value.trim();
     if (!txt) return;
-    var key = "sarehni.lastr." + t.key;
-    var last = parseInt(lsGet(key) || "0", 10);
-    var wait = 10000 - (Date.now() - last);
-    if (wait > 0){ countdown(wait); return; }
     $("chSend").disabled = true;
     var done = function(){
-      lsSet(key, String(Date.now()));
       $("chSend").disabled = false;
       $("chInput").value = "";
       autoGrow($("chInput"));
