@@ -2,112 +2,114 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "users": {
       ".read": true,
       "$u": {
         ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid) || (data.exists() && root.child('uids').child(auth.uid).val() == $u))"
       }
     },
-
     "uids": {
       ".read": true,
       "$uid": {
         ".write": "auth != null && auth.uid == $uid"
       }
     },
-
     "creds": {
       "$u": {
         ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
         ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
       }
     },
-
     "dm": {
       "$pair": {
         ".read": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))",
         ".write": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))"
       }
     },
-
     "dmRead": {
       "$pair": {
         ".read": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))",
         ".write": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))"
       }
     },
-
     "dmTyping": {
       "$pair": {
         ".read": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))",
         ".write": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))"
       }
     },
-
     "dmIndex": {
       "$u": {
         ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
         ".write": "auth != null"
       }
     },
-
     "status": {
       "$u": {
         ".read": "auth != null",
         ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
       }
     },
-
     "calls": {
       "$u": {
         ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
         ".write": "auth != null"
       }
     },
-
     "sessions": {
       "$tok": {
         ".read": "auth != null",
         ".write": "auth != null"
       }
     },
-
     "admins": {
       ".read": true,
       "$id": {
         ".write": "auth != null && root.child('adminUids').child(auth.uid).val() == true"
       }
     },
-
     "adminUids": {
       ".read": true,
       ".write": false
     },
-
     "admin": {
       ".read": "auth != null && root.child('adminUids').child(auth.uid).val() == true",
       ".write": "auth != null && root.child('adminUids').child(auth.uid).val() == true"
     },
-
     "reports": {
       ".read": "auth != null && root.child('adminUids').child(auth.uid).val() == true",
       ".write": "auth != null"
     },
-
     "adminLog": {
       ".read": "auth != null && root.child('adminUids').child(auth.uid).val() == true",
       ".write": "auth != null && root.child('adminUids').child(auth.uid).val() == true"
     },
-
     "broadcasts": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('adminUids').child(auth.uid).val() == true"
     },
-
     "meta": {
       ".read": true,
       ".write": "auth != null && root.child('adminUids').child(auth.uid).val() == true"
+    },
+    "contacts": {
+      "$u": {
+        ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
+        ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
+      }
+    },
+    "calls2": {
+      "$id": {
+        ".read": "auth != null && (data.child('from').val() == root.child('uids').child(auth.uid).val() || data.child('to').val() == root.child('uids').child(auth.uid).val())",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['from','to','state']) || !newData.exists()"
+      }
+    },
+    "ring": {
+      "$uid": {
+        ".read": "auth != null && $uid == root.child('uids').child(auth.uid).val()",
+        ".write": "auth != null"
+      }
     }
   }
 }

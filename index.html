@@ -295,6 +295,20 @@
   .callrow .sub{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px;margin-top:3px}
   .callrow .kind{color:var(--dim);flex:0 0 auto;display:flex;align-items:center}
 
+  /* call overlay */
+  .callov{position:fixed;inset:0;z-index:120;background:#0b141a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 20px;color:#fff}
+  .callov .cav{width:120px;height:120px;border-radius:50%;background:#1DAA61;color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:700;overflow:hidden;background-size:cover;background-position:center}
+  .callov .cn{font-size:23px;font-weight:600}
+  .callov .cs{font-size:15px;color:#9fb0b8}
+  .callov .end{width:64px;height:64px;border-radius:50%;border:0;background:#e5484d;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-top:22px}
+  .callov .crow{display:flex;gap:34px;align-items:center;margin-top:26px}
+  .callov .cbtn{width:64px;height:64px;border-radius:50%;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .callov .cbtn.acc{background:#1DAA61}
+  .callov .cbtn.dec{background:#e5484d}
+  .callov .cbtn.mute{background:rgba(255,255,255,.14);width:52px;height:52px}
+  .callov .cbtn.mute.on{background:#fff;color:#0b141a}
+  .callov .clbl{font-size:12px;color:#9fb0b8;margin-top:6px;text-align:center}
+
   /* updates */
   .uprow{display:flex;align-items:center;gap:14px;padding:10px 14px;background:var(--panel);cursor:pointer}
   .uprow:active{background:var(--panel2)}
@@ -898,7 +912,18 @@
   <div class="cav" id="callAv">؟</div>
   <div class="cn" id="callName">—</div>
   <div class="cs" id="callState">جاري الاتصال…</div>
+  <div class="crow"><button class="cbtn mute" id="callMute" aria-label="كتم"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 4a3 3 0 0 1 3 3v4a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3" stroke-linecap="round"/></svg></button></div>
   <button class="end" id="callEnd" aria-label="إنهاء"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button>
+</div>
+
+<div class="callov hide" id="incOv">
+  <div class="cav" id="incAv">؟</div>
+  <div class="cn" id="incName">—</div>
+  <div class="cs" id="incState">مكالمة صوتية واردة…</div>
+  <div class="crow">
+    <div><button class="cbtn dec" id="incDec" aria-label="رفض"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button><div class="clbl">رفض</div></div>
+    <div><button class="cbtn acc" id="incAcc" aria-label="قبول"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button><div class="clbl">قبول</div></div>
+  </div>
 </div>
 
 <input type="file" id="stFile" accept="image/*" style="display:none" />
@@ -1698,7 +1723,7 @@
     sendReply();
   };
   $("chEmoji").onclick = function(){ openEmojiFor($("chInput")); };
-  $("chVideo").onclick = function(){ startCall("video"); };
+  if ($("chVideo")) $("chVideo").style.display = "none";
   $("chCall").onclick = function(){ startCall("voice"); };
   $("chMenu").onclick = function(){
     if (!ST.thread) return;
@@ -2519,30 +2544,248 @@
     });
   }
   var callTimer = null;
+  /* ---- voice calls: WebRTC, signalling through the database ---- */
+  var TURN_CRED = null; /* later: {urls:"turn:host:3478", username:"u", credential:"c"} - one value, no redesign */
+  var RTC_CFG = { iceServers: [{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun.l.google.com:19302"}].concat(TURN_CRED ? [TURN_CRED] : []) };
+  function newCall(){ return {id:null, role:null, pc:null, stream:null, other:null, name:null, poll:null, t0:0, iceN:0, added:{}, ended:false, remoteSet:false, muted:false, incomingId:null, pending:null, incTimer:null}; }
+  var CALL = newCall();
+  function callNode(id){ return BASE + "/calls2/" + id; }
+  function setCallState(txt){ var e = $("callState"); if (e) e.textContent = txt; }
+  function fmtDur(ms){ var t = Math.floor(ms/1000), m = Math.floor(t/60), q = t % 60; return m + ":" + (q < 10 ? "0" : "") + q; }
+
+  var ringCtx = null, ringInt = null;
+  function ringOn(){
+    if (ringInt) return;
+    try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return; }
+    var beep = function(){
+      if (!ringCtx) return;
+      try {
+        var o = ringCtx.createOscillator(), g = ringCtx.createGain();
+        o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.07;
+        o.connect(g); g.connect(ringCtx.destination); o.start(); o.stop(ringCtx.currentTime + 0.4);
+        setTimeout(function(){
+          try {
+            var o2 = ringCtx.createOscillator(), g2 = ringCtx.createGain();
+            o2.type = "sine"; o2.frequency.value = 1046; g2.gain.value = 0.07;
+            o2.connect(g2); g2.connect(ringCtx.destination); o2.start(); o2.stop(ringCtx.currentTime + 0.4);
+          } catch(e){}
+        }, 500);
+      } catch(e){}
+    };
+    beep(); ringInt = setInterval(beep, 2000);
+  }
+  function ringOff(){ if (ringInt) clearInterval(ringInt); ringInt = null; }
+
+  function rtcSetup(){
+    var pc = new RTCPeerConnection(RTC_CFG);
+    CALL.pc = pc;
+    pc.onicecandidate = function(ev){
+      if (!ev.candidate || !CALL.id) return;
+      CALL.iceN++;
+      jput(callNode(CALL.id) + "/ice/" + CALL.role + "/" + CALL.iceN + ".json",
+        {c:ev.candidate.candidate, m:ev.candidate.sdpMid, i:ev.candidate.sdpMLineIndex}).catch(function(){});
+    };
+    pc.ontrack = function(ev){
+      var a = $("callAudio");
+      if (!a){ a = document.createElement("audio"); a.id = "callAudio"; a.autoplay = true; document.body.appendChild(a); }
+      try { a.srcObject = ev.streams[0]; a.play().catch(function(){}); } catch(e){}
+    };
+    pc.oniceconnectionstatechange = function(){
+      var st = pc.iceConnectionState;
+      if (st === "connected" || st === "completed"){
+        if (!CALL.t0){ CALL.t0 = Date.now(); setCallState("00:00"); }
+      } else if (st === "failed"){
+        setCallState("مقدرناش نوصل — الشبكة عند حد من الطرفين مانعة الاتصال");
+        setTimeout(function(){ if (CALL.id && !CALL.ended) endCall(false); }, 4000);
+      }
+    };
+    return pc;
+  }
+
+  function callFail(msg){
+    setCallState(msg || "حصلت مشكلة في المكالمة");
+    var id = CALL.id;
+    if (id) jput(callNode(id) + "/state.json", "end").catch(function(){});
+    setTimeout(function(){
+      $("callOv").classList.add("hide");
+      $("incOv").classList.add("hide");
+      ringOff();
+      if (CALL.poll) clearInterval(CALL.poll);
+      if (CALL.stream){ try { CALL.stream.getTracks().forEach(function(tr){ tr.stop(); }); } catch(e){} }
+      CALL = newCall();
+    }, 3000);
+  }
+
   function startCall(kind){
     if (!ST.thread || !ST.user){ toast("افتح محادثة الأول"); return; }
-    var t = ST.thread, started = Date.now();
-    $("callAv").innerHTML = "";
-    paintAvatar($("callAv"), threadAvatar(t));
+    var t = ST.thread;
+    if (!t.dm || !t.other){ toast("المكالمات للمحادثات المباشرة بس"); return; }
+    if (CALL.id || CALL.incomingId){ toast("في مكالمة شغالة"); return; }
+    if (kind === "video"){ toast("المكالمات المرئية لسه مش جاهزة"); return; }
+    CALL.id = "c" + rndHex(14); CALL.role = "a"; CALL.other = t.other; CALL.name = t.name;
+    $("callAv").innerHTML = ""; paintAvatar($("callAv"), threadAvatar(t));
     $("callName").textContent = t.name;
-    $("callState").textContent = "جاري الاتصال…";
+    setCallState("جاري الاتصال…");
     $("callOv").classList.remove("hide");
-    callTimer = setTimeout(function(){
-      $("callState").textContent = "مفيش رد — المكالمات الصوتية المباشرة لسه مش مربوطة";
-      setTimeout(function(){
-        $("callOv").classList.add("hide");
-        var av = t.anon ? null : (ST.users && t.fromUser && ST.users[t.fromUser] ? ST.users[t.fromUser].avatar : null);
-        if (av && String(av).indexOf("data:") === 0) av = null;
-        jput(BASE + "/calls/" + ST.user + "/" + rndHex(10) + ".json", {
-          name:t.name, ts:started, dur:0, dir:"out", kind:kind, missed:true, av:av
-        }).catch(function(){});
-      }, 1800);
-    }, 6500);
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ callFail("المتصفح مش بيدعم المكالمات"); return; }
+    navigator.mediaDevices.getUserMedia({audio:true, video:false}).then(function(stream){
+      CALL.stream = stream;
+      var pc = rtcSetup();
+      stream.getTracks().forEach(function(tr){ pc.addTrack(tr, stream); });
+      return pc.createOffer().then(function(o){ return pc.setLocalDescription(o); });
+    }).then(function(){
+      var d = CALL.pc.localDescription;
+      return jput(callNode(CALL.id) + ".json", {
+        from: ST.user, to: CALL.other, kind: "voice", state: "ring",
+        offer: {type:d.type, sdp:d.sdp}, createdAt: Date.now()
+      });
+    }).then(function(){
+      return jput(BASE + "/ring/" + CALL.other + "/" + CALL.id + ".json",
+        {from: ST.user, name: (ST.me && ST.me.name) || ST.user, ts: Date.now()});
+    }).then(function(){
+      CALL.poll = setInterval(pollCall, 1200);
+    }).catch(function(err){
+      callFail(err && err.name === "NotAllowedError" ? "لازم تسمح للميكروفون" : "مقدرناش نبدأ المكالمة");
+    });
   }
-  function endCall(){
-    if (callTimer) clearTimeout(callTimer);
+
+  function addRemoteIce(list){
+    if (!list || !CALL.pc) return;
+    Object.keys(list).forEach(function(k){
+      if (CALL.added[k]) return;
+      CALL.added[k] = 1;
+      var c = list[k];
+      try { CALL.pc.addIceCandidate({candidate:c.c, sdpMid:c.m, sdpMLineIndex:c.i}).catch(function(){}); } catch(e){}
+    });
+  }
+
+  function pollCall(){
+    if (!CALL.id || CALL.ended) return;
+    jget(callNode(CALL.id) + ".json").catch(function(){ return null; }).then(function(n){
+      if (!n) return;
+      if (CALL.pc){
+        if (CALL.role === "a" && n.answer && !CALL.remoteSet){
+          CALL.remoteSet = true;
+          CALL.pc.setRemoteDescription(new RTCSessionDescription(n.answer)).catch(function(){});
+        }
+        addRemoteIce(n.ice && n.ice[CALL.role === "a" ? "b" : "a"]);
+      }
+      if (n.state === "decline"){ setCallState("الطرف التاني رفض المكالمة"); setTimeout(function(){ endCall(true); }, 1000); return; }
+      if (n.state === "end" && CALL.role === "b"){ endCall(true); return; }
+      if (CALL.t0) setCallState(fmtDur(Date.now() - CALL.t0));
+    });
+  }
+
+  function endCall(fromRemote){
+    if (!CALL.id && !CALL.incomingId) return;
+    var id = CALL.id, role = CALL.role, other = CALL.other, t0 = CALL.t0, nm = CALL.name;
+    CALL.ended = true;
+    if (CALL.poll) clearInterval(CALL.poll);
+    CALL.poll = null;
+    try { if (CALL.pc) CALL.pc.close(); } catch(e){}
+    if (CALL.stream){ try { CALL.stream.getTracks().forEach(function(tr){ tr.stop(); }); } catch(e){} }
+    var a = $("callAudio"); if (a){ try { a.srcObject = null; } catch(e){} }
     $("callOv").classList.add("hide");
+    $("incOv").classList.add("hide");
+    ringOff(); clearTimeout(CALL.incTimer);
+    if (id){
+      jput(callNode(id) + "/state.json", "end").catch(function(){});
+      jput(BASE + "/ring/" + other + "/" + id + ".json", null).catch(function(){});
+      jput(BASE + "/ring/" + ST.user + "/" + id + ".json", null).catch(function(){});
+      jput(BASE + "/calls/" + ST.user + "/" + rndHex(10) + ".json", {
+        name: nm, ts: Date.now(), dur: t0 ? Math.round((Date.now() - t0) / 1000) : 0,
+        dir: role === "a" ? "out" : "in", kind: "voice", missed: !t0
+      }).catch(function(){});
+    }
+    CALL = newCall();
+    try { paintCalls(); } catch(e){}
   }
+
+  function pollRing(){
+    if (!ST.user || document.hidden || CALL.id || CALL.incomingId) return;
+    jget(BASE + "/ring/" + ST.user + ".json").catch(function(){ return null; }).then(function(r){
+      if (!r) return;
+      var ids = Object.keys(r).sort(function(a,b){ return (r[b].ts||0) - (r[a].ts||0); });
+      if (!ids.length) return;
+      var id = ids[0], info = r[id] || {};
+      if (Date.now() - (info.ts || 0) > 45000){ jput(BASE + "/ring/" + ST.user + "/" + id + ".json", null).catch(function(){}); return; }
+      showIncoming(id, info);
+    });
+  }
+
+  function showIncoming(id, info){
+    CALL.incomingId = id;
+    jget(callNode(id) + ".json").then(function(n){
+      if (!n || n.state !== "ring" || !n.offer){ CALL.incomingId = null; return; }
+      CALL.pending = n;
+      var nm = info.name || ((ST.users && ST.users[n.from]) ? ST.users[n.from].name : n.from);
+      CALL.name = nm; CALL.other = n.from;
+      $("incName").textContent = nm;
+      $("incAv").innerHTML = ""; paintAvatar($("incAv"), (ST.users && ST.users[n.from]) || {name:nm});
+      $("incOv").classList.remove("hide");
+      ringOn();
+      try { if (navigator.vibrate) navigator.vibrate([500,250,500]); } catch(e){}
+      clearTimeout(CALL.incTimer);
+      CALL.incTimer = setTimeout(function(){ if (CALL.incomingId === id && !CALL.id) declineIncoming(true); }, 40000);
+    }).catch(function(){ CALL.incomingId = null; });
+  }
+
+  function acceptIncoming(){
+    var n = CALL.pending, id = CALL.incomingId;
+    if (!n || !id) return;
+    ringOff(); clearTimeout(CALL.incTimer);
+    $("incOv").classList.add("hide");
+    CALL.id = id; CALL.role = "b"; CALL.ended = false; CALL.t0 = 0; CALL.iceN = 0; CALL.added = {}; CALL.remoteSet = true;
+    CALL.other = n.from; CALL.incomingId = null;
+    $("callName").textContent = CALL.name || n.from;
+    $("callAv").innerHTML = ""; paintAvatar($("callAv"), (ST.users && ST.users[n.from]) || {name:CALL.name});
+    setCallState("بنوصل…");
+    $("callOv").classList.remove("hide");
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ callFail("المتصفح مش بيدعم المكالمات"); return; }
+    navigator.mediaDevices.getUserMedia({audio:true, video:false}).then(function(stream){
+      CALL.stream = stream;
+      var pc = rtcSetup();
+      stream.getTracks().forEach(function(tr){ pc.addTrack(tr, stream); });
+      return pc.setRemoteDescription(new RTCSessionDescription(n.offer))
+        .then(function(){ return pc.createAnswer(); })
+        .then(function(a){ return pc.setLocalDescription(a); });
+    }).then(function(){
+      var d = CALL.pc.localDescription;
+      return jput(callNode(id) + "/answer.json", {type:d.type, sdp:d.sdp})
+        .then(function(){ return jput(callNode(id) + "/acceptedAt.json", Date.now()); })
+        .then(function(){ return jput(callNode(id) + "/state.json", "active"); });
+    }).then(function(){
+      jput(BASE + "/ring/" + ST.user + "/" + id + ".json", null).catch(function(){});
+      CALL.poll = setInterval(pollCall, 1200);
+    }).catch(function(){ callFail("لازم تسمح للميكروفون عشان ترد"); });
+  }
+
+  function declineIncoming(missed){
+    var id = CALL.incomingId || CALL.id;
+    ringOff(); clearTimeout(CALL.incTimer);
+    $("incOv").classList.add("hide");
+    if (id){
+      jput(callNode(id) + "/state.json", missed ? "missed" : "decline").catch(function(){});
+      jput(BASE + "/ring/" + ST.user + "/" + id + ".json", null).catch(function(){});
+      jput(BASE + "/calls/" + ST.user + "/" + rndHex(10) + ".json", {
+        name: CALL.name, ts: Date.now(), dur: 0, dir: "in", kind: "voice", missed: true
+      }).catch(function(){});
+    }
+    var nm = CALL.name;
+    CALL.incomingId = null; CALL.pending = null;
+    if (missed && nm) toast("مكالمة فائتة من " + nm);
+    try { paintCalls(); } catch(e){}
+  }
+
+  $("incAcc").onclick = acceptIncoming;
+  $("incDec").onclick = function(){ declineIncoming(false); };
+  $("callMute").onclick = function(){
+    if (!CALL.stream) return;
+    CALL.muted = !CALL.muted;
+    CALL.stream.getAudioTracks().forEach(function(tr){ tr.enabled = !CALL.muted; });
+    $("callMute").classList.toggle("on", CALL.muted);
+  };
+  setInterval(pollRing, 2500);
 
   /* ---- about ---- */
   function openAbout(){
