@@ -1705,6 +1705,8 @@
     openThreadSheet(row.getAttribute("data-thread"));
   });
   $("ibList").addEventListener("click", function(ev){
+    var person = ev.target.closest ? ev.target.closest("[data-find]") : null;
+    if (person){ openDM(person.getAttribute("data-find")); return; }
     var row = ev.target.closest ? ev.target.closest(".crow") : null;
     if (!row) return;
     if (lpFired){ lpFired = false; return; }
