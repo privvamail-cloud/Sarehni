@@ -38,9 +38,14 @@
       var txt = m.text || "";
       var holder = el.querySelector(".txthold");
       if (!holder && txt){
-        holder = document.createElement("div");
-        holder.className = "txthold";
-        el.insertBefore(holder, el.firstChild && el.firstChild.className === "sender" ? el.firstChild.nextSibling : el.firstChild);
+        var textNodes = [].slice.call(el.childNodes).filter(function(n){ return n.nodeType === 3 && (n.nodeValue || "").trim(); });
+        if (textNodes.length){
+          holder = document.createElement("div");
+          holder.className = "txthold";
+          holder.style.whiteSpace = "pre-wrap";
+          textNodes[0].parentNode.insertBefore(holder, textNodes[0]);
+          textNodes.forEach(function(n){ holder.appendChild(document.createTextNode(n.nodeValue)); n.parentNode.removeChild(n); });
+        }
       }
       if (holder){
         var old = holder.getAttribute("data-t");

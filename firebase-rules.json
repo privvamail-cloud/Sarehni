@@ -225,7 +225,7 @@
       },
       "groups": {
         "$gid": {
-          ".read": "auth != null && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists() || !data.exists())",
+          ".read": "auth != null && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists() || !data.exists() || (root.child('sarehni').child('adminUids').child(auth.uid).val() == true || root.child('sarehni').child('admins').child(auth.uid).exists()))",
           ".write": "auth != null && ((!data.exists() && newData.child('owner').val() == root.child('sarehni').child('uids').child(auth.uid).val()) || (data.exists() && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'owner' || data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'admin')))",
           "msgs": {
             "$mid": {
