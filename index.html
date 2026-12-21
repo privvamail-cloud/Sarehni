@@ -3013,7 +3013,7 @@
     var o = t.other;
     if (b.getAttribute("data-chreport")){
       closeSheets();
-      jpost(BASE + "/reports/" + rndHex(12) + ".json", {by:ST.user, against:o, kind:"user", status:"new", ts:Date.now()})
+      jpost(BASE + "/reports/" + rndHex(12) + ".json", {ts:Date.now(), target:o, type:"user", reporter:ST.user, reason:"إبلاغ عن حساب", status:"new"})
         .then(function(){ toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ toast("مبعتش، جرب تاني"); });
       return;
     }
@@ -3271,8 +3271,8 @@
       var t = ST.thread;
       var against = t ? (t.other || t.fromUser || null) : null;
       jpost(BASE + "/reports/" + rndHex(12) + ".json", {
-        by: ST.user, against: against, msgId: a.mid || null, replyId: a.rid || null,
-        kind: "message", status: "new", ts: Date.now()
+        ts: Date.now(), target: against, type: "message", reporter: ST.user,
+        reason: "إبلاغ عن رسالة", msgId: a.mid || null, replyId: a.rid || null, status: "new"
       }).then(function(){ toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ toast("مبعتش، جرب تاني"); });
       return;
     }
