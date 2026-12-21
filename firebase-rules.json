@@ -207,6 +207,15 @@
         "$id": {
           ".validate": "newData.hasChildren(['body','target','status']) || !newData.exists()"
         }
+      },
+      "adminChat": {
+        ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true)",
+        ".write": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true)",
+        "$thread": {
+          "$msgs": {
+            ".validate": "newData.hasChildren(['from','to','text','ts']) || !newData.exists()"
+          }
+        }
       }
     }
   }
