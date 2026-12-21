@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-t="green">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
+<meta name="theme-color" content="#008069" />
+<title>صارحني</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2300a884'/%3E%3Cpath d='M5 6.5A2 2 0 0 1 7 4.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4 3.4c-.5.4-1.1 0-1.1-.6V6.5Z' fill='%23fff'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --hdr:#008069; --hdr-txt:#ffffff; --accent:#00a884; --green:#25d366;
+    --bg:#efeae2; --panel:#ffffff; --panel2:#f0f2f5; --line:#e9edef;
+    --txt:#111b21; --dim:#667781; --dim2:#8696a0;
+    --out:#d9fdd3; --out-txt:#111b21; --tick:#53bdeb;
+    --sheet:#ffffff; --chip:#ffffff; --chip-txt:#54656f; --shadow:0 1px .5px rgba(11,20,26,.13);
+    --wall:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.042' stroke-width='1.3'%3E%3Ccircle cx='24' cy='28' r='7'/%3E%3Cpath d='M62 16h16v13H70l-8 6v-6h0z'/%3E%3Cpath d='M104 44c5-7 14-2 9 5-2 3-9 8-9 8s-7-5-9-8c-5-7 4-12 9-5z'/%3E%3Crect x='16' y='80' width='18' height='13' rx='2'/%3E%3Cpath d='M56 96l9-16 9 16z'/%3E%3Ccircle cx='118' cy='92' r='8'/%3E%3Cpath d='M86 120h18v11H86z'/%3E%3Cpath d='M32 122c0-7 12-7 12 0'/%3E%3Cpath d='M120 24l6 6m0-6-6 6'/%3E%3Cpath d='M16 48c6 0 6 10 12 10'/%3E%3Ccircle cx='78' cy='72' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  html[data-t="glass"]{--hdr:#5b6ee1;--accent:#6b7cf0;--green:#8f7cf5;--bg:#eef1fb;--panel:#fff;--panel2:#e7ecfa;--line:#dde3f5;--txt:#191830;--dim:#6b6a88;--out:#e2e6ff;--tick:#6b7cf0;--chip:#fff;--chip-txt:#4a4a6a}
+  html[data-t="ocean"]{--hdr:#12648f;--accent:#0e7490;--green:#38bdf8;--bg:#e7eff7;--panel:#fff;--panel2:#eaf2fa;--line:#dbe7f3;--txt:#0f2136;--dim:#5d7d9c;--out:#d8eefb;--tick:#0ea5e9;--chip:#fff;--chip-txt:#456}
+  html[data-t="mint"]{--hdr:#12715a;--accent:#128c6f;--green:#34d399;--bg:#e6f4ec;--panel:#fff;--panel2:#e9f6ee;--line:#d6ecdf;--txt:#0c2018;--dim:#4f7a66;--out:#d3f5e2;--tick:#128c6f;--chip:#fff;--chip-txt:#4f7a66}
+  html[data-t="rose"]{--hdr:#a32443;--accent:#c2334f;--green:#fb7185;--bg:#fdeef2;--panel:#fff;--panel2:#fdeef2;--line:#f8dbe3;--txt:#2a0f18;--dim:#9c6b7b;--out:#ffe0e7;--tick:#e11d48;--chip:#fff;--chip-txt:#8c5b6b}
+  html[data-t="gold"]{--hdr:#7a5c14;--accent:#b8860b;--green:#e8bf5a;--bg:#f7f1e2;--panel:#fffdf7;--panel2:#f4edda;--line:#ebdfc4;--txt:#241c0c;--dim:#8a7752;--out:#f8ecc8;--tick:#b8860b;--chip:#fffdf7;--chip-txt:#8a7752}
+  html[data-t="noir"]{--hdr:#1f2c34;--hdr-txt:#e9edef;--accent:#00a884;--green:#25d366;--bg:#0b141a;--panel:#111b21;--panel2:#202c33;--line:#222d34;--txt:#e9edef;--dim:#8696a0;--dim2:#8696a0;--out:#005c4b;--out-txt:#e9edef;--tick:#53bdeb;--sheet:#1f2c34;--chip:#182229;--chip-txt:#8696a0;--wall:none}
+  html[data-t="mystic"]{--hdr:#123a4a;--hdr-txt:#dff3ff;--accent:#0e7490;--green:#22d3ee;--bg:#0a1218;--panel:#0f1a23;--panel2:#16232e;--line:#22323f;--txt:#dff3ff;--dim:#7d9db3;--out:#0e4f5c;--out-txt:#e8fbff;--tick:#22d3ee;--sheet:#16232e;--chip:#16232e;--chip-txt:#7d9db3;--wall:none}
+  html[data-t="violet"]{--hdr:#5b21b6;--accent:#7c3aed;--green:#c026d3;--bg:#f0eaff;--panel:#fff;--panel2:#f2edff;--line:#e3dbfb;--txt:#1b1330;--dim:#7367a0;--out:#ece0ff;--tick:#7c3aed;--chip:#fff;--chip-txt:#6b5f95}
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:#d1d7db;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans Arabic","Noto Kufi Arabic",Arial,sans-serif;
+    display:flex;justify-content:center;overflow:hidden;font-size:16px;line-height:1.4}
+  .app{position:relative;width:100%;max-width:470px;height:100dvh;overflow:hidden;background:var(--bg);box-shadow:0 0 22px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:4}
+  .scr.hide{display:none}
+  .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .hide{display:none !important}
+
+  /* ---------- top app bar ---------- */
+  .hdr{flex:0 0 auto;height:60px;background:var(--hdr);color:var(--hdr-txt);display:flex;align-items:center;padding:0 4px;gap:1px;position:relative;z-index:20}
+  .hdr h1{font-size:20px;font-weight:500;margin:0;flex:1;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtn{width:42px;height:42px;border:0;background:none;color:inherit;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;font:inherit;padding:0}
+  .hbtn:active{background:rgba(255,255,255,.16)}
+  .hdr .who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 4px}
+  .hdr .who .txts{min-width:0;flex:1}
+  .hdr .who b{display:block;font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .hdr .who span{display:block;font-size:12.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- avatars ---------- */
+  .av{width:49px;height:49px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:19px;color:#fff;overflow:hidden;background:#c5ced3;background-size:cover;background-position:center}
+  .av.sm{width:38px;height:38px;font-size:15px}
+  .av.xs{width:34px;height:34px;font-size:14px}
+  .av.lg{width:96px;height:96px;font-size:38px}
+  .av.xl{width:170px;height:170px;font-size:64px}
+
+  /* ---------- search row ---------- */
+  .sbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:7px 10px 9px;background:var(--panel)}
+  .sbar .pill{flex:1;display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:22px;padding:8px 14px;color:var(--dim);font-size:14.5px}
+  .sbar input{flex:1;border:0;background:transparent;font:inherit;font-size:14.5px;color:var(--txt);outline:none;min-width:0}
+  .sbar input::placeholder{color:var(--dim)}
+
+  /* ---------- chat list ---------- */
+  .chatlist{flex:1;overflow-y:auto;background:var(--panel);-webkit-overflow-scrolling:touch}
+  .crow{display:flex;align-items:center;gap:14px;padding:0 14px;height:72px;background:var(--panel);cursor:pointer;position:relative;user-select:none}
+  .crow:active{background:var(--panel2)}
+  .crow .mid{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:0 0 0 0}
+  .crow:last-child .mid{border-bottom:0}
+  .crow .nm{font-size:16.5px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+  .crow .pv{font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;display:flex;align-items:center;gap:4px}
+  .crow .side{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;align-self:stretch;flex:0 0 auto;padding-top:2px}
+  .crow .tm{font-size:12px;color:var(--dim)}
+  .crow.unread .tm{color:var(--green);font-weight:600}
+  .bdg{min-width:20px;height:20px;border-radius:10px;background:var(--green);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .empty{padding:38px 26px;text-align:center;color:var(--dim);font-size:14.5px;line-height:1.9}
+  .spin{padding:26px;text-align:center;color:var(--dim);font-size:14px}
+
+  /* ---------- floating compose ---------- */
+  .fab{position:absolute;inset-inline-end:16px;bottom:76px;width:56px;height:56px;border-radius:16px;background:var(--accent);color:#fff;border:0;box-shadow:0 3px 8px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;z-index:14;cursor:pointer}
+  .fab:active{transform:scale(.96)}
+
+  /* ---------- bottom tabs ---------- */
+  .tabs{flex:0 0 auto;height:58px;background:var(--panel);border-top:1px solid var(--line);display:flex;position:relative;z-index:13;padding-bottom:env(safe-area-inset-bottom)}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--dim);font:inherit;font-size:11.5px;cursor:pointer;position:relative;padding:0}
+  .tab.on{color:var(--hdr)}
+  .tab .bdg{position:absolute;top:5px;inset-inline-start:calc(50% + 9px);min-width:18px;height:18px;border-radius:9px;font-size:11px;padding:0 5px}
+
+  /* ---------- wallpaper / conversation ---------- */
+  .wall{flex:1 1 auto;overflow-y:auto;background-color:var(--bg);background-image:var(--wall);padding:8px 3.2% 10px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+  .chipday{align-self:center;background:var(--chip);color:var(--chip-txt);font-size:12.5px;padding:5px 12px;border-radius:7.5px;box-shadow:var(--shadow);margin:10px 0 8px;max-width:80%;text-align:center}
+  .msg{max-width:80%;padding:6px 9px 7px;border-radius:7.5px;font-size:14.6px;line-height:19.5px;position:relative;box-shadow:var(--shadow);margin-bottom:3px;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+  .msg.in{background:var(--panel);color:var(--txt);align-self:flex-start;border-top-right-radius:0}
+  .msg.out{background:var(--out);color:var(--out-txt);align-self:flex-end;border-top-left-radius:0}
+  .msg.nt{border-top-right-radius:7.5px;border-top-left-radius:7.5px}
+  .msg.in.tail::before{content:"";position:absolute;top:0;right:-7px;width:8px;height:13px;background:var(--panel);clip-path:polygon(0 0,100% 0,0 100%)}
+  .msg.out.tail::after{content:"";position:absolute;top:0;left:-7px;width:8px;height:13px;background:var(--out);clip-path:polygon(100% 0,0 0,100% 100%)}
+  .msg .mt{float:none;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--dim);margin-top:2px;direction:ltr;line-height:1}
+  .msg.out .mt{color:#667781}
+  html[data-t="noir"] .msg.out .mt,html[data-t="mystic"] .msg.out .mt{color:rgba(233,237,239,.6)}
+  .tick{color:var(--tick);letter-spacing:-3px;font-size:12px}
+  .msg .mact{position:absolute;top:2px;inset-inline-end:2px;border:0;background:transparent;color:var(--dim);font-size:14px;line-height:1;cursor:pointer;opacity:0;padding:2px 3px;border-radius:50%}
+  .msg:active .mact,.msg .mact:focus{opacity:.85}
+  .sender{font-size:12.5px;font-weight:600;color:var(--accent);margin-bottom:2px}
+
+  /* ---------- composer ---------- */
+  .cmp{flex:0 0 auto;display:flex;align-items:flex-end;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bg)}
+  .cmp .field{flex:1;min-width:0;display:flex;align-items:flex-end;background:var(--panel);border-radius:24px;padding:0 6px;min-height:44px;box-shadow:var(--shadow)}
+  .cmp .field textarea,.cmp .field input{flex:1;border:0;background:transparent;font:inherit;font-size:15px;color:var(--txt);outline:none;resize:none;padding:11px 4px;max-height:110px;line-height:21px;min-width:0}
+  .cmp .field input::placeholder,.cmp .field textarea::placeholder{color:var(--dim)}
+  .cbtn{width:38px;height:44px;border:0;background:none;color:var(--dim);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;padding:0}
+  .send{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;border:0;display:flex;align-items:center;justify-content:center;flex:0 0 auto;cursor:pointer;box-shadow:var(--shadow)}
+  .send:disabled{opacity:.6}
+  .notice{padding:4px 14px;font-size:12px;color:#e5484d;background:var(--bg);text-align:center}
+
+  /* ---------- emoji panel ---------- */
+  .emopanel{position:absolute;inset-inline:0;bottom:0;background:var(--sheet);border-radius:14px 14px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.18);padding:10px 12px 16px;z-index:30;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:230px;overflow-y:auto}
+  .emopanel button{border:0;background:none;font-size:24px;padding:5px 0;cursor:pointer;border-radius:8px}
+  .emopanel button:active{background:var(--panel2)}
+
+  /* ---------- settings ---------- */
+  .setpage{flex:1;overflow-y:auto;background:var(--panel2)}
+  .setcard{background:var(--panel);margin-bottom:10px;box-shadow:0 1px 1px rgba(11,20,26,.06)}
+  .profrow{display:flex;align-items:center;gap:15px;padding:14px 16px;background:var(--panel);cursor:pointer}
+  .profrow .nm{font-size:19px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .profrow .un{font-size:14px;color:var(--dim);margin-top:3px;direction:ltr;text-align:right}
+  .srow{display:flex;align-items:center;gap:18px;padding:13px 16px;background:var(--panel);cursor:pointer;position:relative}
+  .srow + .srow{border-top:1px solid var(--line)}
+  .srow:active{background:var(--panel2)}
+  .srow .si{width:24px;height:24px;flex:0 0 auto;color:var(--dim);display:flex;align-items:center;justify-content:center}
+  .srow .st{flex:1;min-width:0;font-size:16px;color:var(--txt)}
+  .srow .st small{display:block;font-size:13px;color:var(--dim);margin-top:2px;font-weight:400}
+  .srow .sv{font-size:14px;color:var(--dim);flex:0 0 auto}
+  .srow.danger .st,.srow.danger .si{color:#e5484d}
+  .secth{font-size:14px;color:var(--accent);font-weight:600;padding:12px 16px 6px}
+  .stats{display:flex;background:var(--panel);border-top:1px solid var(--line)}
+  .stats div{flex:1;text-align:center;padding:10px 4px 12px;border-inline-end:1px solid var(--line)}
+  .stats div:last-child{border-inline-end:0}
+  .stats b{display:block;font-size:17px;font-weight:600}
+  .stats span{font-size:11.5px;color:var(--dim)}
+  .sw{position:relative;width:38px;height:22px;flex:0 0 auto}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .sw span{position:absolute;inset:0;background:#b8c2c8;border-radius:11px;transition:.15s}
+  .sw span::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;inset-inline-start:2px;transition:.15s}
+  .sw input:checked + span{background:var(--accent)}
+  .sw input:checked + span::after{inset-inline-start:18px}
+
+  /* ---------- sheets ---------- */
+  .scrim{position:absolute;inset:0;background:rgba(11,20,26,.45);z-index:40}
+  .sheet{position:absolute;inset-inline:0;bottom:0;background:var(--sheet);border-radius:16px 16px 0 0;z-index:41;padding:8px 0 calc(10px + env(safe-area-inset-bottom));max-height:82%;overflow-y:auto;box-shadow:0 -4px 18px rgba(0,0,0,.2)}
+  .sheet .shT{font-size:15px;font-weight:600;color:var(--dim);padding:10px 20px 8px;text-align:center}
+  .sbtn{display:flex;align-items:center;gap:16px;width:100%;border:0;background:none;font:inherit;font-size:16px;color:var(--txt);padding:14px 22px;cursor:pointer;text-align:start}
+  .sbtn:active{background:var(--panel2)}
+  .sbtn.danger{color:#e5484d}
+  .sbtn svg{flex:0 0 auto;color:var(--dim)}
+  .sbtn.danger svg{color:#e5484d}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:6px 18px 14px}
+  .swatch{border:2px solid transparent;background:var(--panel2);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12.5px;color:var(--txt);cursor:pointer}
+  .swatch.on{border-color:var(--accent)}
+  .swatch .dot{width:32px;height:32px;border-radius:50%}
+  .egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:4px 0}
+  .emo{border:2px solid transparent;background:var(--panel2);border-radius:10px;font-size:20px;padding:6px 0;cursor:pointer}
+  .emo.on{border-color:var(--accent)}
+
+  /* ---------- forms / auth ---------- */
+  .auth{flex:1;display:flex;flex-direction:column;background:var(--panel);overflow-y:auto}
+  .auth .body{padding:26px 24px 30px;display:flex;flex-direction:column;flex:1}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0 6px}
+  .brand .logo{width:74px;height:74px;border-radius:20px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,168,132,.28)}
+  .brand .bname{font-size:26px;font-weight:600;color:var(--txt)}
+  .brand .btag{font-size:13.5px;color:var(--dim);text-align:center;line-height:1.8;max-width:280px}
+  .flabel{font-size:12.5px;color:var(--accent);margin:18px 0 0;font-weight:600}
+  .inp{width:100%;border:0;border-bottom:1.5px solid var(--line);background:transparent;font:inherit;font-size:16px;color:var(--txt);padding:9px 2px 8px;outline:none}
+  .inp:focus{border-bottom-color:var(--accent)}
+  .inp.ltr{direction:ltr;text-align:right}
+  .fhint{font-size:12px;color:var(--dim);margin-top:7px;line-height:1.7}
+  .err{color:#e5484d;font-size:13px;min-height:18px;margin-top:10px;line-height:1.6}
+  .btn{width:100%;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:600;padding:13px;margin-top:18px;cursor:pointer}
+  .btn:disabled{opacity:.6}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn.sm{padding:9px;font-size:14px;margin-top:0;border-radius:7px}
+  .linkbtn{background:none;border:0;font:inherit;font-size:14px;color:var(--accent);padding:12px;cursor:pointer;width:100%}
+  .pad{padding:14px 14px 22px}
+  .card{background:var(--panel);border-radius:12px;padding:14px;box-shadow:0 1px 1px rgba(11,20,26,.07)}
+  .qq{font-size:15px;font-weight:600;color:var(--txt);line-height:1.6}
+  .qa{font-size:13px;color:var(--dim);margin-top:4px}
+  .hint{font-size:12.5px;color:var(--dim);line-height:1.8}
+  .chip{font:inherit;font-size:11.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
+  .navspace{height:24px}
+  .toast{position:absolute;inset-inline:0;bottom:90px;display:flex;justify-content:center;z-index:60;pointer-events:none}
+  .toast b{background:rgba(17,27,33,.92);color:#fff;font-size:13.5px;font-weight:400;padding:10px 16px;border-radius:8px;max-width:80%;text-align:center}
+  .pubwrap{padding:10px 3.2%}
+  .day{align-self:center;background:var(--chip);color:var(--chip-txt);font-size:12.5px;padding:5px 12px;border-radius:7.5px;box-shadow:var(--shadow);margin:8px 0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ================= WELCOME ================= -->
+<section id="welcome" class="scr hide">
+  <div class="auth">
+    <div class="body">
+      <div class="brand">
+        <div class="logo">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M4.2 5.6A2.4 2.4 0 0 1 6.6 3.2h10.8a2.4 2.4 0 0 1 2.4 2.4v7.4a2.4 2.4 0 0 1-2.4 2.4h-6.1l-4.9 4.2c-.6.5-1.4.1-1.4-.7V5.6Z"/><path d="M12 14.1c-.2 0-.4-.1-.6-.2l-1.6-1.2a1 1 0 0 1 1.2-1.6l1 .8 3.1-3.1a1 1 0 1 1 1.4 1.4l-3.7 3.7c-.2.2-.4.2-.8.2Z" fill="#00a884"/></svg>
+        </div>
+        <div class="bname">صارحني</div>
+        <div class="btag">رسايل من غير اسم، وكل حساب باسم مستخدم وكلمة سر.<br>اعمل حسابك، خد لينكك، وابعته لأصحابك.</div>
+      </div>
+      <div style="flex:1"></div>
+      <button class="btn" id="goSignup">اعمل حساب جديد</button>
+      <button class="btn ghost" id="goLogin">عندي حساب — دخول</button>
+      <div style="height:10px"></div>
+      <div class="hint" style="text-align:center">أي حد عنده لينكك يقدر يبعتلك من غير ما يعمل حساب.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SIGNUP ================= -->
+<section id="signup" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="suBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>حسابك</h1>
+  </div>
+  <div class="auth">
+    <div class="body">
+      <div class="flabel">اسمك</div>
+      <input class="inp" id="suName" placeholder="الاسم اللي الناس تشوفه" maxlength="30" />
+      <div class="flabel">اسم المستخدم</div>
+      <input class="inp ltr" id="suUser" placeholder="username" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <div class="fhint">حروف انجليزي صغيرة وأرقام و _ ، من 3 لـ 20 حرف. ده اللي هيدخل بيه وده اللي هيبقى في لينكك.</div>
+      <div class="flabel">كلمة السر</div>
+      <input class="inp ltr" id="suPass" type="password" placeholder="••••••" maxlength="60" />
+      <div class="flabel">كلمة السر تاني</div>
+      <input class="inp ltr" id="suPass2" type="password" placeholder="••••••" maxlength="60" />
+      <div class="fhint">كلمة السر بتتخزن مشفّرة (SHA-256 مع salt)، مش نص عادي.</div>
+      <div class="err" id="suErr"></div>
+      <div style="flex:1"></div>
+      <button class="btn" id="doSignup">إنشاء الحساب</button>
+      <button class="linkbtn" id="suToLogin">عندك حساب؟ سجّل دخول</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="liBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>تسجيل الدخول</h1>
+  </div>
+  <div class="auth">
+    <div class="body">
+      <div class="flabel">اسم المستخدم</div>
+      <input class="inp ltr" id="liUser" placeholder="username" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <div class="flabel">كلمة السر</div>
+      <input class="inp ltr" id="liPass" type="password" placeholder="••••••" />
+      <div class="err" id="liErr"></div>
+      <div style="flex:1"></div>
+      <button class="btn" id="doLogin">دخول</button>
+      <button class="linkbtn" id="liToSignup">مفيش حساب؟ اعمل واحد</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INBOX ================= -->
+<section id="inbox" class="scr hide">
+  <div class="hdr">
+    <h1>صارحني</h1>
+    <button class="hbtn" id="btnSearch" aria-label="بحث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7" stroke-linecap="round"/></svg></button>
+    <button class="hbtn" id="btnMenu" aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+  </div>
+  <div class="sbar" id="sbar"><div class="pill">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7" stroke-linecap="round"/></svg>
+    <input id="qSearch" placeholder="بحث" autocomplete="off" />
+  </div></div>
+  <div class="chatlist" id="ibList"><div class="spin">بنجيب الرسايل…</div></div>
+  <div class="chatlist hide" id="qsPane"></div>
+  <button class="fab" id="fabNew" aria-label="محادثة جديدة"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8Z"/></svg></button>
+  <div class="tabs">
+    <button class="tab on" id="tabMsgs"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.9 3 2.8 6.6 2.8 11c0 2.5 1.3 4.7 3.4 6.2v3.2c0 .5.5.7.9.5l2.8-1.6c.7.1 1.4.2 2.1.2 5.1 0 9.2-3.6 9.2-8s-4.1-8-9.2-8Z"/></svg><span>الرسايل</span><span class="bdg hide" id="tabBadge">0</span></button>
+    <button class="tab" id="tabQs"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg><span>الأسئلة</span></button>
+    <button class="tab" id="tabMe"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.3 4.3 0 1 0 0-8.6A4.3 4.3 0 0 0 12 12Zm0 1.9c-3.7 0-6.8 2.1-7.4 5.1-.1.6.4 1 1 1h12.8c.6 0 1.1-.4 1-1-.6-3-3.7-5.1-7.4-5.1Z"/></svg><span>الإعدادات</span></button>
+  </div>
+</section>
+
+<!-- ================= CHAT ================= -->
+<section id="chat" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="chatBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="who">
+      <div class="av sm" id="chAv">؟</div>
+      <div class="txts"><b id="chName">…</b><span id="chStatus"></span></div>
+    </div>
+    <button class="hbtn" id="chVideo" aria-label="مكالمة فيديو"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5v11A1.5 1.5 0 0 1 14.5 19h-9A1.5 1.5 0 0 1 4 17.5v-11Z"/><path d="M17.6 10.3l3-2.2c.5-.4 1.2 0 1.2.6v6.6c0 .6-.7 1-1.2.6l-3-2.2v-3.4Z"/></svg></button>
+    <button class="hbtn" id="chCall" aria-label="اتصال"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button>
+    <button class="hbtn" id="chMenu" aria-label="خيارات"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+  </div>
+  <div class="wall" id="chMsgs"></div>
+  <div class="notice hide" id="chErr"></div>
+  <div class="cmp">
+    <div class="field">
+      <button class="cbtn" id="chEmoji" aria-label="ايموجي"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="10" r="1.15" fill="currentColor" stroke="none"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2" stroke-linecap="round"/></svg></button>
+      <textarea id="chInput" rows="1" placeholder="اكتب رسالة" maxlength="600"></textarea>
+      <button class="cbtn" id="chAttach" aria-label="مرفق"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16.5 6.5 8.9 14a2.6 2.6 0 0 0 3.7 3.7l7.6-7.6a4.3 4.3 0 0 0-6.1-6.1l-7.6 7.6a6 6 0 0 0 8.5 8.5l6.5-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="cbtn" id="chCam" aria-label="كاميرا"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8.5h2.6L8 6h8l1.4 2.5H20a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
+    </div>
+    <button class="send" id="chSend" aria-label="ابعت"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="settings" class="scr hide">
+  <div class="hdr"><h1>الإعدادات</h1></div>
+  <div class="setpage">
+    <div class="profrow" id="openProfile">
+      <div class="av" id="setAv" style="width:60px;height:60px;font-size:22px">؟</div>
+      <div style="flex:1;min-width:0">
+        <div class="nm" id="setName">—</div>
+        <div class="un" id="setUser" style="direction:ltr;text-align:right">@—</div>
+      </div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--dim)"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="stats">
+      <div><b id="stAll">0</b><span>إجمالي</span></div>
+      <div><b id="stAnon">0</b><span>مجهولة</span></div>
+      <div><b id="stNamed">0</b><span>باسم</span></div>
+      <div><b id="stVisits">0</b><span>زائر</span></div>
+    </div>
+    <div class="secth">الحساب</div>
+    <div class="setcard">
+      <div class="srow"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6" stroke-linecap="round"/></svg></div><div class="st">اسم المستخدم<small id="setUser2" style="direction:ltr;text-align:right">@—</small></div></div>
+      <div class="srow" id="rowChangePass"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke-linecap="round"/></svg></div><div class="st">تغيير كلمة السر</div></div>
+    </div>
+    <div class="secth">التفضيلات</div>
+    <div class="setcard">
+      <div class="srow" id="rowTheme"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div><div class="st">شكل التطبيق</div><div class="sv" id="themeName">أخضر</div></div>
+      <div class="srow"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/></svg></div><div class="st">اظهر "متصل الآن"<small>الناس تشوف انت متصل ولا لأ</small></div><div class="sw"><input type="checkbox" id="setOnline" checked /><span></span></div></div>
+      <div class="srow"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6.6 10-6.6S22 12 22 12s-3.6 6.6-10 6.6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></div><div class="st">اظهر عدد الزوار<small>عدد الناس اللي فتحوا بروفايلك</small></div><div class="sw"><input type="checkbox" id="setVisits" checked /><span></span></div></div>
+    </div>
+    <div class="secth">الأسئلة</div>
+    <div class="setcard">
+      <div class="srow" id="rowQuestions"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></div><div class="st">تحدي الأسئلة<small>أسئلتك وإجابات الناس</small></div></div>
+      <div class="srow" id="rowAnswers"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></div><div class="st">إجابات الناس</div></div>
+    </div>
+    <div class="secth">لينكك</div>
+    <div class="setcard">
+      <div class="srow" id="rowLink"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 14.5 14.5 9.5" stroke-linecap="round"/><path d="M7 12 5.5 13.5a3.5 3.5 0 0 0 5 5L12 17"/><path d="M17 12l1.5-1.5a3.5 3.5 0 0 0-5-5L12 7"/></svg></div><div class="st">انسخ لينكك<small id="setUrl" style="direction:ltr;text-align:right"></small></div></div>
+      <div class="srow" id="rowShare"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke-linecap="round"/></svg></div><div class="st">شارك لينكك</div></div>
+    </div>
+    <div class="setcard">
+      <div class="srow danger" id="doLogout"><div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8" stroke-linecap="round"/><path d="M18 8l3 4-3 4M21 12h-8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="st">خروج من الحساب</div></div>
+    </div>
+    <div style="text-align:center;font-size:11.5px;color:var(--dim);padding:6px 0 26px">صارحني — الإصدار ٥</div>
+  </div>
+</section>
+
+<!-- ================= PROFILE ================= -->
+<section id="profile" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="profBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>البروفايل</h1>
+  </div>
+  <div class="scroll" style="background:var(--panel2)">
+    <div style="background:var(--panel);display:flex;flex-direction:column;align-items:center;padding:24px 20px 18px;box-shadow:0 1px 1px rgba(11,20,26,.06)">
+      <div class="av xl" id="pAv">؟</div>
+      <div style="font-size:22px;font-weight:600;margin-top:14px" id="pName">—</div>
+      <div style="font-size:15px;color:var(--dim);margin-top:4px;direction:ltr" id="pUser">@—</div>
+      <div style="display:flex;gap:10px;margin-top:16px;width:100%">
+        <button class="btn sm ghost" id="pickImg" style="flex:1">صورة من جهازك</button>
+        <button class="btn sm ghost" id="randAv" style="flex:1">شكل عشوائي</button>
+      </div>
+      <input type="file" id="imgFile" accept="image/*" style="display:none" />
+    </div>
+    <div class="secth">الاسم</div>
+    <div style="background:var(--panel);padding:6px 16px 14px">
+      <input class="inp" id="pNameIn" maxlength="30" placeholder="اسمك" />
+      <div class="hint" style="margin-top:8px">الاسم ده اللي الناس تشوفه لما تفتح لينكك.</div>
+    </div>
+    <div class="secth">شكل البروفايل</div>
+    <div style="background:var(--panel);padding:6px 16px 16px">
+      <div class="egrid" id="egrid"></div>
+    </div>
+    <div style="padding:16px">
+      <button class="btn" id="saveProf">حفظ</button>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEND (visitor) ================= -->
+<section id="send" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="sdBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="who">
+      <div class="av sm" id="sdAv">؟</div>
+      <div class="txts"><b id="sdName">…</b><span id="sdStatus"></span></div>
+    </div>
+    <button class="hbtn" id="sdQuiz" aria-label="الأسئلة"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+  <div class="wall" id="sdScroll">
+    <div class="chipday" id="sdIntro">اكتب اللي في نفسك — هيوصله من غير ما يعرف انت مين</div>
+    <div id="sdPublicWrap" class="hide" style="display:flex;flex-direction:column">
+      <div class="chipday">رسايله العامة</div>
+      <div id="sdPublic" style="display:flex;flex-direction:column"></div>
+    </div>
+  </div>
+  <div class="notice hide" id="sdErr"></div>
+  <div class="cmp" style="flex-direction:column;align-items:stretch;gap:0">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 10px 6px">
+      <div class="sw" style="width:34px;height:20px"><input type="checkbox" id="sdAnon" checked /><span></span></div>
+      <div style="font-size:12.5px;color:var(--dim)">ابعت من غير اسم</div>
+      <div style="flex:1"></div>
+      <button class="linkbtn hide" id="sdSignup" style="width:auto;padding:0;font-size:12.5px">اعمل حسابك</button>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:6px">
+      <div class="field"><textarea id="sdText" rows="1" placeholder="اكتب رسالتك" maxlength="600"></textarea></div>
+      <button class="send" id="doSend" aria-label="ابعت"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SENT ================= -->
+<section id="sent" class="scr hide">
+  <div class="hdr"><h1>تم الإرسال</h1></div>
+  <div class="scroll" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 22px;background:var(--panel)">
+    <svg width="74" height="74" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#00a884" stroke-width="1.4"/><path d="m7.4 12.3 3.1 3.1 6.1-6.4" stroke="#00a884" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2 style="font-size:22px;font-weight:600;margin:16px 0 8px">وصلت ✅</h2>
+    <p style="color:var(--dim);font-size:14px;line-height:1.9;margin:0">رسالتك وصلت من غير اسمك.</p>
+    <div id="sentReplies" class="hide" style="width:100%;margin-top:18px;display:flex;flex-direction:column;gap:4px"></div>
+    <div style="width:100%;max-width:320px;margin-top:22px">
+      <button class="btn" id="sendAnother">ابعت رسالة تانية</button>
+      <button class="btn ghost" id="sentSignup">اعمل حسابك انت كمان</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUESTIONS EDIT ================= -->
+<section id="qedit" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="qeditBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>أسئلتي</h1>
+  </div>
+  <div class="scroll pad" style="background:var(--panel2)">
+    <p class="hint" style="padding:0 2px 12px">ضيف أسئلة وإجابتها، والناس هتجاوب. الأقصى ٢٠ سؤال.</p>
+    <div id="qList"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="flabel" style="margin-top:0">السؤال</div>
+      <input class="inp" id="qNew" placeholder="مثال: عيد ميلادي شهر كام؟" maxlength="120" />
+      <div class="flabel">الإجابة الصح</div>
+      <input class="inp" id="qAns" placeholder="مثال: يوليو" maxlength="60" />
+      <button class="btn" id="qAdd">ضيف السؤال</button>
+    </div>
+    <div style="font-size:12.5px;color:var(--dim);margin:18px 2px 9px;font-weight:600">أسئلة جاهزة — دوس تضيفها</div>
+    <div id="qIdeas" style="display:flex;flex-wrap:wrap;gap:7px;padding-bottom:20px"></div>
+  </div>
+</section>
+
+<!-- ================= ANSWERS ================= -->
+<section id="answers" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="ansBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>إجابات الناس</h1>
+  </div>
+  <div class="scroll pad" id="ansList" style="background:var(--panel2)"><div class="spin">بنجيب…</div></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="scr hide">
+  <div class="hdr">
+    <button class="hbtn" id="qzBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="who"><div class="txts"><b id="qzName">…</b><span id="qzCount"></span></div></div>
+  </div>
+  <div class="scroll pad" style="background:var(--panel2)">
+    <div id="qzForm"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="flabel" style="margin-top:0">اسمك (اختياري)</div>
+      <input class="inp" id="qzWho" placeholder="سيبه فاضي لو عايز تفضل مجهول" maxlength="24" />
+    </div>
+    <div class="err" id="qzErr" style="padding:4px 2px 0"></div>
+    <button class="btn" id="qzSend">ابعث إجاباتي</button>
+  </div>
+</section>
+
+<!-- ================= SHEETS ================= -->
+<div class="scrim hide" id="scrim"></div>
+
+<div class="sheet hide" id="menuSheet">
+  <div class="shT">القائمة</div>
+  <button class="sbtn" id="mNew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>محادثة جديدة</button>
+  <button class="sbtn" id="mQs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>الأسئلة</button>
+  <button class="sbtn" id="mTheme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>شكل التطبيق</button>
+  <button class="sbtn" id="mSettings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/></svg>الإعدادات</button>
+</div>
+
+<div class="sheet hide" id="newSheet">
+  <div class="shT">محادثة جديدة</div>
+  <div style="padding:0 20px 6px">
+    <div class="hint" style="margin-bottom:8px">لينكك اللي تبعته للناس — أي حد يفتحه يقدر يبعتلك من غير حساب:</div>
+    <div id="newUrl" style="direction:ltr;text-align:left;font-size:13px;background:var(--panel2);border-radius:8px;padding:10px;word-break:break-all"></div>
+  </div>
+  <button class="sbtn" id="newCopy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>انسخ اللينك</button>
+  <button class="sbtn" id="newShare"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke-linecap="round"/></svg>شارك</button>
+  <button class="sbtn" id="newQuiz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>لينك تحدي الأسئلة</button>
+</div>
+
+<div class="sheet hide" id="msgSheet">
+  <div class="shT" id="msgSheetT">خيارات الرسالة</div>
+  <div id="msgSheetBody"></div>
+</div>
+
+<div class="sheet hide" id="themeSheet">
+  <div class="shT">اختار شكل التطبيق</div>
+  <div class="themes" id="themeGrid"></div>
+  <button class="sbtn" data-close="1" style="justify-content:center;color:var(--accent);font-weight:600">تمام</button>
+</div>
+
+<div class="sheet hide" id="passSheet">
+  <div class="shT">تغيير كلمة السر</div>
+  <div style="padding:0 22px 16px">
+    <div class="flabel" style="margin-top:6px">كلمة السر الحالية</div>
+    <input class="inp ltr" id="cpOld" type="password" placeholder="••••••" />
+    <div class="flabel">كلمة السر الجديدة</div>
+    <input class="inp ltr" id="cpNew" type="password" placeholder="••••••" />
+    <div class="err" id="cpErr"></div>
+    <button class="btn" id="cpSave">حفظ</button>
+    <button class="linkbtn" data-close="1">إلغاء</button>
+  </div>
+</div>
+
+<div class="emopanel hide" id="emoPanel"></div>
+<div class="toast hide" id="toast"><b id="toastTxt"></b></div>
+</div>
+
+<script>
+(function(){
+  var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
+  var LS_USER = "sarehni.me", LS_TOK = "sarehni.token", LS_THEME = "sarehni.theme.v2", LS_SEEN = "sarehni.seen";
+  var $ = function(id){ return document.getElementById(id); };
+  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz"];
+
+  var ST = {
+    user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
+    tab:"msgs", draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
+  };
+
+  /* ---------------- storage helpers ---------------- */
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+  try { ST.seen = JSON.parse(lsGet(LS_SEEN) || "{}") || {}; } catch(e){ ST.seen = {}; }
+  function saveSeen(){ lsSet(LS_SEEN, JSON.stringify(ST.seen)); }
+
+  /* ---------------- sha256 ---------------- */
+  function sha256(input){
+    var ascii;
+    try { ascii = unescape(encodeURIComponent(input)); } catch(e){ ascii = input; }
+    function rr(v,a){ return (v>>>a)|(v<<(32-a)); }
+    var mp = Math.pow, mw = mp(2,32), result = "";
+    var words = [], bitLen = ascii.length*8;
+    var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [], pc = k.length;
+    var comp = {};
+    for (var cand=2; pc<64; cand++){
+      if (!comp[cand]){
+        for (var i=0;i<313;i+=cand){ comp[i]=cand; }
+        hash[pc] = (mp(cand,.5)*mw)|0;
+        k[pc++] = (mp(cand,1/3)*mw)|0;
+      }
+    }
+    ascii += "\x80";
+    while (ascii.length%64 - 56) ascii += "\x00";
+    for (i=0;i<ascii.length;i++){
+      var j = ascii.charCodeAt(i);
+      if (j>>8) return "";
+      words[i>>2] |= j << ((3-i)%4)*8;
+    }
+    words[words.length] = ((bitLen/mw)|0);
+    words[words.length] = (bitLen);
+    for (j=0;j<words.length;){
+      var w = words.slice(j, j+=16);
+      var oldHash = hash;
+      hash = hash.slice(0,8);
+      for (i=0;i<64;i++){
+        var w15 = w[i-15], w2 = w[i-2];
+        var a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e,6)^rr(e,11)^rr(e,25)) + ((e&hash[5])^((~e)&hash[6])) + k[i]
+          + (w[i] = (i<16) ? w[i] : (w[i-16] + (rr(w15,7)^rr(w15,18)^(w15>>>3)) + w[i-7] + (rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+        var t2 = (rr(a,2)^rr(a,13)^rr(a,22)) + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash = [(t1+t2)|0].concat(hash);
+        hash[4] = (hash[4]+t1)|0;
+      }
+      for (i=0;i<8;i++) hash[i] = (hash[i]+oldHash[i])|0;
+    }
+    for (i=0;i<8;i++){
+      for (j=3;j+1;j--){
+        var b = (hash[i]>>(j*8))&255;
+        result += ((b<16)?0:"") + b.toString(16);
+      }
+    }
+    return result;
+  }
+  function rndHex(n){
+    var s = "", a = "0123456789abcdef";
+    if (window.crypto && crypto.getRandomValues){
+      var b = new Uint8Array(Math.ceil(n/2));
+      crypto.getRandomValues(b);
+      for (var i=0;i<b.length;i++) s += ("0"+b[i].toString(16)).slice(-2);
+      return s.slice(0,n);
+    }
+    for (var k=0;k<n;k++) s += a.charAt(Math.floor(Math.random()*16));
+    return s;
+  }
+  function hashPass(pass, salt){ return salt ? sha256(salt + ":" + pass) : sha256(pass); }
+
+  /* ---------------- network ---------------- */
+  function jget(url){ return fetch(url).then(function(r){ return r.json(); }); }
+  function jput(url,val){ return fetch(url,{method:"PUT",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jpost(url,val){ return fetch(url,{method:"POST",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jdel(url){ return fetch(url,{method:"DELETE"}).then(function(r){ return r.json(); }); }
+
+  /* ---------------- text / time helpers ---------------- */
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function clockOf(ts){
+    if (!ts) return "";
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    var ap = h<12 ? "ص" : "م"; h = h%12; if(!h) h=12;
+    return h + ":" + (m<10?"0"+m:m) + " " + ap;
+  }
+  function listTime(ts){
+    if (!ts) return "";
+    var d = new Date(ts), n = new Date();
+    if (d.toDateString() === n.toDateString()) return clockOf(ts);
+    var y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return "امبارح";
+    var days = Math.floor((n - d) / 86400000);
+    if (days < 7) return d.toLocaleDateString("ar-EG",{weekday:"long"});
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"numeric",year:"2-digit"});
+  }
+  function dayLabel(ts){
+    var d = new Date(ts), n = new Date();
+    if (d.toDateString() === n.toDateString()) return "اليوم";
+    var y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return "امبارح";
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+  }
+  function ago(ts){
+    if (!ts) return "من فترة";
+    var s = Math.floor((Date.now()-ts)/1000);
+    if (s < 90) return "دلوقتي";
+    if (s < 3600) return "من " + Math.floor(s/60) + " دقيقة";
+    if (s < 86400) return "من " + Math.floor(s/3600) + " ساعة";
+    var d = Math.floor(s/86400);
+    return d === 1 ? "امبارح" : "من " + d + " يوم";
+  }
+  function fmt(ts){
+    if (!ts) return "—";
+    return new Date(ts).toLocaleDateString("ar-EG",{day:"numeric",month:"short"}) + " · " + clockOf(ts);
+  }
+  function norm(s){
+    return String(s||"").trim().toLowerCase()
+      .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+      .replace(/[\u064B-\u0652]/g,"").replace(/\s+/g," ");
+  }
+  function linkFor(u){ return location.origin + location.pathname + "#/u/" + u; }
+  function quizLinkFor(u){ return location.origin + location.pathname + "#/q/" + u; }
+
+  function toast(msg){
+    var t = $("toast"); $("toastTxt").textContent = msg;
+    t.classList.remove("hide");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.add("hide"); }, 1900);
+  }
+
+  /* ---------------- screens ---------------- */
+  function show(id){
+    SCREENS.forEach(function(s){ var el = $(s); if (el) el.classList.add("hide"); });
+    var el = $(id); if (el) el.classList.remove("hide");
+    closeSheets(); closeEmoji();
+    var withTabs = (id === "inbox");
+    if (!withTabs) { /* tabs live inside inbox */ }
+    if (id === "settings") paintSettings();
+    if (id === "profile") paintProfile();
+    if (id === "inbox") setTab(ST.tab);
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- theme ---------------- */
+  var THEMES = [
+    {id:"green",  n:"أخضر",   c:"linear-gradient(135deg,#008069,#25d366)"},
+    {id:"glass",  n:"زجاج",   c:"linear-gradient(135deg,#cdd8ff,#f3d4ff)"},
+    {id:"ocean",  n:"بحر",    c:"linear-gradient(135deg,#0e7490,#38bdf8)"},
+    {id:"mint",   n:"نعناع",  c:"linear-gradient(135deg,#128c6f,#34d399)"},
+    {id:"rose",   n:"ورد",    c:"linear-gradient(135deg,#c2334f,#fb7185)"},
+    {id:"gold",   n:"ذهب",    c:"linear-gradient(135deg,#b8860b,#e8bf5a)"},
+    {id:"noir",   n:"أسود",   c:"linear-gradient(135deg,#111b21,#2a3942)"},
+    {id:"mystic", n:"غامض",   c:"linear-gradient(135deg,#0e7490,#22d3ee)"},
+    {id:"violet", n:"بنفسجي", c:"linear-gradient(135deg,#7c3aed,#c026d3)"}
+  ];
+  function themeName(t){ for (var i=0;i<THEMES.length;i++){ if (THEMES[i].id===t) return THEMES[i].n; } return "أخضر"; }
+  function curTheme(){ return document.documentElement.getAttribute("data-t") || "green"; }
+  function applyTheme(t){
+    if (!t || t === "violet") t = "green";
+    document.documentElement.setAttribute("data-t", t);
+    lsSet(LS_THEME, t);
+    var el = $("themeName"); if (el) el.textContent = themeName(t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta){ var c = getComputedStyle(document.documentElement).getPropertyValue("--hdr"); if (c) meta.setAttribute("content", c.trim()); }
+    paintThemeSel();
+  }
+  function pickTheme(t){
+    applyTheme(t);
+    if (ST.user){ jput(BASE + "/users/" + ST.user + "/theme.json", curTheme()).catch(function(){}); ST.me.theme = curTheme(); }
+  }
+  function paintThemeSel(){
+    var g = $("themeGrid"); if (!g) return;
+    var cur = curTheme();
+    Array.prototype.forEach.call(g.children, function(b){ b.classList.toggle("on", b.getAttribute("data-theme") === cur); });
+  }
+
+  /* ---------------- sheets ---------------- */
+  var SHEETS = ["menuSheet","newSheet","msgSheet","themeSheet","passSheet"];
+  function openSheet(id){
+    closeSheets();
+    $("scrim").classList.remove("hide");
+    $(id).classList.remove("hide");
+    if (id === "themeSheet") paintThemeSel();
+  }
+  function closeSheets(){
+    $("scrim").classList.add("hide");
+    SHEETS.forEach(function(x){ var el = $(x); if (el) el.classList.add("hide"); });
+  }
+  $("scrim").onclick = closeSheets;
+
+  /* ---------------- emoji ---------------- */
+  var EMOJIS = ["😀","😂","🥹","😍","😘","😎","🤔","😴","😭","😡","🥳","😅","🙏","👍","👏","🤝","💚","❤️","🔥","✨","🎉","🌙","⭐","🌸","☕","🍰","🎧","📚","💌","🤍","🫶","🙈","😇","😜","🤍","💯","🎯","🕊️","🌈","😌"];
+  var AV_EMOJIS = ["🦊","🐼","🦁","🐯","🦄","🐨","🐺","🦉","🐙","🦋","🌙","⭐","🔥","🌊","🍀","🎧","🎨","👑"];
+  (function(){
+    var p = $("emoPanel");
+    EMOJIS.forEach(function(e){
+      var b = document.createElement("button"); b.type = "button"; b.textContent = e;
+      b.onclick = function(){ insertEmoji(e); };
+      p.appendChild(b);
+    });
+  })();
+  var emoTarget = null;
+  function openEmojiFor(el){ emoTarget = el; $("emoPanel").classList.remove("hide"); }
+  function closeEmoji(){ $("emoPanel").classList.add("hide"); }
+  function insertEmoji(e){
+    var el = emoTarget; if (!el) return;
+    el.value = (el.value || "") + e;
+    el.focus();
+    if (el.id === "chInput" || el.id === "sdText") autoGrow(el);
+    updateSendBtn();
+  }
+
+  /* ---------------- avatars ---------------- */
+  var GRADS = [
+    "linear-gradient(145deg,#00a884,#25d366)","linear-gradient(145deg,#3b82f6,#06b6d4)",
+    "linear-gradient(145deg,#10b981,#84cc16)","linear-gradient(145deg,#f43f5e,#fb923c)",
+    "linear-gradient(145deg,#d4af37,#f5c86b)","linear-gradient(145deg,#4338ca,#0f766e)"
+  ];
+  function hashStr(s){ var h=0; s=String(s||""); for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return Math.abs(h); }
+  function paintAvatar(el, u, fallback){
+    if (!el) return;
+    u = u || {};
+    el.style.backgroundImage = ""; el.style.background = ""; el.textContent = "";
+    var a = u.avatar ? String(u.avatar) : "";
+    if (a.indexOf("data:") === 0){
+      el.style.backgroundImage = "url(" + a + ")";
+      el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center";
+    } else if (a){
+      el.style.background = GRADS[hashStr(a) % GRADS.length];
+      el.textContent = a;
+    } else {
+      el.style.background = "linear-gradient(145deg,#00a884,#25d366)";
+      el.textContent = (u.name || u.username || fallback || "؟").charAt(0);
+    }
+  }
+
+  /* ---------------- session ---------------- */
+  function startSession(u, obj, keepToken){
+    ST.user = u; ST.me = obj || {};
+    lsSet(LS_USER, u);
+    if (!keepToken || !ST.token){
+      ST.token = rndHex(40);
+      lsSet(LS_TOK, ST.token);
+      jput(BASE + "/sessions/" + ST.token + ".json", {u:u, created:Date.now(), last:Date.now()}).catch(function(){});
+    }
+    var t = ST.me.theme;
+    if (t === "violet"){
+      applyTheme("green");
+      jput(BASE + "/users/" + u + "/theme.json", "green").catch(function(){});
+      ST.me.theme = "green";
+    } else if (t){
+      applyTheme(t);
+    } else {
+      applyTheme(curTheme() || "green");
+    }
+    jput(BASE + "/users/" + u + "/lastSeen.json", Date.now()).catch(function(){});
+    ST.tab = "msgs";
+    show("inbox");
+    loadInbox();
+  }
+  function clearSession(){
+    var tok = ST.token;
+    if (tok) jdel(BASE + "/sessions/" + tok + ".json").catch(function(){});
+    ST.token = null; ST.user = null; ST.me = {}; ST.msgs = []; ST.threads = []; ST.thread = null;
+    lsDel(LS_TOK); lsDel(LS_USER);
+  }
+  function restore(){
+    var tok = lsGet(LS_TOK), u = lsGet(LS_USER);
+    if (!tok && u){
+      return jget(BASE + "/users/" + u + ".json").then(function(o){
+        if (o && !o.banned){ startSession(u, o); return true; }
+        lsDel(LS_USER); return false;
+      }).catch(function(){ return false; });
+    }
+    if (!tok || !u) return Promise.resolve(false);
+    return jget(BASE + "/sessions/" + tok + ".json").then(function(s){
+      if (!s || s.u !== u) throw new Error("bad");
+      return jget(BASE + "/users/" + u + ".json").then(function(o){
+        if (!o || o.banned) throw new Error("gone");
+        ST.token = tok;
+        startSession(u, o, true);
+        return true;
+      });
+    }).catch(function(){ lsDel(LS_TOK); lsDel(LS_USER); return false; });
+  }
+
+  /* ---------------- signup / login ---------------- */
+  function suErr(m){ $("suErr").textContent = m || ""; }
+  function liErr(m){ $("liErr").textContent = m || ""; }
+
+  $("doSignup").onclick = function(){
+    var name = $("suName").value.trim();
+    var user = $("suUser").value.trim().toLowerCase();
+    var p1 = $("suPass").value, p2 = $("suPass2").value;
+    suErr("");
+    if (name.length < 2){ suErr("اكتب اسمك"); return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(user)){ suErr("اسم المستخدم حروف انجليزي وأرقام و _ ، من 3 لـ 20"); return; }
+    if (p1.length < 4){ suErr("كلمة السر ٤ حروف على الأقل"); return; }
+    if (p1 !== p2){ suErr("كلمتين السر مش زي بعض"); return; }
+    var btn = this; btn.disabled = true;
+    jget(BASE + "/users/" + user + ".json").then(function(ex){
+      if (ex){ suErr("اسم المستخدم ده محجوز، جرب حاجة تانية"); btn.disabled = false; return; }
+      var salt = rndHex(24);
+      var rec = {name:name, pass:hashPass(p1, salt), salt:salt, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme()};
+      return jput(BASE + "/users/" + user + ".json", rec).then(function(){
+        btn.disabled = false;
+        startSession(user, rec);
+        toast("اتعمل حسابك ✅");
+      });
+    }).catch(function(){ btn.disabled = false; suErr("مفيش نت، جرب تاني"); });
+  };
+
+  $("doLogin").onclick = function(){
+    var user = $("liUser").value.trim().toLowerCase();
+    var pass = $("liPass").value;
+    liErr("");
+    if (!user || !pass){ liErr("اكتب اسم المستخدم وكلمة السر"); return; }
+    var btn = this; btn.disabled = true;
+    jget(BASE + "/users/" + user + ".json").then(function(u){
+      if (!u){ liErr("مفيش حساب بالاسم ده"); btn.disabled = false; return; }
+      if (u.banned){ liErr("الحساب ده متوقف"); btn.disabled = false; return; }
+      var ok = u.salt ? (hashPass(pass, u.salt) === u.pass) : (hashPass(pass, null) === u.pass);
+      if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
+      if (!u.salt){
+        var salt = rndHex(24), h = hashPass(pass, salt);
+        u.salt = salt; u.pass = h;
+        jput(BASE + "/users/" + user + "/salt.json", salt).catch(function(){});
+        jput(BASE + "/users/" + user + "/pass.json", h).catch(function(){});
+        jput(BASE + "/users/" + user + "/v.json", 2).catch(function(){});
+      }
+      btn.disabled = false;
+      startSession(user, u);
+    }).catch(function(){ btn.disabled = false; liErr("مفيش نت، جرب تاني"); });
+  };
+
+  $("suToLogin").onclick = function(){ show("login"); };
+  $("liToSignup").onclick = function(){ show("signup"); };
+  $("suBack").onclick = function(){ show("welcome"); };
+  $("liBack").onclick = function(){ show("welcome"); };
+  $("goSignup").onclick = function(){ show("signup"); };
+  $("goLogin").onclick = function(){ show("login"); };
+
+  /* ---------------- tabs ---------------- */
+  function setTab(t){
+    ST.tab = t;
+    $("tabMsgs").classList.toggle("on", t === "msgs");
+    $("tabQs").classList.toggle("on", t === "qs");
+    $("tabMe").classList.toggle("on", t === "me");
+    $("ibList").classList.toggle("hide", t !== "msgs");
+    $("qsPane").classList.toggle("hide", t !== "qs");
+    $("sbar").classList.toggle("hide", t !== "msgs");
+    $("fabNew").classList.toggle("hide", t !== "msgs");
+    if (t === "qs") loadMyQuestions();
+  }
+  $("tabMsgs").onclick = function(){ if (ST.user) setTab("msgs"); };
+  $("tabQs").onclick = function(){ if (ST.user) setTab("qs"); };
+  $("tabMe").onclick = function(){ if (ST.user) show("settings"); };
+  $("btnSearch").onclick = function(){ setTab("msgs"); $("qSearch").focus(); };
+  $("qSearch").oninput = function(){ renderList(); };
+
+  /* ---------------- inbox ---------------- */
+  function loadInbox(){
+    if (!ST.user) return;
+    $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>';
+    jget(BASE + "/users/" + ST.user + ".json").then(function(u){
+      if (!u) return;
+      if (u.banned){ clearSession(); show("welcome"); return; }
+      ST.me = u;
+      jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+    }).catch(function(){});
+
+    jget(BASE + "/users.json").catch(function(){ return {}; }).then(function(all){
+      ST.users = all || {};
+      return jget(BASE + "/messages/" + ST.user + ".json");
+    }).then(function(v){
+      v = v || {};
+      ST.msgs = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; });
+      var anonN = ST.msgs.filter(function(m){ return m.anon !== false; }).length;
+      if ($("stAll")){
+        $("stAll").textContent = ST.msgs.length;
+        $("stAnon").textContent = anonN;
+        $("stNamed").textContent = ST.msgs.length - anonN;
+        $("stVisits").textContent = (ST.me && ST.me.visits) || 0;
+      }
+      ST.threads = buildThreads(ST.msgs);
+      renderList();
+    }).catch(function(){
+      $("ibList").innerHTML = '<div class="empty">مش قادر أجيب الرسايل.<br>اتأكد من النت وجرب تاني.</div>';
+    });
+  }
+
+  function buildThreads(msgs){
+    var map = {}, order = [];
+    msgs.forEach(function(m){
+      var named = (m.anon === false);
+      var key = named ? ("u:" + (m.fromUser || m.fromName || "x")) : ("m:" + m.id);
+      if (!map[key]){
+        map[key] = {key:key, name: named ? (m.fromName || m.fromUser || "بدون اسم") : "مجهول",
+          fromUser: named ? (m.fromUser || null) : null, anon: !named,
+          msgs: [], lastTs: 0, pinned: false, unread: 0};
+        order.push(key);
+      }
+      var t = map[key];
+      t.msgs.push(m);
+      if ((m.ts || 0) > t.lastTs) t.lastTs = m.ts || 0;
+      if (m.pinned) t.pinned = true;
+      if (!ST.seen[m.id]) t.unread++;
+    });
+    var arr = order.map(function(k){ return map[k]; });
+    arr.forEach(function(t){ t.msgs.sort(function(a,b){ return (a.ts||0)-(b.ts||0); }); });
+    arr.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
+    return arr;
+  }
+
+  function threadAvatar(t){
+    if (t.anon) return {name:"مجهول", avatar:"👤"};
+    return ST.users[t.fromUser] || {name:t.name};
+  }
+
+  function renderList(){
+    var q = norm($("qSearch") ? $("qSearch").value : "");
+    var arr = ST.threads.filter(function(t){
+      if (!q) return true;
+      if (norm(t.name).indexOf(q) >= 0) return true;
+      return t.msgs.some(function(m){ return norm(m.text || "").indexOf(q) >= 0; });
+    });
+    if (!arr.length){
+      $("ibList").innerHTML = '<div class="empty">' + (q ? "مفيش نتايج للبحث" : "لسه مفيش رسايل.<br>دوس الزرار الأخضر وابعت لينكك لأصحابك 🤍") + '</div>';
+      updateBadges();
+      return;
+    }
+    var h = "";
+    arr.forEach(function(t){
+      var last = t.msgs[t.msgs.length - 1] || {};
+      var prev = String(last.text || "").replace(/\s+/g, " ").trim();
+      if (prev.length > 70) prev = prev.slice(0, 70) + "…";
+      h += '<div class="crow' + (t.unread ? " unread" : "") + '" data-thread="' + esc(t.key) + '">' +
+        '<div class="av" data-av="' + esc(t.key) + '"></div>' +
+        '<div class="mid">' +
+          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(t.name) + '</div>' +
+          '<div class="pv">' + esc(prev) + '</div>' +
+        '</div>' +
+        '<div class="side">' +
+          '<div class="tm">' + listTime(t.lastTs) + '</div>' +
+          (t.unread ? '<span class="bdg">' + (t.unread > 99 ? "99+" : t.unread) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    });
+    $("ibList").innerHTML = h;
+    Array.prototype.forEach.call($("ibList").querySelectorAll("[data-av]"), function(el){
+      var key = el.getAttribute("data-av"), t = null;
+      ST.threads.forEach(function(x){ if (x.key === key) t = x; });
+      if (t) paintAvatar(el, threadAvatar(t));
+    });
+    updateBadges();
+  }
+
+  function updateBadges(){
+    var n = 0;
+    ST.threads.forEach(function(t){ n += t.unread || 0; });
+    var b = $("tabBadge");
+    if (!b) return;
+    if (n > 0){ b.textContent = n > 99 ? "99+" : String(n); b.classList.remove("hide"); }
+    else b.classList.add("hide");
+  }
+
+  /* ---------------- long press ---------------- */
+  var lpTimer = null, lpFired = false;
+  function lpStart(ev){
+    var row = ev.target.closest ? ev.target.closest(".crow") : null;
+    if (!row) return;
+    lpFired = false;
+    var key = row.getAttribute("data-thread");
+    lpTimer = setTimeout(function(){
+      lpFired = true;
+      openThreadSheet(key);
+    }, 520);
+  }
+  function lpEnd(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  $("ibList").addEventListener("touchstart", lpStart, {passive:true});
+  $("ibList").addEventListener("touchend", lpEnd);
+  $("ibList").addEventListener("touchmove", lpEnd);
+  $("ibList").addEventListener("mousedown", lpStart);
+  $("ibList").addEventListener("mouseup", lpEnd);
+  $("ibList").addEventListener("mouseleave", lpEnd);
+  $("ibList").addEventListener("contextmenu", function(ev){
+    var row = ev.target.closest ? ev.target.closest(".crow") : null;
+    if (!row) return;
+    ev.preventDefault();
+    openThreadSheet(row.getAttribute("data-thread"));
+  });
+  $("ibList").addEventListener("click", function(ev){
+    var row = ev.target.closest ? ev.target.closest(".crow") : null;
+    if (!row) return;
+    if (lpFired){ lpFired = false; return; }
+    openChat(row.getAttribute("data-thread"));
+  });
+  function findThread(key){ var t = null; ST.threads.forEach(function(x){ if (x.key === key) t = x; }); return t; }
+  function msgById(id){ var m = null; ST.msgs.forEach(function(x){ if (x.id === id) m = x; }); return m; }
+  function openThreadSheet(key){
+    var t = findThread(key); if (!t) return;
+    var last = t.msgs[t.msgs.length - 1]; if (!last) return;
+    $("msgSheetT").textContent = t.name;
+    $("msgSheetBody").innerHTML =
+      '<button class="sbtn" data-open="' + esc(t.key) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg>افتح المحادثة</button>' +
+      '<button class="sbtn" data-pin="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (last.pinned ? "شيل التثبيت" : "ثبّت في الأول") + '</button>' +
+      '<button class="sbtn" data-pub="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>' + (last.pub ? "شيلها من الرسايل العامة" : "انشرها في الرسايل العامة") + '</button>' +
+      '<button class="sbtn danger" data-del="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرسالة</button>';
+    openSheet("msgSheet");
+  }
+  $("msgSheetBody").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-open],[data-pin],[data-pub],[data-del]") : null;
+    if (!b) return;
+    var openKey = b.getAttribute("data-open");
+    if (openKey){ closeSheets(); openChat(openKey); return; }
+    var pin = b.getAttribute("data-pin");
+    if (pin){
+      var m = msgById(pin), was = !!(m && m.pinned);
+      closeSheets();
+      jput(BASE + "/messages/" + ST.user + "/" + pin + "/pinned.json", !was).then(loadInbox).catch(loadInbox);
+      return;
+    }
+    var pub = b.getAttribute("data-pub");
+    if (pub){
+      var mm = msgById(pub) || {}, nowOn = !mm.pub;
+      closeSheets();
+      jput(BASE + "/messages/" + ST.user + "/" + pub + "/pub.json", nowOn).then(function(){
+        if (nowOn) return jput(BASE + "/public/" + ST.user + "/" + pub + ".json", {text: mm.text || "", ts: mm.ts || Date.now()});
+        return jdel(BASE + "/public/" + ST.user + "/" + pub + ".json");
+      }).then(function(){ toast(nowOn ? "اتنشرت في الرسايل العامة" : "اتشالت من الرسايل العامة"); loadInbox(); })
+        .catch(function(){ loadInbox(); });
+      return;
+    }
+    var del = b.getAttribute("data-del");
+    if (del){
+      if (!confirm("تحذف الرسالة دي؟")) return;
+      closeSheets();
+      jdel(BASE + "/messages/" + ST.user + "/" + del + ".json")
+        .then(function(){ return jdel(BASE + "/public/" + ST.user + "/" + del + ".json"); })
+        .then(function(){ ST.thread = null; show("inbox"); loadInbox(); })
+        .catch(function(){ loadInbox(); });
+    }
+  });
+
+  /* ---------------- conversation ---------------- */
+  var SEND_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
+  var MIC_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14.5a3.2 3.2 0 0 0 3.2-3.2V6.2a3.2 3.2 0 1 0-6.4 0v5.1a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11.3a6 6 0 0 1-12 0h-1.6a7.6 7.6 0 0 0 6.8 7.5v2.4h1.6v-2.4a7.6 7.6 0 0 0 6.8-7.5H18Z"/></svg>';
+
+  function autoGrow(el){
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 110) + "px";
+  }
+  function updateSendBtn(){
+    var v = ($("chInput").value || "").trim();
+    var b = $("chSend");
+    b.innerHTML = v ? SEND_ICON : MIC_ICON;
+    b.setAttribute("aria-label", v ? "ابعت" : "تسجيل صوتي");
+  }
+  $("chInput").addEventListener("input", function(){ autoGrow(this); updateSendBtn(); });
+  $("chInput").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); sendReply(); }
+  });
+  $("chSend").onclick = function(){
+    if (!($("chInput").value || "").trim()){ toast("الرسايل الصوتية لسه مش مدعومة — اكتب رسالة"); return; }
+    sendReply();
+  };
+  $("chEmoji").onclick = function(){ openEmojiFor($("chInput")); };
+  $("chAttach").onclick = function(){ toast("المرفقات لسه مش مدعومة"); };
+  $("chCam").onclick = function(){ toast("الكاميرا لسه مش مدعومة"); };
+  $("chVideo").onclick = function(){ toast("مكالمات الفيديو لسه مش مدعومة"); };
+  $("chCall").onclick = function(){ toast("المكالمات لسه مش مدعومة"); };
+  $("chMenu").onclick = function(){
+    if (!ST.thread) return;
+    openThreadSheet(ST.thread.key);
+  };
+
+  function bubbleIn(m){
+    var name = (m.anon === false && m.fromName) ? '<div class="sender">' + esc(m.fromName) + '</div>' : '';
+    return '<div class="msg in%TAIL%" data-msg="' + esc(m.id) + '">' + name + esc(m.text || "") +
+      '<div class="mt"><span>' + clockOf(m.ts) + '</span></div></div>';
+  }
+  function bubbleOut(r){
+    return '<div class="msg out%TAIL%">' + esc(r.text || "") +
+      '<div class="mt"><span class="tick">✓✓</span><span>' + clockOf(r.ts) + '</span></div></div>';
+  }
+
+  function renderChat(){
+    var t = ST.thread; if (!t) return;
+    var box = $("chMsgs");
+    box.innerHTML = '<div class="spin" style="color:#54656f">بنجيب الرسايل…</div>';
+    Promise.all(t.msgs.map(function(m){
+      return jget(BASE + "/messages/" + ST.user + "/" + m.id + "/replies.json")
+        .then(function(v){ return {m:m, r:v || {}}; })
+        .catch(function(){ return {m:m, r:{}}; });
+    })).then(function(list){
+      var items = [];
+      list.forEach(function(x){
+        items.push({ts:x.m.ts || 0, side:"in", html:bubbleIn(x.m)});
+        var r = x.r || {}, keys = Object.keys(r);
+        keys.sort(function(a,b){ return (r[a].ts||0) - (r[b].ts||0); });
+        keys.forEach(function(k){ items.push({ts:(r[k].ts || 0) + 0.001, side:"out", html:bubbleOut(r[k])}); });
+      });
+      items.sort(function(a,b){ return a.ts - b.ts; });
+      var h = "", lastDay = "", prevSide = null;
+      items.forEach(function(it){
+        var day = dayLabel(it.ts);
+        if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
+        h += it.html.replace("%TAIL%", prevSide === it.side ? "" : " tail");
+        prevSide = it.side;
+      });
+      box.innerHTML = h || '<div class="chipday">ابعت أول رسالة</div>';
+      box.scrollTop = box.scrollHeight;
+    }).catch(function(){
+      box.innerHTML = '<div class="chipday">مش قادر أجيب المحادثة</div>';
+    });
+  }
+
+  function openChat(key){
+    var t = findThread(key);
+    if (!t) return;
+    ST.thread = t;
+    show("chat");
+    paintAvatar($("chAv"), threadAvatar(t));
+    $("chName").textContent = t.name;
+    $("chStatus").textContent = t.anon ? "رسالة مجهولة" : "";
+    if (!t.anon && t.fromUser){
+      jget(BASE + "/users/" + t.fromUser + ".json").then(function(u){
+        if (!u) return;
+        var online = u.showOnline !== false && u.lastSeen && (Date.now() - u.lastSeen < 180000);
+        $("chStatus").textContent = online ? "متصل الآن" : ("آخر ظهور " + ago(u.lastSeen));
+      }).catch(function(){});
+    }
+    t.msgs.forEach(function(m){ ST.seen[m.id] = 1; });
+    saveSeen();
+    t.unread = 0;
+    $("chInput").value = "";
+    autoGrow($("chInput"));
+    updateSendBtn();
+    $("chErr").classList.add("hide");
+    renderChat();
+    renderList();
+  }
+
+  var cdTimer = null;
+  function showNotice(txt){
+    $("chErr").textContent = txt;
+    $("chErr").classList.remove("hide");
+  }
+  function countdown(ms){
+    if (cdTimer) clearInterval(cdTimer);
+    var end = Date.now() + ms;
+    function tick(){
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0){ clearInterval(cdTimer); cdTimer = null; $("chErr").classList.add("hide"); return; }
+      showNotice("استنى " + left + " ثانية قبل ما تبعت تاني");
+    }
+    tick();
+    cdTimer = setInterval(tick, 300);
+  }
+
+  function sendReply(){
+    var t = ST.thread;
+    if (!t || !ST.user) return;
+    var txt = $("chInput").value.trim();
+    if (!txt) return;
+    var key = "sarehni.lastr." + t.key;
+    var last = parseInt(lsGet(key) || "0", 10);
+    var wait = 10000 - (Date.now() - last);
+    if (wait > 0){ countdown(wait); return; }
+    var target = t.msgs[t.msgs.length - 1];
+    if (!target) return;
+    $("chSend").disabled = true;
+    jpost(BASE + "/messages/" + ST.user + "/" + target.id + "/replies.json", {text:txt, ts:Date.now()})
+      .then(function(){
+        lsSet(key, String(Date.now()));
+        $("chSend").disabled = false;
+        $("chInput").value = "";
+        autoGrow($("chInput"));
+        updateSendBtn();
+        renderChat();
+      }).catch(function(){
+        $("chSend").disabled = false;
+        showNotice("مبعتش، اتأكد من النت");
+      });
+  }
+
+  $("chatBack").onclick = function(){ ST.thread = null; show("inbox"); setTab("msgs"); loadInbox(); };
+
+  /* long press a bubble */
+  var bTimer = null;
+  $("chMsgs").addEventListener("touchstart", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".msg[data-msg]") : null;
+    if (!b) return;
+    var id = b.getAttribute("data-msg");
+    bTimer = setTimeout(function(){ bubbleMenu(id); }, 520);
+  }, {passive:true});
+  ["touchend","touchmove","mouseup","mouseleave"].forEach(function(e){ $("chMsgs").addEventListener(e, function(){ if (bTimer) { clearTimeout(bTimer); bTimer = null; } }); });
+  $("chMsgs").addEventListener("contextmenu", function(ev){
+    var b = ev.target.closest ? ev.target.closest(".msg[data-msg]") : null;
+    if (!b) return;
+    ev.preventDefault();
+    bubbleMenu(b.getAttribute("data-msg"));
+  });
+  function bubbleMenu(id){
+    var m = msgById(id); if (!m) return;
+    $("msgSheetT").textContent = "خيارات الرسالة";
+    $("msgSheetBody").innerHTML =
+      '<button class="sbtn" data-pin="' + esc(id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (m.pinned ? "شيل التثبيت" : "ثبّت في الأول") + '</button>' +
+      '<button class="sbtn" data-pub="' + esc(id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>' + (m.pub ? "شيلها من الرسايل العامة" : "انشرها في الرسايل العامة") + '</button>' +
+      '<button class="sbtn danger" data-del="' + esc(id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرسالة</button>';
+    openSheet("msgSheet");
+  }
+
+  /* ---------------- settings ---------------- */
+  function paintSettings(){
+    if (!ST.user) return;
+    paintAvatar($("setAv"), ST.me, ST.user);
+    $("setName").textContent = ST.me.name || ST.user;
+    $("setUser").textContent = "@" + ST.user;
+    $("setUser2").textContent = "@" + ST.user;
+    $("setOnline").checked = ST.me.showOnline !== false;
+    $("setVisits").checked = ST.me.showVisits !== false;
+    $("setUrl").textContent = linkFor(ST.user);
+    $("themeName").textContent = themeName(curTheme());
+    var anonN = ST.msgs.filter(function(m){ return m.anon !== false; }).length;
+    $("stAll").textContent = ST.msgs.length;
+    $("stAnon").textContent = anonN;
+    $("stNamed").textContent = ST.msgs.length - anonN;
+    $("stVisits").textContent = ST.me.visits || 0;
+  }
+  $("setOnline").onchange = function(){
+    ST.me.showOnline = this.checked;
+    if (ST.user) jput(BASE + "/users/" + ST.user + "/showOnline.json", this.checked).catch(function(){});
+  };
+  $("setVisits").onchange = function(){
+    ST.me.showVisits = this.checked;
+    if (ST.user) jput(BASE + "/users/" + ST.user + "/showVisits.json", this.checked).catch(function(){});
+  };
+  $("rowTheme").onclick = function(){ openSheet("themeSheet"); };
+  $("rowQuestions").onclick = function(){ show("inbox"); setTab("qs"); };
+  $("rowAnswers").onclick = function(){ openAnswers(); };
+  $("openProfile").onclick = function(){ show("profile"); };
+  $("rowChangePass").onclick = function(){ $("cpOld").value = ""; $("cpNew").value = ""; $("cpErr").textContent = ""; openSheet("passSheet"); };
+  $("rowLink").onclick = function(){
+    if (!ST.user) return;
+    copyText(linkFor(ST.user));
+  };
+  $("rowShare").onclick = function(){ shareLink(); };
+  $("doLogout").onclick = function(){
+    if (!confirm("تخرج من الحساب؟")) return;
+    clearSession();
+    show("welcome");
+  };
+
+  $("cpSave").onclick = function(){
+    var oldp = $("cpOld").value, np = $("cpNew").value;
+    $("cpErr").textContent = "";
+    if (!oldp || !np){ $("cpErr").textContent = "اكتب كلمة السر الحالية والجديدة"; return; }
+    if (np.length < 4){ $("cpErr").textContent = "كلمة السر الجديدة ٤ حروف على الأقل"; return; }
+    jget(BASE + "/users/" + ST.user + ".json").then(function(u){
+      var ok = u.salt ? (hashPass(oldp, u.salt) === u.pass) : (hashPass(oldp, null) === u.pass);
+      if (!ok){ $("cpErr").textContent = "كلمة السر الحالية غلط"; return; }
+      var salt = rndHex(24);
+      return jput(BASE + "/users/" + ST.user + "/salt.json", salt).then(function(){
+        return jput(BASE + "/users/" + ST.user + "/pass.json", hashPass(np, salt));
+      }).then(function(){
+        return jput(BASE + "/users/" + ST.user + "/v.json", 2);
+      }).then(function(){
+        closeSheets();
+        toast("اتغيرت كلمة السر ✅");
+      });
+    }).catch(function(){ $("cpErr").textContent = "مفيش نت، جرب تاني"; });
+  };
+
+  /* ---------------- profile ---------------- */
+  function paintProfile(){
+    if (!ST.user) return;
+    ST.draftAv = ST.me.avatar || null;
+    paintAvatar($("pAv"), {avatar:ST.draftAv, name:ST.me.name}, ST.user);
+    $("pName").textContent = ST.me.name || ST.user;
+    $("pUser").textContent = "@" + ST.user;
+    $("pNameIn").value = ST.me.name || "";
+    var g = $("egrid");
+    g.innerHTML = "";
+    AV_EMOJIS.forEach(function(em){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "emo" + (ST.draftAv === em ? " on" : ""); b.textContent = em;
+      b.onclick = function(){
+        ST.draftAv = em;
+        Array.prototype.forEach.call(g.children, function(x){ x.classList.toggle("on", x.textContent === em); });
+        paintAvatar($("pAv"), {avatar:em, name:ST.me.name}, ST.user);
+      };
+      g.appendChild(b);
+    });
+  }
+  $("profBack").onclick = function(){ show("settings"); };
+  $("pickImg").onclick = function(){ $("imgFile").click(); };
+  $("imgFile").onchange = function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var s = 220, c = document.createElement("canvas"), m = Math.min(img.width, img.height);
+        c.width = s; c.height = s;
+        c.getContext("2d").drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, s, s);
+        ST.draftAv = c.toDataURL("image/jpeg", .8);
+        paintAvatar($("pAv"), {avatar:ST.draftAv, name:ST.me.name}, ST.user);
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  $("randAv").onclick = function(){
+    var em = AV_EMOJIS[Math.floor(Math.random()*AV_EMOJIS.length)];
+    ST.draftAv = em;
+    paintAvatar($("pAv"), {avatar:em, name:ST.me.name}, ST.user);
+    Array.prototype.forEach.call($("egrid").children, function(x){ x.classList.toggle("on", x.textContent === em); });
+  };
+  $("saveProf").onclick = function(){
+    if (!ST.user) return;
+    var nm = $("pNameIn").value.trim();
+    if (nm.length < 2){ toast("اكتب اسمك"); return; }
+    var jobs = [
+      jput(BASE + "/users/" + ST.user + "/name.json", nm),
+      jput(BASE + "/users/" + ST.user + "/avatar.json", ST.draftAv || null)
+    ];
+    Promise.all(jobs).then(function(){
+      ST.me.name = nm; ST.me.avatar = ST.draftAv;
+      $("pName").textContent = nm;
+      toast("اتحفظ ✅");
+      show("settings");
+    }).catch(function(){ toast("مبعتش، اتأكد من النت"); });
+  };
+
+  /* ---------------- new chat / link ---------------- */
+  $("fabNew").onclick = function(){
+    if (!ST.user) return;
+    $("newUrl").textContent = linkFor(ST.user);
+    openSheet("newSheet");
+  };
+  $("btnMenu").onclick = function(){ openSheet("menuSheet"); };
+  $("mNew").onclick = function(){ $("fabNew").onclick(); };
+  $("mQs").onclick = function(){ closeSheets(); show("inbox"); setTab("qs"); };
+  $("mTheme").onclick = function(){ openSheet("themeSheet"); };
+  $("mSettings").onclick = function(){ closeSheets(); show("settings"); };
+  $("newCopy").onclick = function(){ copyText(linkFor(ST.user)); };
+  $("newShare").onclick = function(){ shareLink(); };
+  $("newQuiz").onclick = function(){
+    if (!ST.qcache.length){ toast("اعمل أسئلتك الأول"); closeSheets(); show("inbox"); setTab("qs"); return; }
+    copyText(quizLinkFor(ST.user), "اتنسخ لينك الأسئلة ✅");
+    closeSheets();
+  };
+
+  function copyText(txt, okMsg){
+    var done = function(){ toast(okMsg || "اتنسخ ✅"); };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){ fbCopy(txt, done); });
+    } else fbCopy(txt, done);
+  }
+  function fbCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast(text); }
+    document.body.removeChild(ta);
+  }
+  function shareLink(){
+    var url = linkFor(ST.user);
+    if (navigator.share) navigator.share({title:"صارحني", text:"ابعتلي رسالة من غير اسم 👇", url:url}).catch(function(){});
+    else copyText(url);
+  }
+
+  /* ---------------- theme grid ---------------- */
+  (function buildThemeGrid(){
+    var g = $("themeGrid");
+    THEMES.forEach(function(th){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "swatch"; b.setAttribute("data-theme", th.id);
+      b.innerHTML = '<span class="dot" style="background:' + th.c + '"></span><span>' + th.n + '</span>';
+      b.onclick = function(){ pickTheme(th.id); };
+      g.appendChild(b);
+    });
+  })();
+
+  /* ---------------- send page (visitor) ---------------- */
+  function openSend(user){
+    ST.sendTo = user;
+    show("send");
+    $("sdErr").classList.add("hide");
+    $("sdText").value = "";
+    $("sdName").textContent = "…";
+    $("sdStatus").textContent = "";
+    $("sdPublicWrap").classList.add("hide");
+    $("sdPublic").innerHTML = "";
+    $("sdIntro").classList.remove("hide");
+    $("sdIntro").textContent = "اكتب اللي في نفسك — هيوصله من غير ما يعرف انت مين";
+    $("sdSignup").classList.toggle("hide", !!ST.user);
+    $("doSend").disabled = false;
+
+    jget(BASE + "/users/" + user + ".json").then(function(u){
+      if (!u){
+        $("sdName").textContent = "شخص مش موجود";
+        $("doSend").disabled = true;
+        $("sdStatus").textContent = "";
+        return;
+      }
+      $("sdName").textContent = u.name || user;
+      paintAvatar($("sdAv"), u);
+      var online = u.showOnline !== false && u.lastSeen && (Date.now() - u.lastSeen < 180000);
+      $("sdStatus").textContent = online ? "متصل الآن" : ("آخر ظهور " + ago(u.lastSeen));
+      if (ST.user === user) return;
+      var day = new Date().toDateString(), key = "sarehni.v." + user, seen = lsGet(key) || "";
+      if (seen !== day){
+        jget(BASE + "/users/" + user + "/visits.json").then(function(n){
+          return jput(BASE + "/users/" + user + "/visits.json", (n || 0) + 1);
+        }).then(function(){ lsSet(key, day); }).catch(function(){});
+      }
+    }).catch(function(){ $("sdName").textContent = "…"; });
+
+    jget(BASE + "/public/" + user + ".json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ return v[k]; })
+        .filter(function(x){ return x && x.text; })
+        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); })
+        .slice(-6);
+      if (!arr.length) return;
+      var h = "";
+      arr.forEach(function(x){
+        h += '<div class="msg in" style="max-width:100%">' + esc(x.text) +
+             '<div class="mt"><span>' + clockOf(x.ts) + '</span></div></div>';
+      });
+      $("sdPublic").innerHTML = h;
+      $("sdPublicWrap").classList.remove("hide");
+      $("sdIntro").classList.add("hide");
+    }).catch(function(){});
+  }
+
+  var sdTimer = null;
+  function sdCountdown(ms){
+    if (sdTimer) clearInterval(sdTimer);
+    var end = Date.now() + ms;
+    function tick(){
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0){ clearInterval(sdTimer); sdTimer = null; $("sdErr").classList.add("hide"); return; }
+      $("sdErr").textContent = "استنى " + left + " ثانية قبل ما تبعت رسالة تانية";
+      $("sdErr").classList.remove("hide");
+    }
+    tick();
+    sdTimer = setInterval(tick, 300);
+  }
+  $("sdText").addEventListener("input", function(){ autoGrow(this); });
+  $("sdBack").onclick = function(){ location.hash = ""; route(); };
+  $("doSend").onclick = function(){
+    var text = $("sdText").value.trim();
+    $("sdErr").classList.add("hide");
+    if (!text){ $("sdErr").textContent = "اكتب رسالة الأول"; $("sdErr").classList.remove("hide"); return; }
+    var last = parseInt(lsGet("sarehni.last." + ST.sendTo) || "0", 10);
+    var wait = 10000 - (Date.now() - last);
+    if (wait > 0){ sdCountdown(wait); return; }
+    var anon = $("sdAnon").checked;
+    $("doSend").disabled = true;
+    jpost(BASE + "/messages/" + ST.sendTo + ".json", {
+      text: text, ts: Date.now(), anon: anon,
+      fromName: anon ? null : (ST.me.name || ST.user || null),
+      fromUser: ST.user || null
+    }).then(function(res){
+      var id = (res && res.name) ? res.name : null;
+      lsSet("sarehni.last." + ST.sendTo, String(Date.now()));
+      if (id) lsSet("sarehni.lastmsg." + ST.sendTo, id);
+      $("doSend").disabled = false;
+      $("sdText").value = "";
+      autoGrow($("sdText"));
+      show("sent");
+      loadSentReplies(ST.sendTo, id);
+    }).catch(function(){
+      $("doSend").disabled = false;
+      $("sdErr").textContent = "مبعتتش، اتأكد من النت";
+      $("sdErr").classList.remove("hide");
+    });
+  };
+  $("sdQuiz").onclick = function(){ if (ST.sendTo) location.hash = "#/q/" + ST.sendTo; };
+  $("sdSignup").onclick = function(){ location.hash = ""; show("signup"); };
+
+  function loadSentReplies(user, id){
+    var box = $("sentReplies");
+    box.classList.add("hide");
+    box.innerHTML = "";
+    if (!user) return;
+    if (!id) id = lsGet("sarehni.lastmsg." + user) || null;
+    if (!id) return;
+    jget(BASE + "/messages/" + user + "/" + id + "/replies.json").then(function(v){
+      v = v || {};
+      var keys = Object.keys(v);
+      if (!keys.length) return;
+      keys.sort(function(a,b){ return (v[a].ts||0)-(v[b].ts||0); });
+      var h = '<div class="chipday" style="align-self:center">رد ' + esc(user) + '</div>';
+      keys.forEach(function(k){
+        h += '<div class="msg in" style="max-width:100%">' + esc(v[k].text || "") +
+             '<div class="mt"><span>' + clockOf(v[k].ts) + '</span></div></div>';
+      });
+      box.innerHTML = h;
+      box.classList.remove("hide");
+    }).catch(function(){});
+  }
+  $("sendAnother").onclick = function(){ $("sdText").value = ""; show("send"); };
+  $("sentSignup").onclick = function(){ location.hash = ""; show("signup"); };
+
+  /* ---------------- questions (owner) ---------------- */
+  var IDEAS = [
+    "عيد ميلادي شهر كام؟","لوني المفضل إيه؟","أكتر حاجة بخاف منها؟","أكلتي المفضلة إيه؟",
+    "أكتر مكان بحب أروحه؟","اسم أقرب صاحب ليا؟","بحب أشرب إيه الصبح؟","فريقي المفضل مين؟",
+    "أطول حاجة عملتها في حياتي؟","لو سافرت مكان واحد هيكون فين؟","أغنية بحبها أوي؟","شغلي/دراستي إيه؟"
+  ];
+  (function buildIdeas(){
+    var g = $("qIdeas");
+    IDEAS.forEach(function(q){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = q; b.setAttribute("data-idea", q);
+      b.onclick = function(){ $("qNew").value = q; $("qAns").focus(); };
+      g.appendChild(b);
+    });
+  })();
+
+  function loadMyQuestions(){
+    if (!ST.user) return;
+    jget(BASE + "/questions/" + ST.user + "/list.json").then(function(v){
+      v = v || {};
+      ST.qcache = Object.keys(v).map(function(k){ return {id:k, q:v[k].q, a:v[k].a, ts:v[k].ts}; });
+      ST.qcache.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      renderQsPane();
+      renderQEdit();
+    }).catch(function(){
+      var el = $("qsPane");
+      if (el) el.innerHTML = '<div class="empty">مش قادر أجيب الأسئلة</div>';
+    });
+  }
+
+  function renderQsPane(){
+    var h = '<div style="padding:14px 14px 4px"><div class="card" style="background:var(--panel)">' +
+      '<div style="font-size:16px;font-weight:600;margin-bottom:6px">تحدي الأسئلة 🎯</div>' +
+      '<div class="hint" style="margin-bottom:12px">اعمل أسئلتك وإجاباتها، خد اللينك، وابعته للناس. هما يجاوبوا وانت تشوف مين جاوب وكام.</div>' +
+      '<button class="btn" data-go="qedit" style="margin-top:0">اعمل أسئلتك</button>' +
+      '<div style="display:flex;gap:8px;margin-top:8px">' +
+        '<button class="btn sm ghost" data-go="answers" style="flex:1">شوف الإجابات</button>' +
+        '<button class="btn sm ghost" data-go="quizlink" style="flex:1">لينك الأسئلة</button>' +
+      '</div></div></div>';
+    h += '<div style="padding:6px 14px 26px">';
+    if (!ST.qcache.length){
+      h += '<div class="empty">لسه مفيش أسئلة</div>';
+    } else {
+      h += '<div class="hint" style="margin:8px 2px">أسئلتك (' + ST.qcache.length + ')</div>';
+      ST.qcache.forEach(function(x){
+        h += '<div class="card" style="margin-bottom:8px"><div class="qq">' + esc(x.q) + '</div>' +
+             '<div class="qa">الإجابة: ' + esc(x.a) + '</div></div>';
+      });
+    }
+    h += '</div>';
+    $("qsPane").innerHTML = h;
+  }
+  $("qsPane").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-go]") : null;
+    if (!b) return;
+    var go = b.getAttribute("data-go");
+    if (go === "qedit"){ show("qedit"); renderQEdit(); }
+    if (go === "answers"){ openAnswers(); }
+    if (go === "quizlink"){
+      if (!ST.qcache.length){ toast("اعمل سؤال الأول"); return; }
+      copyText(quizLinkFor(ST.user), "اتنسخ لينك الأسئلة ✅");
+    }
+  });
+
+  function renderQEdit(){
+    var box = $("qList");
+    if (!ST.qcache.length){ box.innerHTML = '<div class="empty" style="padding:20px">لسه مفيش أسئلة</div>'; return; }
+    var h = "";
+    ST.qcache.forEach(function(x, i){
+      h += '<div class="card" style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+        '<div style="flex:1;min-width:0"><div class="qq">' + (i+1) + '. ' + esc(x.q) + '</div>' +
+        '<div class="qa">الإجابة: ' + esc(x.a) + '</div></div>' +
+        '<button class="cbtn" data-delq="' + esc(x.id) + '" style="color:#e5484d;width:34px;height:34px">✕</button></div>';
+    });
+    box.innerHTML = h;
+  }
+  $("qList").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-delq]") : null;
+    if (!b) return;
+    if (!confirm("تحذف السؤال ده؟")) return;
+    jdel(BASE + "/questions/" + ST.user + "/list/" + b.getAttribute("data-delq") + ".json").then(loadMyQuestions);
+  });
+  $("qAdd").onclick = function(){
+    var q = $("qNew").value.trim(), a = $("qAns").value.trim();
+    if (!q || !a){ toast("اكتب السؤال والإجابة"); return; }
+    if (ST.qcache.length >= 20){ toast("وصلت للحد الأقصى ٢٠ سؤال"); return; }
+    jpost(BASE + "/questions/" + ST.user + "/list.json", {q:q, a:a, ts:Date.now()}).then(function(){
+      $("qNew").value = ""; $("qAns").value = "";
+      loadMyQuestions();
+    }).catch(function(){ toast("مبعتش، اتأكد من النت"); });
+  };
+  $("qeditBack").onclick = function(){ show("inbox"); setTab("qs"); };
+
+  /* ---------------- answers ---------------- */
+  function openAnswers(){
+    show("answers");
+    $("ansList").innerHTML = '<div class="spin">بنجيب…</div>';
+    jget(BASE + "/answers/" + ST.user + ".json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; })
+        .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+      if (!arr.length){
+        $("ansList").innerHTML = '<div class="empty">لسه محدش جاوب.<br>ابعت لينك الأسئلة للناس 🎯</div>';
+        return;
+      }
+      var h = "";
+      arr.forEach(function(x){
+        var items = x.items || [];
+        var right = items.filter(function(i){ return i.ok; }).length;
+        h += '<div class="card" style="margin-bottom:10px">' +
+          '<div style="display:flex;align-items:center;font-size:15px;font-weight:600">' + (x.name ? esc(x.name) : "مجهول") +
+          '<span style="margin-inline-start:auto;font-size:13px;color:var(--accent);font-weight:600">' + right + '/' + items.length + '</span></div>' +
+          '<div class="qa">' + fmt(x.ts) + '</div>' +
+          '<div style="font-size:13px;line-height:1.9;margin-top:6px">' + items.map(function(i){
+            return '<div>' + (i.ok ? '<span style="color:#00a884">✓</span>' : '<span style="color:#e5484d">✕</span>') + ' ' +
+              esc(i.q) + ' — <b>' + esc(i.a || "—") + '</b></div>';
+          }).join('') + '</div>' +
+          '<div style="text-align:left;margin-top:6px"><button class="cbtn" data-delans="' + esc(x.id) + '" style="color:#e5484d;display:inline-flex;width:34px;height:34px">✕</button></div>' +
+          '</div>';
+      });
+      $("ansList").innerHTML = h;
+    }).catch(function(){
+      $("ansList").innerHTML = '<div class="empty">مش قادر أجيب الإجابات</div>';
+    });
+  }
+  $("ansBack").onclick = function(){ show("settings"); };
+  $("ansList").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-delans]") : null;
+    if (!b) return;
+    if (!confirm("تحذف الإجابة دي؟")) return;
+    jdel(BASE + "/answers/" + ST.user + "/" + b.getAttribute("data-delans") + ".json").then(openAnswers);
+  });
+
+  /* ---------------- quiz (visitor) ---------------- */
+  function openQuiz(user){
+    show("quiz");
+    $("qzForm").innerHTML = '<div class="spin">بنجيب الأسئلة…</div>';
+    $("qzErr").textContent = "";
+    $("qzWho").value = "";
+    $("qzName").textContent = "…";
+    $("qzCount").textContent = "";
+    ST.quiz = {user:user, qs:[]};
+    jget(BASE + "/users/" + user + ".json").then(function(u){ if (u) $("qzName").textContent = u.name || user; }).catch(function(){});
+    jget(BASE + "/questions/" + user + "/list.json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ return {id:k, q:v[k].q, a:v[k].a}; });
+      if (!arr.length){
+        $("qzForm").innerHTML = '<div class="empty">الشخص ده لسه معملش أسئلة</div>';
+        $("qzSend").classList.add("hide");
+        return;
+      }
+      $("qzSend").classList.remove("hide");
+      ST.quiz.qs = arr;
+      $("qzCount").textContent = arr.length + " سؤال";
+      var h = "";
+      arr.forEach(function(x, i){
+        h += '<div class="card" style="margin-bottom:9px">' +
+          '<div style="font-size:15px;line-height:1.7;margin-bottom:9px">' + (i+1) + '. ' + esc(x.q) + '</div>' +
+          '<input class="inp" data-qid="' + esc(x.id) + '" placeholder="إجابتك" maxlength="60" />' +
+          '</div>';
+      });
+      $("qzForm").innerHTML = h;
+    }).catch(function(){
+      $("qzForm").innerHTML = '<div class="empty">مش قادر أجيب الأسئلة</div>';
+    });
+  }
+  $("qzBack").onclick = function(){ location.hash = ""; route(); };
+  $("qzSend").onclick = function(){
+    if (!ST.quiz) return;
+    var inputs = $("qzForm").querySelectorAll("input[data-qid]");
+    var items = [], answered = 0;
+    Array.prototype.forEach.call(inputs, function(inp){
+      var qid = inp.getAttribute("data-qid"), found = null;
+      ST.quiz.qs.forEach(function(x){ if (x.id === qid) found = x; });
+      var val = inp.value.trim();
+      if (val) answered++;
+      items.push({q: found ? found.q : "", a: val, ok: found ? (norm(val) === norm(found.a)) : false});
+    });
+    if (!answered){ $("qzErr").textContent = "جاوب سؤال واحد على الأقل"; return; }
+    var btn = this; btn.disabled = true;
+    jpost(BASE + "/answers/" + ST.quiz.user + ".json", {
+      name: $("qzWho").value.trim() || null, items: items, ts: Date.now()
+    }).then(function(){
+      var right = items.filter(function(i){ return i.ok; }).length;
+      $("qzForm").innerHTML = '<div class="card" style="padding:26px;text-align:center">' +
+        '<div style="font-size:38px;margin-bottom:10px">🎯</div>' +
+        '<div style="font-size:19px;font-weight:600">' + right + ' من ' + items.length + '</div>' +
+        '<div class="qa" style="margin-top:8px">إجاباتك وصلت ✅</div></div>';
+      $("qzSend").classList.add("hide");
+    }).catch(function(){
+      btn.disabled = false;
+      $("qzErr").textContent = "مبعتتش، اتأكد من النت";
+    });
+  };
+
+  /* ---------------- router ---------------- */
+  function route(){
+    var h = location.hash || "";
+    var mu = h.match(/^#\/u\/([A-Za-z0-9_]+)/);
+    var mq = h.match(/^#\/q\/([A-Za-z0-9_]+)/);
+    closeSheets();
+    if (mu){ openSend(mu[1].toLowerCase()); return; }
+    if (mq){ openQuiz(mq[1].toLowerCase()); return; }
+    if (ST.user){ show("inbox"); loadInbox(); return; }
+    show("welcome");
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------------- init ---------------- */
+  (function init(){
+    var t = lsGet(LS_THEME);
+    if (!t){ t = "green"; lsSet(LS_THEME, "green"); }
+    applyTheme(t);
+    var h = location.hash || "";
+    if (/^#\/(u|q)\//.test(h)){ route(); return; }
+    restore().then(function(ok){ if (!ok) show("welcome"); }).catch(function(){ show("welcome"); });
+  })();
+})();
+</script>
+</body>
+</html>
