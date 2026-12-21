@@ -111,8 +111,8 @@
     var mid = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var p = pair();
     W.toast("بنرفع الصورة…");
-    W.jput(BASE + "/media/" + p + "/" + mid + ".json", {type:"img", data:dataUrl, ts:Date.now(), by:me()}).then(function(){
-      return W.jpost(BASE + "/dm/" + p + ".json", {from:me(), ts:Date.now(), media:mid});
+    W.jput(BASE + "/media/" + p + "/" + mid + ".json", {type:"img", data:dataUrl, ts:Date.now(), by:me(), once:(P.onceMode && P.onceMode()) ? 1 : 0}).then(function(){
+      return W.jpost(BASE + "/dm/" + p + ".json", {from:me(), ts:Date.now(), media:mid, once:(P.onceMode && P.onceMode()) ? 1 : 0});
     }).then(function(){
       return W.jget(BASE + "/dm/" + p + ".json").catch(function(){ return null; });
     }).then(function(v){
@@ -141,6 +141,21 @@
       if (el.querySelector(".mmedia")) return;
       var key = p + "|" + m.media;
       var draw = function(src){
+        if (v.once && v.opened && v.opened[me()]){
+          var done = document.createElement("div");
+          done.style.cssText = "font-size:13px;opacity:.7;padding:6px 2px";
+          done.textContent = "📷 صورة عرض لمرة واحدة — اتفتحت";
+          el.insertBefore(done, el.firstChild);
+          return;
+        }
+        if (v.once){
+          var tile = document.createElement("div");
+          tile.style.cssText = "display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.06);border-radius:8px;padding:10px 12px;margin:2px 0 4px;cursor:pointer;font-size:14px";
+          tile.textContent = "1️⃣ صورة عرض لمرة واحدة — اضغط للعرض";
+          tile.onclick = function(ev){ ev.stopPropagation(); if (P.openOnce) P.openOnce(v.data, m.media); };
+          el.insertBefore(tile, el.firstChild);
+          return;
+        }
         var im = document.createElement("img");
         im.className = "mmedia";
         im.style.cssText = "display:block;max-width:230px;max-height:300px;border-radius:8px;margin:2px 0 4px;cursor:pointer";
