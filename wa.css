@@ -21,3 +21,8 @@
 .msg .mt{opacity:.85}
 .chfind{animation:waDrop .16s ease-out}
 @keyframes waDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* chips row: keep every chip reachable instead of clipping */
+.chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 12px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip2{flex:0 0 auto}
