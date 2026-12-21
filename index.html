@@ -1321,7 +1321,9 @@
   function restore(){
     var tok = lsGet(LS_TOK), u = lsGet(LS_USER);
     if (lsGet(LS_IDT)) ST.idToken = lsGet(LS_IDT);
-    var waitAuth = authReady() ? authRefresh() : Promise.resolve(false);
+    var waitAuth = authReady()
+      ? Promise.race([authRefresh(), new Promise(function(res){ setTimeout(function(){ res(false); }, 3500); })])
+      : Promise.resolve(false);
     if (!tok && u){
       return jget(BASE + "/users/" + u + ".json").then(function(o){
         if (o && !o.banned){ startSession(u, o); return true; }
