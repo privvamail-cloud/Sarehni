@@ -1277,17 +1277,17 @@
       if (ex){ suErr("اسم المستخدم ده محجوز، جرب حاجة تانية"); btn.disabled = false; return; }
       var salt = rndHex(24);
       var rec = {name:name, pass:hashPass(p1, salt), salt:salt, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme()};
-      return jput(BASE + "/users/" + user + ".json", rec).then(function(){
-        if (!authReady()) return null;
-        return authSignUp(user, p1).then(function(j){
-          authStore(j);
-          rec.uid = j.localId;
-          return bindUid(user, j.localId).then(function(){ return moveCreds(user, rec); });
-        }).catch(function(e){
-          if (e && (e.code === "EMAIL_EXISTS")) return authSignIn(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; return bindUid(user, j.localId).then(function(){ return moveCreds(user, rec); }); });
-          return null;
-        });
-      }).then(function(){
+      var create = authReady()
+        ? authSignUp(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; })
+            .catch(function(e){
+              if (e && e.code === "EMAIL_EXISTS") return authSignIn(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; });
+              return null;   /* auth not usable yet: carry on without it */
+            })
+            .then(function(){ return jput(BASE + "/users/" + user + ".json", rec); })
+            .then(function(){ return rec.uid ? bindUid(user, rec.uid) : null; })
+            .then(function(){ return moveCreds(user, rec); })
+        : jput(BASE + "/users/" + user + ".json", rec);
+      return create.then(function(){
         btn.disabled = false;
         startSession(user, rec);
         toast("اتعمل حسابك ✅");
