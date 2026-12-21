@@ -295,6 +295,16 @@
   .callrow .sub{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px;margin-top:3px}
   .callrow .kind{color:var(--dim);flex:0 0 auto;display:flex;align-items:center}
 
+  /* in-app confirm */
+  .cfmwrap{position:fixed;inset:0;z-index:200;background:rgba(11,20,26,.45);display:flex;align-items:center;justify-content:center;padding:28px}
+  .cfmbox{background:var(--panel);border-radius:16px;padding:20px 18px 14px;width:100%;max-width:330px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+  .cfmtxt{font-size:16px;color:var(--txt);line-height:1.6;text-align:center}
+  .cfmbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .cfmbtns button{border:0;background:none;font:inherit;font-size:15px;font-weight:600;padding:10px 14px;border-radius:10px;cursor:pointer}
+  .cfmc{color:var(--dim)}
+  .cfmy{color:#1DAA61}
+  .cfmy.danger{color:#e5484d}
+
   /* call overlay */
   .callov{position:fixed;inset:0;z-index:120;background:#0b141a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 20px;color:#fff}
   .callov .cav{width:120px;height:120px;border-radius:50%;background:#1DAA61;color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:700;overflow:hidden;background-size:cover;background-position:center}
@@ -1176,6 +1186,16 @@
 
   /* ---------------- sheets ---------------- */
   var SHEETS = ["menuSheet","newSheet","msgSheet","themeSheet","passSheet","infoSheet","aboutSheet","statusSheet","contactSheet"];
+  function askConfirm(msg, onYes, danger){
+    var w = document.createElement("div");
+    w.className = "cfmwrap";
+    w.innerHTML = '<div class="cfmbox"><div class="cfmtxt">' + esc(msg) + '</div><div class="cfmbtns"><button class="cfmc">إلغاء</button><button class="cfmy' + (danger ? ' danger' : '') + '">تأكيد</button></div></div>';
+    document.body.appendChild(w);
+    function close(){ if (w.parentNode) w.parentNode.removeChild(w); }
+    w.querySelector(".cfmc").onclick = close;
+    w.querySelector(".cfmy").onclick = function(){ close(); try { onYes(); } catch(e){} };
+    w.onclick = function(ev){ if (ev.target === w) close(); };
+  }
   function openSheet(id){
     closeSheets();
     $("scrim").classList.remove("hide");
@@ -1713,12 +1733,13 @@
     }
     var del = b.getAttribute("data-del");
     if (del){
-      if (!confirm("تحذف الرسالة دي؟")) return;
-      closeSheets();
-      jdel(BASE + "/messages/" + ST.user + "/" + del + ".json")
-        .then(function(){ return jdel(BASE + "/public/" + ST.user + "/" + del + ".json"); })
-        .then(function(){ ST.thread = null; show("inbox"); loadInbox(); })
-        .catch(function(){ loadInbox(); });
+      askConfirm("تحذف الرسالة دي؟", function(){
+        closeSheets();
+        jdel(BASE + "/messages/" + ST.user + "/" + del + ".json")
+          .then(function(){ return jdel(BASE + "/public/" + ST.user + "/" + del + ".json"); })
+          .then(function(){ ST.thread = null; show("inbox"); loadInbox(); })
+          .catch(function(){ loadInbox(); });
+      }, true);
     }
   });
 
@@ -1956,9 +1977,7 @@
   $("openProfile").onclick = function(){ show("profile"); };
   $("rowChangePass").onclick = function(){ $("cpOld").value = ""; $("cpNew").value = ""; $("cpErr").textContent = ""; openSheet("passSheet"); };
   $("doLogout").onclick = function(){
-    if (!confirm("تخرج من الحساب؟")) return;
-    clearSession();
-    show("welcome");
+    askConfirm("تخرج من الحساب؟", function(){ clearSession(); show("welcome"); }, true);
   };
 
   $("cpSave").onclick = function(){
@@ -2321,8 +2340,9 @@
   $("qList").addEventListener("click", function(ev){
     var b = ev.target.closest ? ev.target.closest("[data-delq]") : null;
     if (!b) return;
-    if (!confirm("تحذف السؤال ده؟")) return;
-    jdel(BASE + "/questions/" + ST.user + "/list/" + b.getAttribute("data-delq") + ".json").then(loadMyQuestions);
+    askConfirm("تحذف السؤال ده؟", function(){
+      jdel(BASE + "/questions/" + ST.user + "/list/" + b.getAttribute("data-delq") + ".json").then(loadMyQuestions);
+    }, true);
   });
   $("qAdd").onclick = function(){
     var q = $("qNew").value.trim(), a = $("qAns").value.trim();
@@ -2371,8 +2391,9 @@
   $("ansList").addEventListener("click", function(ev){
     var b = ev.target.closest ? ev.target.closest("[data-delans]") : null;
     if (!b) return;
-    if (!confirm("تحذف الإجابة دي؟")) return;
-    jdel(BASE + "/answers/" + ST.user + "/" + b.getAttribute("data-delans") + ".json").then(openAnswers);
+    askConfirm("تحذف الإجابة دي؟", function(){
+      jdel(BASE + "/answers/" + ST.user + "/" + b.getAttribute("data-delans") + ".json").then(openAnswers);
+    }, true);
   });
 
   /* ---------------- quiz (visitor) ---------------- */
@@ -2903,8 +2924,9 @@
     }
     if (isReply){ setReply(a.who, a.txt); return; }
     if (delR && a.rid && a.mid){
-      if (!confirm("تحذف الرد ده؟")) return;
-      jdel(BASE + "/messages/" + ST.user + "/" + a.mid + "/replies/" + a.rid + ".json").then(renderChat).catch(function(){});
+      askConfirm("تحذف الرد ده؟", function(){
+        jdel(BASE + "/messages/" + ST.user + "/" + a.mid + "/replies/" + a.rid + ".json").then(renderChat).catch(function(){});
+      }, true);
     }
   });
 
@@ -3009,7 +3031,7 @@
   $("youLists").onclick = function(){ infoFor("lists"); };
   $("youAbout").onclick = openAbout;
   $("rowFind").onclick = function(){ $("fabNew").onclick(); };
-  $("youLogout").onclick = function(){ if (confirm("تخرج من الحساب؟")){ clearSession(); show("welcome"); } };
+  $("youLogout").onclick = function(){ askConfirm("تخرج من الحساب؟", function(){ clearSession(); show("welcome"); }, true); };
 
   $("abSave").onclick = function(){
     var v = $("abIn").value.trim();
@@ -3029,7 +3051,7 @@
     jput(BASE + "/users/" + ST.user + "/notifSound.json", this.checked).catch(function(){});
   };
   $("stgClear").onclick = function(){
-    if (!confirm("تمسح الكاش على الجهاز؟ رسايلك مش هتتمسح.")) return;
+    if (!window.__stgOk){ askConfirm("تمسح الكاش على الجهاز؟ رسايلك مش هتتمسح.", function(){ window.__stgOk = 1; $("stgClear").onclick(); window.__stgOk = 0; }, true); return; }
     try {
       var keepUser = lsGet(LS_USER), keepTok = lsGet(LS_TOK), keepTheme = lsGet(LS_THEME);
       localStorage.clear();
