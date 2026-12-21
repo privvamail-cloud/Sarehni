@@ -52,6 +52,7 @@
     S.control = await apiOr("/adminControl", {}) || {};
     S.approvals = await apiOr("/approvals", {}) || {};
     S.invites = await apiOr("/invites", {}) || {};
+    S.verifyReqs = await apiOr("/verifyRequests", {}) || {};
   }
 
   function badge(txt, kind) { return '<span class="badge ' + (kind || "") + '">' + esc(txt) + "</span>"; }
@@ -143,6 +144,61 @@
       toast("اتضاف للفريق");
       await loadTeam(); W.route();
     };
+  });
+
+  /* ---------------- verification queue ---------------- */
+  W.setScreen("verification", function () {
+    var req = S.verifyReqs || {}, ids = Object.keys(req).sort(function (a, b) { return (req[b].at || 0) - (req[a].at || 0); });
+    var pend = ids.filter(function (k) { return (req[k] || {}).status === "new"; });
+    var rows = ids.map(function (k) {
+      var r = req[k] || {};
+      var st = r.status === "new" ? badge("جديد", "warn") : r.status === "approved" ? badge("مقبول", "ok") : badge("مرفوض", "bad");
+      return '<tr><td><b>' + esc(r.name || k) + '</b><div class="s" style="font-size:12px;color:#777">@' + esc(k) + "</div></td>" +
+        '<td style="max-width:280px;font-size:12.5px">' + esc(r.note || "—") + "</td>" +
+        "<td>" + esc(r.at ? W.dt(r.at) : "—") + "</td><td>" + st + "</td>" +
+        '<td style="white-space:nowrap">' +
+        (r.status === "new"
+          ? '<button class="btn sm" data-vok="' + esc(k) + '">قبول</button> <button class="btn ghost sm" data-vno="' + esc(k) + '">رفض</button>'
+          : '<button class="btn ghost sm" data-vun="' + esc(k) + '">إلغاء التوثيق</button>') +
+        "</td></tr>";
+    }).join("");
+    return head("التوثيق", pend.length + " طلب مستني المراجعة · القرار بيتسجل باسم اللي أخده", "") +
+      '<div class="card">' + (ids.length ? '<table class="tbl"><thead><tr><th>الحساب</th><th>سبب الطلب</th><th>الوقت</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + "</tbody></table>" : '<div class="empty">مفيش طلبات توثيق</div>') + "</div>";
+  });
+
+  W.setScreen("_verification", function () {
+    function decide(user, ok) {
+      (async function () {
+        var reason = "";
+        if (!ok) {
+          reason = window.prompt("سبب الرفض (هيتسجل)") || "";
+          if (!reason) { toast("الرفض محتاج سبب", "bad"); return; }
+        } else if (!(await confirmBox("قبول التوثيق", "العلامة الزرقاء هتظهر للحساب ده في كل مكان في التطبيق.", "اقبل"))) return;
+        await put("/users/" + user + "/verified", ok ? true : null);
+        await put("/verifyRequests/" + user + "/status", ok ? "approved" : "rejected");
+        await put("/verifyRequests/" + user + "/decidedAt", Date.now());
+        await put("/verifyRequests/" + user + "/decidedBy", S.admin.id);
+        if (reason) await put("/verifyRequests/" + user + "/reason", reason);
+        await post("/approvals", { at: Date.now(), mod: S.admin.id, modName: S.admin.name, action: "verification:" + user, decision: ok ? "approved" : "rejected", reason: reason || "توثيق" });
+        await W.logAction(ok ? "verify.approve" : "verify.reject", user, reason);
+        toast(ok ? "اتوثّق" : "اترفض");
+        await loadTeam(); W.route();
+      })();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vok]"), function (b) { b.onclick = function () { decide(b.getAttribute("data-vok"), true); }; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vno]"), function (b) { b.onclick = function () { decide(b.getAttribute("data-vno"), false); }; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vun]"), function (b) {
+      b.onclick = async function () {
+        var u = b.getAttribute("data-vun");
+        if (!(await confirmBox("إلغاء التوثيق", "العلامة هتختفي فورًا من كل مكان.", "ألغِ", true))) return;
+        await put("/users/" + u + "/verified", null);
+        await put("/verifyRequests/" + u + "/status", "rejected");
+        await post("/approvals", { at: Date.now(), mod: S.admin.id, modName: S.admin.name, action: "verification-off:" + u, decision: "approved", reason: "إلغاء" });
+        await W.logAction("verify.remove", u, "");
+        toast("اتلغى");
+        await loadTeam(); W.route();
+      };
+    });
   });
 
   /* ---------------- approvals log ---------------- */
@@ -239,6 +295,7 @@
     if (!nav || document.getElementById("nav-team")) return;
     var html = '<div class="grp" id="nav-team">الفريق</div>' +
       '<a data-nav="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.5-3 2.8-4.8 6-4.8s5.5 1.8 6 4.8" stroke-linecap="round"/></svg><span>الفريق والصلاحيات</span></a>' +
+      '<a data-nav="verification"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.3 1.6 2.8-.2.9 2.6 2.3 1.5-.8 2.7.8 2.7-2.3 1.5-.9 2.6-2.8-.2L12 20.8l-2.3-1.6-2.8.2-.9-2.6-2.3-1.5.8-2.7-.8-2.7 2.3-1.5.9-2.6 2.8.2Z" stroke-linejoin="round"/><path d="m8.9 12.1 2.1 2.1 4.2-4.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>طلبات التوثيق</span></a>' +
       '<a data-nav="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5 9.5 17 19 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>سجل الموافقات</span></a>' +
       '<a data-nav="invites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7L11.4 6.4" stroke-linecap="round"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.2-1.2" stroke-linecap="round"/></svg><span>دعوات الفريق</span></a>';
     nav.insertAdjacentHTML("beforeend", html);

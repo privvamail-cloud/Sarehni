@@ -168,6 +168,13 @@
           ".write": "root.child('sarehni').child('adminUids').child(auth.uid).val() == true",
           ".validate": "newData.hasChildren(['for','role','expiresAt']) || !newData.exists()"
         }
+      },
+      "verifyRequests": {
+        ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('verify').val() == true)",
+        "$u": {
+          ".write": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('adminUids').child(auth.uid).val() == true || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('verify').val() == true))",
+          ".validate": "newData.hasChildren(['user','note','status']) || !newData.exists()"
+        }
       }
     }
   }

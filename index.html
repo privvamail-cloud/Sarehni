@@ -295,6 +295,12 @@
   .callrow .sub{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px;margin-top:3px}
   .callrow .kind{color:var(--dim);flex:0 0 auto;display:flex;align-items:center}
 
+  /* verified badge */
+  .vb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;vertical-align:-2px;margin-inline-start:4px;flex:0 0 auto}
+  .vb svg{width:15px;height:15px;display:block}
+  .vb.big{width:18px;height:18px;margin-inline-start:6px}
+  .vb.big svg{width:18px;height:18px}
+
   /* reaction bar */
   .rxbar{position:fixed;z-index:210;display:flex;gap:1px;background:#fff;border-radius:26px;padding:5px 7px;box-shadow:0 8px 28px rgba(0,0,0,.22);transform:translateX(-50%)}
   .rxbar button{width:38px;height:38px;border:0;background:none;font-size:22px;line-height:1;border-radius:50%;cursor:pointer;padding:0}
@@ -691,6 +697,7 @@
         <div><b id="stVisits">0</b><span>زائر</span></div>
       </div>
       <div class="wrow" style="cursor:default"><div class="txt"><div class="t">اسم المستخدم</div><div class="s" id="setUser2" style="direction:ltr;text-align:right">@—</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.6 20c.7-3.8 3.8-5.9 7.4-5.9s6.7 2.1 7.4 5.9c.1.6-.4 1-1 1H5.6c-.6 0-1.1-.4-1-1Z"/></svg></div></div>
+      <div class="wrow" id="rowVerify"><div class="txt"><div class="t">طلب التوثيق</div><div class="s" id="verifySub">اطلب العلامة الزرقاء لحسابك</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m12 2.6 2.5 1.7 3-.2 1 2.9 2.5 1.6-.9 2.9.9 2.9-2.5 1.6-1 2.9-3-.2L12 21.4l-2.5-1.7-3 .2-1-2.9L3 15.4l.9-2.9L3 9.6l2.5-1.6 1-2.9 3 .2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.4 12.2 2.2 2.2 4.6-4.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       <div class="wrow" id="rowChangePass"><div class="txt"><div class="t">تغيير كلمة السر</div><div class="s">خلي حسابك أأمن</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke-linecap="round"/></svg></div></div>
     </div>
     <div style="height:8px"></div>
@@ -943,6 +950,17 @@
   <div class="crow">
     <div><button class="cbtn dec" id="incDec" aria-label="رفض"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="transform:rotate(135deg)"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button><div class="clbl">رفض</div></div>
     <div><button class="cbtn acc" id="incAcc" aria-label="قبول"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg></button><div class="clbl">قبول</div></div>
+  </div>
+</div>
+
+<div class="sheet hide" id="verifySheet">
+  <div class="sheetgrab"></div>
+  <div class="sheettitle">طلب توثيق</div>
+  <div style="padding:0 16px 6px;color:var(--dim);font-size:13px;line-height:1.7">اكتب ليه حسابك محتاج العلامة الزرقاء. الإدارة بتراجع الطلب وبترد عليك.</div>
+  <div style="padding:8px 16px 16px">
+    <textarea id="vrNote" rows="4" placeholder="مثال: حسابي بيستخدمه الناس كحساب رسمي" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit"></textarea>
+    <div class="err" id="vrErr" style="color:#e5484d;font-size:13px;margin-top:6px"></div>
+    <button class="btn" id="vrSend" style="margin-top:12px">ابعت الطلب</button>
   </div>
 </div>
 
@@ -1255,6 +1273,14 @@
       return ST.contacts;
     }).catch(function(){ ST.contacts = {}; return {}; });
   }
+  function vb(u, big){
+    var rec = (ST.users && ST.users[u]) || null;
+    if (!rec || rec.verified !== true) return "";
+    return '<span class="vb' + (big ? " big" : "") + '"><svg viewBox="0 0 24 24" fill="none">' +
+      '<path d="m12 2.6 2.5 1.7 3-.2 1 2.9 2.5 1.6-.9 2.9.9 2.9-2.5 1.6-1 2.9-3-.2L12 21.4l-2.5-1.7-3 .2-1-2.9L3 15.4l.9-2.9L3 9.6l2.5-1.6 1-2.9 3 .2Z" fill="#1DAA61"/>' +
+      '<path d="m8.4 12.2 2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  }
+
   function displayName(u){
     if (!u) return "";
     var c = ST.contacts && ST.contacts[u];
@@ -1640,7 +1666,7 @@
       h += '<div class="crow' + (t.unread ? " unread" : "") + '" data-thread="' + esc(t.key) + '">' +
         '<div class="av" data-av="' + esc(t.key) + '"></div>' +
         '<div class="mid">' +
-          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(shown) + '</div>' +
+          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(shown) + (t.dm ? vb(t.other) : "") + '</div>' +
           '<div class="pv">' + esc(prev) + '</div>' +
         '</div>' +
         '<div class="side">' +
@@ -1796,7 +1822,7 @@
   };
 
   function bubbleIn(m){
-    var name = (m.anon === false && m.fromName) ? '<div class="sender">' + esc(m.fromName) + '</div>' : '';
+    var name = (m.anon === false && m.fromName) ? '<div class="sender">' + esc(m.fromName) + vb(m.from) + '</div>' : '';
     var q = m.replyTo ? '<div class="qrep"><b>' + esc(m.replyTo.name || "") + '</b><span>' + esc(m.replyTo.text || "") + '</span></div>' : '';
     var media = m.img ? '<img class="mimg" src="' + m.img + '" />' : (m.audio ? '<audio controls preload="none" src="' + m.audio + '"></audio>' : "");
     var react = m.react ? '<span class="ract">' + esc(m.react) + '</span>' : '';
@@ -1854,7 +1880,7 @@
     ST.thread = t;
     show("chat");
     paintAvatar($("chAv"), threadAvatar(t));
-    $("chName").textContent = t.dm ? displayName(t.other) : t.name;
+    $("chName").innerHTML = esc(t.dm ? displayName(t.other) : t.name) + (t.dm ? vb(t.other) : "");
     $("chStatus").textContent = t.anon ? "رسالة مجهولة" : "";
     if (!t.anon && t.fromUser){
       jget(BASE + "/users/" + t.fromUser + ".json").then(function(u){
@@ -1996,6 +2022,29 @@
   };
   $("rowTheme").onclick = function(){ openSheet("themeSheet"); };
   $("openProfile").onclick = function(){ show("profile"); };
+  $("rowVerify").onclick = function(){
+    var me = (ST.users && ST.users[ST.user]) || ST.me || {};
+    if (me.verified === true){ toast("حسابك موثّق بالفعل ✅"); return; }
+    $("vrErr").textContent = "";
+    $("vrNote").value = "";
+    jget(BASE + "/verifyRequests/" + ST.user + ".json").catch(function(){ return null; }).then(function(r){
+      if (r && r.status === "new"){ toast("طلبك تحت المراجعة"); return; }
+      openSheet("verifySheet");
+    });
+  };
+  $("vrSend").onclick = function(){
+    var note = ($("vrNote").value || "").trim();
+    if (note.length < 10){ $("vrErr").textContent = "اكتب سبب واضح، ١٠ حروف على الأقل"; return; }
+    var me = (ST.me || {});
+    jput(BASE + "/verifyRequests/" + ST.user + ".json", {
+      user: ST.user, name: me.name || ST.user, note: note, status: "new", at: Date.now()
+    }).then(function(){
+      closeSheets();
+      toast("وصل طلبك، هنراجعه");
+      if ($("verifySub")) $("verifySub").textContent = "طلبك تحت المراجعة";
+    }).catch(function(){ $("vrErr").textContent = "مبعتش، جرب تاني"; });
+  };
+
   $("rowChangePass").onclick = function(){ $("cpOld").value = ""; $("cpNew").value = ""; $("cpErr").textContent = ""; openSheet("passSheet"); };
   $("doLogout").onclick = function(){
     askConfirm("تخرج من الحساب؟", function(){ clearSession(); show("welcome"); }, true);
@@ -3637,7 +3686,7 @@
     ST.ctUser = u;
     var p = (ST.users && ST.users[u]) || {};
     paintAvatar($("ctAv"), p, u);
-    $("ctName").textContent = displayName(u);
+    $("ctName").innerHTML = esc(displayName(u)) + vb(u, true);
     $("ctUser").textContent = "@" + u;
     $("ctSaveTxt").textContent = isContact(u) ? "تعديل" : "حفظ";
     show("contact");
