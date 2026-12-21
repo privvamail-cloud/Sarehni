@@ -1370,6 +1370,7 @@
   $("qSearch").oninput = function(){ renderList(); };
 
   /* ---------------- inbox ---------------- */
+  var inboxSeq = 0;
   function loadInbox(quiet){
     var me = ST.user;
     if (!me) return;
@@ -1395,11 +1396,16 @@
         $("stNamed").textContent = ST.msgs.length - anonN;
         $("stVisits").textContent = (ST.me && ST.me.visits) || 0;
       }
+      var seq = ++inboxSeq;
       ST.threads = buildThreads(ST.msgs);
       renderList();
       loadDMThreads(me, function(list){
-        if (!list.length) return;
-        ST.threads = ST.threads.concat(dmThreads(list)).sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
+        if (seq !== inboxSeq) return;                 /* a newer load already answered */
+        if (!list.length){ renderList(); return; }
+        var seen = {}, merged = [];
+        ST.threads.forEach(function(t){ if (!seen[t.key]){ seen[t.key] = 1; merged.push(t); } });
+        dmThreads(list).forEach(function(t){ if (!seen[t.key]){ seen[t.key] = 1; merged.push(t); } });
+        ST.threads = merged.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
         renderList();
         if (ST.thread && ST.thread.dm){ var tt = findThread(ST.thread.key); if (tt) ST.thread = tt; }
       });
