@@ -903,18 +903,19 @@
 
   /* ---------------- inbox ---------------- */
   function loadInbox(){
-    if (!ST.user) return;
+    var me = ST.user;
+    if (!me) return;
     $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>';
-    jget(BASE + "/users/" + ST.user + ".json").then(function(u){
+    jget(BASE + "/users/" + me + ".json").then(function(u){
       if (!u) return;
       if (u.banned){ clearSession(); show("welcome"); return; }
       ST.me = u;
-      jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+      jput(BASE + "/users/" + me + "/lastSeen.json", Date.now()).catch(function(){});
     }).catch(function(){});
 
     jget(BASE + "/users.json").catch(function(){ return {}; }).then(function(all){
       ST.users = all || {};
-      return jget(BASE + "/messages/" + ST.user + ".json");
+      return jget(BASE + "/messages/" + me + ".json");
     }).then(function(v){
       v = v || {};
       ST.msgs = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; });
