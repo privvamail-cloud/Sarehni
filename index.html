@@ -295,6 +295,16 @@
   .callrow .sub{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:5px;margin-top:3px}
   .callrow .kind{color:var(--dim);flex:0 0 auto;display:flex;align-items:center}
 
+  /* reaction bar */
+  .rxbar{position:fixed;z-index:210;display:flex;gap:1px;background:#fff;border-radius:26px;padding:5px 7px;box-shadow:0 8px 28px rgba(0,0,0,.22);transform:translateX(-50%)}
+  .rxbar button{width:38px;height:38px;border:0;background:none;font-size:22px;line-height:1;border-radius:50%;cursor:pointer;padding:0}
+  .rxbar button:active{background:#efefef}
+  .rxmore{position:fixed;z-index:211;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 34px rgba(0,0,0,.24);display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(340px,92vw);transform:translateX(-50%)}
+  .rxmore button{width:100%;aspect-ratio:1;border:0;background:none;font-size:20px;border-radius:8px;cursor:pointer;padding:0}
+  .rxmore button:active{background:#efefef}
+  .rxbadge{position:absolute;bottom:-12px;left:6px;background:#fff;border-radius:12px;padding:1px 7px;font-size:12.5px;box-shadow:0 1px 3px rgba(0,0,0,.18);line-height:18px;white-space:nowrap}
+  .pinchip{display:flex;align-items:center;gap:7px;background:var(--panel);border-bottom:1px solid rgba(0,0,0,.07);padding:7px 14px;font-size:13px;color:var(--dim)}
+
   /* in-app confirm */
   .cfmwrap{position:fixed;inset:0;z-index:200;background:rgba(11,20,26,.45);display:flex;align-items:center;justify-content:center;padding:28px}
   .cfmbox{background:var(--panel);border-radius:16px;padding:20px 18px 14px;width:100%;max-width:330px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
@@ -1917,7 +1927,7 @@
   }
   $("chMsgs").addEventListener("touchstart", function(ev){
     var b = bubbleFrom(ev); if (!b) return;
-    bTimer = setTimeout(function(){ openMsgActions(b.mid, b.rid); }, 480);
+    bTimer = setTimeout(function(){ showRxBar(ev.target, b.mid, b.rid); openMsgActions(b.mid, b.rid); }, 480);
   }, {passive:true});
   ["touchend","touchmove","mouseup","mouseleave"].forEach(function(e){ $("chMsgs").addEventListener(e, function(){ if (bTimer) { clearTimeout(bTimer); bTimer = null; } }); });
   /* swipe a bubble sideways to reply to it */
@@ -2864,6 +2874,21 @@
     openSheet("aboutSheet");
   }
 
+  function showSecurityCode(){
+    var t = ST.thread; if (!t || !t.other) return;
+    var pair = [ST.user, t.other].sort().join("|");
+    sha256(pair).then(function(h){
+      var digits = String(h).replace(/[a-f]/g, function(c){ return String("abcdef".indexOf(c) + 1); }).replace(/[^0-9]/g, "").slice(0, 60);
+      var rows = "";
+      for (var i = 0; i < 60; i += 5){ rows += '<div style="font-size:17px;letter-spacing:3px;font-family:monospace">' + digits.slice(i, i + 5) + '</div>'; }
+      $("msgSheetT").textContent = "رمز الأمان";
+      $("msgSheetBody").innerHTML = '<div style="padding:6px 4px 10px;text-align:center;color:var(--dim);font-size:13px;line-height:1.6">' +
+        'قارن الرقم ده مع اللي عند ' + esc(t.name || t.other) + ' في نفس الشاشة. لو الرقمين زي بعض، المحادثة مش متلاعب فيها.</div>' +
+        '<div style="background:var(--panel2);border-radius:12px;padding:14px;text-align:center">' + rows + '</div>';
+      openSheet("msgSheet");
+    }).catch(function(){ toast("مش قادر أطلع الرمز"); });
+  }
+
   /* ---- reply + reactions in the chat ---- */
   function setReply(name, text){
     ST.reply = {name:name, text:text};
@@ -2876,6 +2901,103 @@
     ST.reply = null;
     $("rplyStrip").classList.add("hide");
   }
+  /* ---- reactions: one per person per message, stored on the message ---- */
+  function rxAgg(m){
+    var rx = (m && m.rx) || {}, counts = {}, order = [];
+    Object.keys(rx).forEach(function(u){
+      var e = rx[u]; if (!e) return;
+      if (!counts[e]){ counts[e] = 0; order.push(e); }
+      counts[e]++;
+    });
+    if (!order.length && m && m.react){ order = [m.react]; counts[m.react] = 1; }
+    return order.slice(0, 3).map(function(e){ return e + (counts[e] > 1 ? String(counts[e]) : ""); });
+  }
+  function rxMine(m){ return ((m && m.rx) || {})[ST.user] || null; }
+  function toggleReaction(mid, rid, emoji){
+    var t = ST.thread; if (!t || !t.dm || !ST.user) return;
+    var m = rid ? ST.replies[rid] : msgById(mid);
+    if (!m || !m.id) return;
+    var pair = pairOf(ST.user, t.other);
+    var url = BASE + "/dm/" + pair + "/" + m.id + "/rx/" + ST.user + ".json";
+    m.rx = m.rx || {};
+    var had = m.rx[ST.user];
+    if (had === emoji){
+      delete m.rx[ST.user];
+      jdel(url).catch(function(){ toast("مبعتش، جرب تاني"); });
+    } else {
+      m.rx[ST.user] = emoji;
+      jput(url, emoji).catch(function(){ toast("مبعتش، جرب تاني"); });
+    }
+    paintRxBadges();
+  }
+  function paintRxBadges(){
+    var box = $("chMsgs"); if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll(".msg"), function(el){
+      var old = el.querySelector(".rxbadge"); if (old && old.parentNode) old.parentNode.removeChild(old);
+      var mid = el.getAttribute("data-msg"), rid = el.getAttribute("data-reply");
+      var m = rid ? ST.replies[rid] : msgById(mid);
+      var agg = rxAgg(m);
+      if (!agg.length) return;
+      var sp = document.createElement("span");
+      sp.className = "rxbadge"; sp.textContent = agg.join(" ");
+      el.appendChild(sp);
+    });
+  }
+  var RX = {mid:null, rid:null};
+  function hideRxBar(){
+    ["rxBar","rxMore"].forEach(function(id){ var el = $(id); if (el && el.parentNode) el.parentNode.removeChild(el); });
+  }
+  function showRxBar(el, mid, rid){
+    hideRxBar();
+    var b = el && el.closest ? el.closest(".msg") : null;
+    if (!b) return;
+    var r = b.getBoundingClientRect();
+    var bar = document.createElement("div");
+    bar.className = "rxbar"; bar.id = "rxBar";
+    ["👍","❤️","😂","😮","😢","🙏","❓"].forEach(function(e){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.textContent = e; btn.setAttribute("data-rx", e);
+      bar.appendChild(btn);
+    });
+    var more = document.createElement("button");
+    more.type = "button"; more.textContent = "＋"; more.setAttribute("data-more", "1");
+    bar.appendChild(more);
+    document.body.appendChild(bar);
+    bar.style.top = Math.max(6, r.top - 50) + "px";
+    bar.style.left = Math.min(window.innerWidth - 40, Math.max(40, r.left + r.width / 2)) + "px";
+    RX = {mid:mid, rid:rid};
+    bar.addEventListener("click", function(ev){
+      var btn = ev.target.closest ? ev.target.closest("[data-rx],[data-more]") : null;
+      if (!btn) return;
+      var e = btn.getAttribute("data-rx");
+      if (e){ toggleReaction(mid, rid, e); hideRxBar(); return; }
+      showRxMore(r);
+    });
+  }
+  function showRxMore(rect){
+    var el = $("rxMore"); if (el && el.parentNode) el.parentNode.removeChild(el);
+    var MORE = ["😀","😃","😄","😁","😆","😅","🤣","😊","😇","🙂","😉","😍","🥰","😘","😗","😙","😚","🙃","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥳","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕"];
+    var box = document.createElement("div");
+    box.className = "rxmore"; box.id = "rxMore";
+    MORE.forEach(function(e){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = e; b.setAttribute("data-rx", e);
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
+    box.style.top = Math.min(window.innerHeight - 260, Math.max(8, rect.top - 20)) + "px";
+    box.style.left = Math.min(window.innerWidth - 40, Math.max(40, rect.left + rect.width / 2)) + "px";
+    box.addEventListener("click", function(ev){
+      var b = ev.target.closest ? ev.target.closest("[data-rx]") : null;
+      if (!b) return;
+      toggleReaction(RX.mid, RX.rid, b.getAttribute("data-rx"));
+      hideRxBar();
+    });
+  }
+  document.addEventListener("click", function(ev){
+    if (!ev.target.closest || (!ev.target.closest("#rxBar") && !ev.target.closest("#rxMore"))) hideRxBar();
+  }, true);
+
   function openMsgActions(mid, rid){
     ST.act = {mid:mid, rid:rid};
     var t = ST.thread; if (!t) return;
@@ -2887,22 +3009,60 @@
     var txt = src.text || (src.audio ? "🎤 رسالة صوتية" : (src.img ? "📷 صورة" : ""));
     $("msgSheetT").textContent = "خيارات الرسالة";
     $("msgSheetBody").innerHTML =
-      '<div class="rrow">' +
-        ["❤️","😂","👍","😮","😢","🙏"].map(function(e){ return '<button data-react="' + e + '">' + e + '</button>'; }).join("") +
-      '</div>' +
-      '<button class="sbtn" data-reply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 4 12l5 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h9a6 6 0 0 1 6 6v1" stroke-linecap="round"/></svg>رد</button>' +
+      '<button class="sbtn" data-seccode="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>التحقق من رمز الأمان</button>' +
+      '<button class="sbtn" data-copy="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke-linecap="round"/></svg>نسخ</button>' +
+      '<button class="sbtn" data-pinmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (src && src.pin ? "إلغاء التثبيت" : "تثبيت") + '</button>' +
       '<button class="sbtn" data-report="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3.5 20h17L12 3Z" stroke-linejoin="round"/><path d="M12 9v5" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>إبلاغ</button>' +
-      (rid ? '<button class="sbtn danger" data-delreply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرد</button>' : '');
+      (rid ? '<button class="sbtn danger" data-delreply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرد</button>'
+           : '<button class="sbtn danger" data-delmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف</button>');
     ST.act.who = who; ST.act.txt = txt;
     openSheet("msgSheet");
   }
   $("msgSheetBody").addEventListener("click", function(ev){
-    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report]") : null;
+    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report],[data-copy],[data-pinmsg],[data-delmsg],[data-seccode]") : null;
     if (!r || !ST.act) return;
     var em = r.getAttribute("data-react");
     var isReply = r.getAttribute("data-reply");
     var delR = r.getAttribute("data-delreply");
     var a = ST.act;
+    if (r.getAttribute("data-copy")){
+      closeSheets();
+      var txt = a.txt || "";
+      if (!txt){ toast("مفيش نص أنسخه"); return; }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("اتنقلت ✅"); }).catch(function(){ toast("مقدرتش أنسخ"); }); }
+        else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); toast("اتنقلت ✅"); }
+      } catch(e){ toast("مقدرتش أنسخ"); }
+      return;
+    }
+    if (r.getAttribute("data-seccode")){
+      closeSheets();
+      showSecurityCode();
+      return;
+    }
+    if (r.getAttribute("data-pinmsg")){
+      closeSheets();
+      var t0 = ST.thread, m0 = a.rid ? ST.replies[a.rid] : msgById(a.mid);
+      if (!t0 || !m0 || !m0.id){ toast("مش لاقي الرسالة"); return; }
+      var p0 = pairOf(ST.user, t0.other);
+      if (m0.pin){ delete m0.pin; jdel(BASE + "/dm/" + p0 + "/" + m0.id + "/pin.json").catch(function(){}); toast("اتلغى التثبيت"); }
+      else { m0.pin = Date.now(); jput(BASE + "/dm/" + p0 + "/" + m0.id + "/pin.json", m0.pin).catch(function(){}); toast("اتثبتت 📌"); }
+      renderDMChat();
+      return;
+    }
+    if (r.getAttribute("data-delmsg")){
+      closeSheets();
+      var t1 = ST.thread, m1 = a.mid ? msgById(a.mid) : null;
+      if (!t1 || !m1 || !m1.id){ toast("مش لاقي الرسالة"); return; }
+      askConfirm("تحذف الرسالة دي من عندك؟", function(){
+        var p1 = pairOf(ST.user, t1.other);
+        jput(BASE + "/dm/" + p1 + "/" + m1.id + "/del/" + ST.user + ".json", 1).catch(function(){});
+        m1.del = m1.del || {}; m1.del[ST.user] = 1;
+        renderDMChat();
+        toast("اتحذفت من عندك");
+      }, true);
+      return;
+    }
     if (r.getAttribute("data-report")){
       closeSheets();
       var t = ST.thread;
@@ -3178,6 +3338,7 @@
     t.msgs.forEach(function(m){
       var day = dayLabel(m.ts || 0);
       if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
+      if (m.del && m.del[ST.user]) return;
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
       var tstate = (t.readAt && m.ts && t.readAt >= m.ts) ? "read" : (t.otherOnline ? "deliv" : "sent");
@@ -3188,6 +3349,7 @@
     });
     box.innerHTML = h;
     box.scrollTop = box.scrollHeight;
+    paintRxBadges();
   }
   function openDM(other){
     if (!ST.user || !other) return;
