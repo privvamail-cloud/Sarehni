@@ -220,6 +220,31 @@
   .chips.onhdr .chip2.on{background:#fff;border-color:#fff;color:var(--hdr)}
   .chips.onhdr .chip2.plus{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34);color:#fff}
   .tick.off{color:rgba(17,27,33,.32)}
+
+  /* ---------- motion ---------- */
+  @keyframes scrIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  @keyframes chatIn{from{opacity:.4;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  @keyframes msgIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .scr:not(.hide){animation:scrIn .19s cubic-bezier(.2,.7,.3,1) both}
+  #chat:not(.hide){animation:chatIn .21s cubic-bezier(.2,.7,.3,1) both}
+  .msg{animation:msgIn .17s cubic-bezier(.2,.7,.3,1) both}
+  .sheet:not(.hide){animation:sheetUp .22s cubic-bezier(.2,.8,.2,1) both}
+  #scrim:not(.hide){animation:fadeIn .16s ease-out both}
+  .tab .ic,.tab span{transition:transform .16s ease,color .16s ease}
+  .tab.on .ic{transform:translateY(-1px)}
+  .tab.on::before{animation:pillIn .18s ease-out both}
+  @keyframes pillIn{from{transform:translateX(-50%) scale(.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+  .crow{transition:background .12s ease}
+  .chip2{transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .ctbtn{transition:transform .12s ease}
+  .msg.swipe{transition:transform .12s ease}
+  .rrow button{transition:transform .12s ease}
+  .rrow button:active{transform:scale(1.25)}
+  @media (prefers-reduced-motion: reduce){
+    .scr:not(.hide),#chat:not(.hide),.msg,.sheet:not(.hide),#scrim:not(.hide),.tab.on::before{animation:none !important}
+  }
   .ctwrap{padding:22px 16px 10px;display:flex;flex-direction:column;align-items:center;background:var(--panel);flex:1 1 auto;overflow-y:auto}
   .ctav{width:104px;height:104px;border-radius:52px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#fff;background:linear-gradient(145deg,#1daa61,#25d366);background-size:cover;background-position:center}
   .ctname{font-size:22px;font-weight:600;color:var(--txt);margin-top:14px;text-align:center}
@@ -475,14 +500,10 @@
       <div class="field">
         <button class="cbtn" id="chEmoji" aria-label="ايموجي"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="10" r="1.15" fill="currentColor" stroke="none"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2" stroke-linecap="round"/></svg></button>
         <textarea id="chInput" rows="1" placeholder="مراسلة" maxlength="600"></textarea>
-        <button class="cbtn" id="chAttach" aria-label="مرفق"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16.5 6.5 8.9 14a2.6 2.6 0 0 0 3.7 3.7l7.6-7.6a4.3 4.3 0 0 0-6.1-6.1l-7.6 7.6a6 6 0 0 0 8.5 8.5l6.5-6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <button class="cbtn" id="chCam" aria-label="كاميرا"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8.5h2.6L8 6h8l1.4 2.5H20a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4"/></svg></button>
       <button class="send" id="chSend" aria-label="ابعت"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
     </div>
   </div>
-  <input type="file" id="chFile" accept="image/*" style="display:none" />
-  <input type="file" id="chFileCam" accept="image/*" capture="environment" style="display:none" />
 </section>
 
 <!-- ================= UPDATES (tab) ================= -->
@@ -1664,7 +1685,7 @@
   function updateSendBtn(){
     var v = ($("chInput").value || "").trim();
     var b = $("chSend");
-    b.innerHTML = v ? SEND_ICON : MIC_ICON;
+    b.innerHTML = SEND_ICON;
     b.setAttribute("aria-label", v ? "ابعت" : "تسجيل صوتي");
   }
   $("chInput").addEventListener("input", function(){ autoGrow(this); updateSendBtn(); pingTyping(); });
@@ -1672,12 +1693,10 @@
     if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); sendReply(); }
   });
   $("chSend").onclick = function(){
-    if (!($("chInput").value || "").trim()){ toggleRec(); return; }
+    if (!($("chInput").value || "").trim()) return;
     sendReply();
   };
   $("chEmoji").onclick = function(){ openEmojiFor($("chInput")); };
-  $("chAttach").onclick = function(){ $("chFile").click(); };
-  $("chCam").onclick = function(){ $("chFileCam").click(); };
   $("chVideo").onclick = function(){ startCall("video"); };
   $("chCall").onclick = function(){ startCall("voice"); };
   $("chMenu").onclick = function(){
@@ -1833,6 +1852,44 @@
     bTimer = setTimeout(function(){ openMsgActions(b.mid, b.rid); }, 480);
   }, {passive:true});
   ["touchend","touchmove","mouseup","mouseleave"].forEach(function(e){ $("chMsgs").addEventListener(e, function(){ if (bTimer) { clearTimeout(bTimer); bTimer = null; } }); });
+  /* swipe a bubble sideways to reply to it */
+  (function(){
+    var sx = 0, sy = 0, el = null, active = false;
+    $("chMsgs").addEventListener("touchstart", function(ev){
+      var b = bubbleFrom(ev); if (!b || !ev.touches || !ev.touches.length) return;
+      var t = ev.touches[0];
+      sx = t.clientX; sy = t.clientY; el = ev.target.closest ? ev.target.closest(".msg") : null; active = true;
+      if (el) el.classList.add("swipe");
+    }, {passive:true});
+    $("chMsgs").addEventListener("touchmove", function(ev){
+      if (!active || !el || !ev.touches || !ev.touches.length) return;
+      var t = ev.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dy) > Math.abs(dx)) return;
+      var shift = Math.max(-70, Math.min(70, dx));
+      el.style.transform = "translateX(" + shift + "px)";
+    }, {passive:true});
+    $("chMsgs").addEventListener("touchend", function(ev){
+      if (!active) return;
+      active = false;
+      if (!el) return;
+      var shift = 0;
+      var m = /translateX\((-?\d+)px\)/.exec(el.style.transform || "");
+      if (m) shift = parseInt(m[1], 10);
+      el.style.transform = "";
+      var b = bubbleFrom({target: el});
+      el.classList.remove("swipe");
+      el = null;
+      if (Math.abs(shift) >= 45 && b){
+        var mid = b.mid, rid = b.rid, src = null;
+        if (rid) src = ST.replies[rid] || null;
+        if (!src && ST.thread) ST.thread.msgs.forEach(function(m){ if (m.id === mid) src = m; });
+        if (!src) src = msgById(mid);
+        var who = (src && src.from) ? displayName(src.from) : "رسالة";
+        setReply(who, (src && src.text) || "");
+      }
+    }, {passive:true});
+  })();
+
   $("chMsgs").addEventListener("contextmenu", function(ev){
     var b = bubbleFrom(ev); if (!b) return;
     ev.preventDefault();
