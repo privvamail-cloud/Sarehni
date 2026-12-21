@@ -1,0 +1,208 @@
+/* Wasi admin · team, permissions, approvals, invites.
+   Self-contained part: uses the helpers exposed by app.js on window.__WASI. */
+(function () {
+  var W = window.__WASI; if (!W) return;
+  var S = W.S, $ = W.$, esc = W.esc, api = W.api, apiOr = W.apiOr;
+  var put = W.put, del = W.del, post = W.post, toast = W.toast, confirmBox = W.confirmBox;
+
+  var ROLES = {
+    supervisor: { label: "مشرف عام", perms: { reports: 1, users: 1, verify: 1, support: 1, broadcast: 1 } },
+    reports: { label: "البلاغات بس", perms: { reports: 1 } },
+    support: { label: "الدعم بس", perms: { support: 1 } },
+    verify: { label: "التوثيق بس", perms: { verify: 1 } }
+  };
+  var PERMS = [
+    { k: "reports", l: "البلاغات" },
+    { k: "users", l: "الحسابات" },
+    { k: "verify", l: "التوثيق" },
+    { k: "support", l: "الدعم" },
+    { k: "broadcast", l: "الإشعارات" }
+  ];
+  var DURATIONS = [
+    { k: "1", l: "يوم" }, { k: "7", l: "أسبوع" }, { k: "30", l: "شهر" }, { k: "0", l: "دائم" }
+  ];
+
+  function isOwner() { return !!(S.admin && S.admin.role === "owner"); }
+  function team() { return S.team || {}; }
+  function frozen() { return !!(S.control && S.control.freeze); }
+
+  async function loadTeam() {
+    S.team = await apiOr("/adminTeam", {}) || {};
+    S.control = await apiOr("/adminControl", {}) || {};
+    S.approvals = await apiOr("/approvals", {}) || {};
+    S.invites = await apiOr("/invites", {}) || {};
+  }
+
+  function badge(txt, kind) { return '<span class="badge ' + (kind || "") + '">' + esc(txt) + "</span>"; }
+  function head(title, sub, right) {
+    return '<div class="pagehead"><div><h1>' + esc(title) + "</h1><p>" + sub + "</p></div><div class=\"right\">" + (right || "") + "</div></div>";
+  }
+  function roleLabel(r) { return (ROLES[r] && ROLES[r].label) || r || "—"; }
+
+  /* ---------------- team screen ---------------- */
+  W.setScreen("team", function () {
+    var t = team(), ids = Object.keys(t);
+    var rows = ids.map(function (uid) {
+      var m = t[uid] || {};
+      var expired = m.expiresAt && m.expiresAt < Date.now();
+      var permList = PERMS.filter(function (p) { return m.perms && m.perms[p.k]; }).map(function (p) { return p.l; }).join(" · ") || "—";
+      return '<tr><td><b>' + esc(m.name || uid) + '</b><div class="s" style="color:#777;font-size:12px">' + esc(uid.slice(0, 10)) + "</div></td>" +
+        "<td>" + esc(roleLabel(m.role)) + "</td>" +
+        '<td style="font-size:12.5px">' + esc(permList) + "</td>" +
+        "<td>" + (m.expiresAt ? (expired ? badge("منتهي", "bad") : esc(W.dt(m.expiresAt))) : badge("دائم", "ok")) + "</td>" +
+        "<td>" + (m.active ? badge("مفعّل", "ok") : badge("موقوف", "bad")) + "</td>" +
+        '<td><button class="btn ghost sm" data-t="' + esc(uid) + '">تعديل</button></td></tr>';
+    }).join("");
+
+    var banner = frozen()
+      ? '<div class="card" style="border:1px solid #e5484d;background:#fff5f5"><div class="hd"><b style="color:#b42318">الإيقاف الطارئ شغال</b>' +
+        '<div class="grow"></div><button class="btn" id="teamUnfreeze">رجّع الصلاحيات</button></div>' +
+        '<div style="padding:0 16px 14px;font-size:13px;color:#666">كل صلاحيات الفريق موقوفة دلوقتي. حسابك كمالك شغال عادي.</div></div>'
+      : '<div class="card"><div class="hd"><b>الإيقاف الطارئ</b><div class="grow"></div>' +
+        '<button class="btn danger" id="teamFreeze">أوقف كل صلاحيات الفريق</button></div>' +
+        '<div style="padding:0 16px 14px;font-size:13px;color:#666">بضغطة واحدة، كل المشرفين بيتوقفوا فورًا وأنت بتفضل شغال.</div></div>';
+
+    var addForm = isOwner() ? '<div class="card"><div class="hd"><b>إضافة مشرف</b></div><div style="padding:0 16px 16px">' +
+      '<div class="grid2">' +
+      '<label>اسم المستخدم<input id="tmUser" placeholder="username" /></label>' +
+      '<label>الدور<select id="tmRole">' + Object.keys(ROLES).map(function (k) { return '<option value="' + k + '">' + ROLES[k].label + "</option>"; }).join("") + "</select></label>" +
+      '<label>المدة<select id="tmDur">' + DURATIONS.map(function (d) { return '<option value="' + d.k + '">' + d.l + "</option>"; }).join("") + "</select></label>" +
+      '<label>الاسم الظاهر<input id="tmName" placeholder="اسم الشخص" /></label>' +
+      "</div>" +
+      '<div class="chips" style="margin-top:10px">' + PERMS.map(function (p) { return '<label class="chip"><input type="checkbox" data-perm="' + p.k + '" /> ' + p.l + "</label>"; }).join("") + "</div>" +
+      '<div style="margin-top:12px"><button class="btn" id="tmAdd">أضف للفريق</button></div>' +
+      "</div></div>" : "";
+
+    return head("الفريق والصلاحيات", "الصلاحيات بتتنفذ في قواعد الداتا نفسها، مش في الشاشة بس", "") + banner +
+      '<div class="card"><div class="hd"><b>الأعضاء (' + ids.length + ")</b></div>" +
+      (ids.length ? '<table class="tbl"><thead><tr><th>الشخص</th><th>الدور</th><th>الصلاحيات</th><th>ينتهي</th><th>الحالة</th><th></th></tr></thead><tbody>' + rows + "</tbody></table>"
+        : '<div class="empty">مفيش مشرفين لسه</div>') + "</div>" + addForm;
+  });
+
+  W.setScreen("_team", function () {
+    var f = $("teamFreeze"), u = $("teamUnfreeze");
+    if (f) f.onclick = async function () {
+      if (!(await confirmBox("إيقاف طارئ", "كل صلاحيات الفريق هتتوقف فورًا. أنت بتفضل شغال. متأكد؟", "أوقف", true))) return;
+      await put("/adminControl/freeze", true);
+      await W.logAction("freeze.on", "team", "");
+      toast("اتوقف كل الفريق");
+      await loadTeam(); W.route();
+    };
+    if (u) u.onclick = async function () {
+      await put("/adminControl/freeze", null);
+      await W.logAction("freeze.off", "team", "");
+      toast("الصلاحيات رجعت");
+      await loadTeam(); W.route();
+    };
+    var add = $("tmAdd");
+    if (add) add.onclick = async function () {
+      var user = ($("tmUser").value || "").trim().toLowerCase();
+      var name = ($("tmName").value || "").trim() || user;
+      var role = $("tmRole").value, dur = parseInt($("tmDur").value, 10);
+      if (!/^[a-z0-9_]{3,20}$/.test(user)) { toast("اسم مستخدم غير صالح", "bad"); return; }
+      var rec = (S.users || {})[user];
+      if (!rec || !rec.uid) { toast("الحساب مش موجود أو مش مربوط بـ Firebase Auth", "bad"); return; }
+      var perms = {};
+      Array.prototype.forEach.call(document.querySelectorAll("[data-perm]"), function (c) { if (c.checked) perms[c.getAttribute("data-perm")] = true; });
+      if (!Object.keys(perms).length) perms = Object.assign({}, ROLES[role].perms);
+      var body = { name: name, role: role, perms: perms, active: true, by: S.admin.id, grantedAt: Date.now() };
+      if (dur > 0) body.expiresAt = Date.now() + dur * 86400000;
+      await put("/adminTeam/" + rec.uid, body);
+      await W.logAction("team.add", user, role + (dur ? " · " + dur + "d" : " · permanent"));
+      toast("اتضاف للفريق");
+      await loadTeam(); W.route();
+    };
+  });
+
+  /* ---------------- approvals log ---------------- */
+  W.setScreen("approvals", function () {
+    var a = S.approvals || {}, ids = Object.keys(a).sort(function (x, y) { return (a[y].at || 0) - (a[x].at || 0); });
+    var rows = ids.map(function (id) {
+      var r = a[id] || {};
+      var ok = r.decision === "approved";
+      return '<tr><td>' + esc(W.dt(r.at)) + "</td><td>" + esc(r.modName || r.mod || "—") + "</td><td>" + esc(r.action || "—") +
+        "</td><td>" + (ok ? badge("موافق", "ok") : badge("مرفوض", "bad")) + "</td><td>" + esc(r.reason || "—") + "</td></tr>";
+    }).join("");
+    return head("سجل الموافقات", "كل قرار بيتسجل مرة واحدة، ومفيش حد بيعدّل سطر قديم", "") +
+      '<div class="card">' + (ids.length ? '<table class="tbl"><thead><tr><th>الوقت</th><th>المشرف</th><th>الطلب</th><th>القرار</th><th>السبب</th></tr></thead><tbody>' + rows + "</tbody></table>" : '<div class="empty">مفيش قرارات لسه</div>') + "</div>";
+  });
+
+  /* ---------------- invites ---------------- */
+  W.setScreen("invites", function () {
+    var inv = S.invites || {}, ids = Object.keys(inv);
+    var rows = ids.map(function (tok) {
+      var v = inv[tok] || {};
+      var dead = v.used || (v.expiresAt && v.expiresAt < Date.now());
+      var link = location.origin + location.pathname + "?invite=" + tok;
+      return '<tr><td><b>' + esc(v["for"] || "—") + "</b></td><td>" + esc(roleLabel(v.role)) + "</td><td>" + esc(W.dt(v.expiresAt)) +
+        "</td><td>" + (dead ? badge("مستخدم/منتهي", "bad") : badge("شغال", "ok")) + "</td>" +
+        '<td><button class="btn ghost sm" data-copy="' + esc(link) + '">انسخ اللينك</button></td>' +
+        '<td><button class="btn ghost sm" data-revoke="' + esc(tok) + '">إلغاء</button></td></tr>';
+    }).join("");
+    return head("دعوات الفريق", "لينك بيشتغل مرة واحدة، ومربوط بالحساب اللي انت بتحدده، وبيخلص بعد المدة", "") +
+      (isOwner() ? '<div class="card"><div class="hd"><b>دعوة جديدة</b></div><div style="padding:0 16px 16px"><div class="grid2">' +
+        '<label>اسم المستخدم<input id="ivUser" placeholder="username" /></label>' +
+        '<label>الدور<select id="ivRole">' + Object.keys(ROLES).map(function (k) { return '<option value="' + k + '">' + ROLES[k].label + "</option>"; }).join("") + "</select></label>" +
+        '<label>تنتهي بعد (ساعات)<input id="ivHours" type="number" value="24" min="1" max="720" /></label>' +
+        '</div><div style="margin-top:12px"><button class="btn" id="ivMake">اعمل دعوة</button></div></div></div>' : "") +
+      '<div class="card"><div class="hd"><b>الدعوات (' + ids.length + ")</b></div>" +
+      (ids.length ? '<table class="tbl"><thead><tr><th>للحساب</th><th>الدور</th><th>تنتهي</th><th>الحالة</th><th></th><th></th></tr></thead><tbody>' + rows + "</tbody></table>" : '<div class="empty">مفيش دعوات</div>') + "</div>";
+  });
+
+  W.setScreen("_invites", function () {
+    var mk = $("ivMake");
+    if (mk) mk.onclick = async function () {
+      var user = ($("ivUser").value || "").trim().toLowerCase();
+      var role = $("ivRole").value;
+      var hours = Math.max(1, Math.min(720, parseInt($("ivHours").value || "24", 10)));
+      if (!/^[a-z0-9_]{3,20}$/.test(user)) { toast("اسم مستخدم غير صالح", "bad"); return; }
+      var tok = "inv" + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8);
+      await put("/invites/" + tok, { "for": user, role: role, perms: ROLES[role].perms, expiresAt: Date.now() + hours * 3600000, used: false, by: S.admin.id, at: Date.now() });
+      await W.logAction("invite.create", user, role);
+      toast("اتعملت الدعوة");
+      await loadTeam(); W.route();
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (b) {
+      b.onclick = function () {
+        var v = b.getAttribute("data-copy");
+        if (navigator.clipboard) navigator.clipboard.writeText(v).then(function () { toast("اتنسخ"); }).catch(function () { toast(v); });
+        else toast(v);
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-revoke]"), function (b) {
+      b.onclick = async function () {
+        if (!(await confirmBox("إلغاء دعوة", "اللينك ده مش هيشتغل تاني.", "ألغِ", true))) return;
+        await del("/invites/" + b.getAttribute("data-revoke"));
+        toast("اتلغت");
+        await loadTeam(); W.route();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (b) {
+      b.onclick = function () { toast("تعديل الصلاحيات من نفس السطر جاي"); };
+    });
+  });
+
+  /* ---------------- nav + boot ---------------- */
+  function addNav() {
+    var nav = document.getElementById("nav");
+    if (!nav || document.getElementById("nav-team")) return;
+    var html = '<div class="grp" id="nav-team">الفريق</div>' +
+      '<a data-nav="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c.5-3 2.8-4.8 6-4.8s5.5 1.8 6 4.8" stroke-linecap="round"/></svg><span>الفريق والصلاحيات</span></a>' +
+      '<a data-nav="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5 9.5 17 19 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>سجل الموافقات</span></a>' +
+      '<a data-nav="invites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 1 0-5.7-5.7L11.4 6.4" stroke-linecap="round"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 1 0 5.7 5.7l1.2-1.2" stroke-linecap="round"/></svg><span>دعوات الفريق</span></a>';
+    nav.insertAdjacentHTML("beforeend", html);
+  }
+
+  var origLoad = W.loadAll;
+  W.loadAll = async function () {
+    var r = await origLoad.apply(null, arguments);
+    try { await loadTeam(); } catch (e) { }
+    return r;
+  };
+
+  var tries = 0;
+  var iv = setInterval(function () {
+    addNav();
+    if (document.getElementById("nav-team") || ++tries > 20) clearInterval(iv);
+  }, 400);
+})();
