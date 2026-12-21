@@ -1454,6 +1454,12 @@
       btn.disabled = false;
       if (u.banned){ liErr("الحساب ده متوقف"); authClear(); return; }
       startSession(user, u);
+      if (u.mustChange){
+        setTimeout(function(){
+          openSheet("passSheet");
+          $("cpErr").textContent = "غيّر كلمة السر الأولى قبل ما تبدأ";
+        }, 700);
+      }
     }
     function profile(j){
       return jget(BASE + "/users/" + user + ".json").then(function(u){
@@ -2028,6 +2034,7 @@
         return storeHash();
       });
     }).then(function(){
+      jdel(BASE + "/users/" + who + "/mustChange.json").catch(function(){});
       closeSheets();
       toast("اتغيرت كلمة السر ✅");
     }).catch(function(e){

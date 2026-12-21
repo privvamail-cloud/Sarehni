@@ -4,6 +4,27 @@
   var W = window.__WASI; if (!W) return;
   var S = W.S, $ = W.$, esc = W.esc, api = W.api, apiOr = W.apiOr;
   var put = W.put, del = W.del, post = W.post, toast = W.toast, confirmBox = W.confirmBox;
+  var FB_KEY = "AIzaSyDc76tMCaT-HA0JARkEjaEv_tH4LiV241w";
+  var AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
+
+  /* create an app account from the panel: the first password is chosen here,
+     and the person must change it the first time they sign in */
+  async function createAccount(user, name, pass) {
+    var r = await fetch(AUTH_BASE + "signUp?key=" + FB_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: user + "@wasi.app", password: pass, returnSecureToken: true })
+    });
+    var j = await r.json();
+    if (!j || !j.localId) {
+      var code = (j && j.error && j.error.message) || "AUTH_ERR";
+      if (code === "EMAIL_EXISTS") throw new Error("اسم المستخدم محجوز");
+      if (code === "WEAK_PASSWORD") throw new Error("كلمة السر لازم ٦ حروف على الأقل");
+      throw new Error(code);
+    }
+    await put("/users/" + user, { name: name, uid: j.localId, created: Date.now(), lastSeen: Date.now(), mustChange: true, v: 2 });
+    await put("/uids/" + j.localId, user);
+    return j.localId;
+  }
 
   var ROLES = {
     supervisor: { label: "مشرف عام", perms: { reports: 1, users: 1, verify: 1, support: 1, broadcast: 1 } },
@@ -51,7 +72,10 @@
         '<td style="font-size:12.5px">' + esc(permList) + "</td>" +
         "<td>" + (m.expiresAt ? (expired ? badge("منتهي", "bad") : esc(W.dt(m.expiresAt))) : badge("دائم", "ok")) + "</td>" +
         "<td>" + (m.active ? badge("مفعّل", "ok") : badge("موقوف", "bad")) + "</td>" +
-        '<td><button class="btn ghost sm" data-t="' + esc(uid) + '">تعديل</button></td></tr>';
+        '<td style="white-space:nowrap">' +
+          '<button class="btn ghost sm" data-susp="' + esc(uid) + '">' + (m.active ? "إيقاف" : "تفعيل") + '</button> ' +
+          '<button class="btn ghost sm" data-kick="' + esc(uid) + '">اطرد جلسته</button>' +
+        '</td></tr>';
     }).join("");
 
     var banner = frozen()
@@ -68,6 +92,7 @@
       '<label>الدور<select id="tmRole">' + Object.keys(ROLES).map(function (k) { return '<option value="' + k + '">' + ROLES[k].label + "</option>"; }).join("") + "</select></label>" +
       '<label>المدة<select id="tmDur">' + DURATIONS.map(function (d) { return '<option value="' + d.k + '">' + d.l + "</option>"; }).join("") + "</select></label>" +
       '<label>الاسم الظاهر<input id="tmName" placeholder="اسم الشخص" /></label>' +
+      '<label>كلمة السر الأولى<input id="tmPass" type="text" placeholder="٦ حروف على الأقل" /></label>' +
       "</div>" +
       '<div class="chips" style="margin-top:10px">' + PERMS.map(function (p) { return '<label class="chip"><input type="checkbox" data-perm="' + p.k + '" /> ' + p.l + "</label>"; }).join("") + "</div>" +
       '<div style="margin-top:12px"><button class="btn" id="tmAdd">أضف للفريق</button></div>' +
@@ -101,7 +126,12 @@
       var role = $("tmRole").value, dur = parseInt($("tmDur").value, 10);
       if (!/^[a-z0-9_]{3,20}$/.test(user)) { toast("اسم مستخدم غير صالح", "bad"); return; }
       var rec = (S.users || {})[user];
-      if (!rec || !rec.uid) { toast("الحساب مش موجود أو مش مربوط بـ Firebase Auth", "bad"); return; }
+      var pass = ($("tmPass").value || "").trim();
+      if (!rec || !rec.uid) {
+        if (!pass || pass.length < 6) { toast("الحساب مش موجود — اكتب كلمة سر أولى ٦ حروف", "bad"); return; }
+        try { var newUid = await createAccount(user, name, pass); rec = { uid: newUid }; }
+        catch (e) { toast(String(e.message || e), "bad"); return; }
+      }
       var perms = {};
       Array.prototype.forEach.call(document.querySelectorAll("[data-perm]"), function (c) { if (c.checked) perms[c.getAttribute("data-perm")] = true; });
       if (!Object.keys(perms).length) perms = Object.assign({}, ROLES[role].perms);
@@ -178,8 +208,28 @@
         await loadTeam(); W.route();
       };
     });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function (b) {
-      b.onclick = function () { toast("تعديل الصلاحيات من نفس السطر جاي"); };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-susp]"), function (b) {
+      b.onclick = async function () {
+        var uid = b.getAttribute("data-susp");
+        var m = (team()[uid] || {});
+        var next = !m.active;
+        if (!(await confirmBox(next ? "تفعيل" : "إيقاف", next ? "هيرجع يشتغل بصلاحياته." : "صلاحياته هتتوقف فورًا.", next ? "فعّل" : "أوقف", !next))) return;
+        await put("/adminTeam/" + uid + "/active", next);
+        await W.logAction(next ? "admin.activate" : "admin.suspend", uid, "");
+        toast(next ? "اتفعّل" : "اتوقف");
+        await loadTeam(); W.route();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-kick]"), function (b) {
+      b.onclick = async function () {
+        if (!(await confirmBox("طرد الجلسة", "هيخرج من اللوحة والتطبيق على كل الأجهزة.", "اطرد", true))) return;
+        var uid = b.getAttribute("data-kick");
+        var sessions = await apiOr("/sessions", {}) || {};
+        var kills = Object.keys(sessions).filter(function (k) { return sessions[k] && sessions[k].u && sessions[k].u === uid; });
+        for (var i = 0; i < kills.length; i++) { try { await del("/sessions/" + kills[i]); } catch (e) { } }
+        await W.logAction("admin.kick", uid, kills.length + " sessions");
+        toast(kills.length ? "اتطردت " + kills.length + " جلسة" : "مفيش جلسات مفتوحة");
+      };
     });
   });
 
