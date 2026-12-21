@@ -2578,17 +2578,28 @@
         ["❤️","😂","👍","😮","😢","🙏"].map(function(e){ return '<button data-react="' + e + '">' + e + '</button>'; }).join("") +
       '</div>' +
       '<button class="sbtn" data-reply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 8 4 12l5 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h9a6 6 0 0 1 6 6v1" stroke-linecap="round"/></svg>رد</button>' +
+      '<button class="sbtn" data-report="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3.5 20h17L12 3Z" stroke-linejoin="round"/><path d="M12 9v5" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>إبلاغ</button>' +
       (rid ? '<button class="sbtn danger" data-delreply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرد</button>' : '');
     ST.act.who = who; ST.act.txt = txt;
     openSheet("msgSheet");
   }
   $("msgSheetBody").addEventListener("click", function(ev){
-    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply]") : null;
+    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report]") : null;
     if (!r || !ST.act) return;
     var em = r.getAttribute("data-react");
     var isReply = r.getAttribute("data-reply");
     var delR = r.getAttribute("data-delreply");
     var a = ST.act;
+    if (r.getAttribute("data-report")){
+      closeSheets();
+      var t = ST.thread;
+      var against = t ? (t.other || t.fromUser || null) : null;
+      jpost(BASE + "/reports/" + rndHex(12) + ".json", {
+        by: ST.user, against: against, msgId: a.mid || null, replyId: a.rid || null,
+        kind: "message", status: "new", ts: Date.now()
+      }).then(function(){ toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ toast("مبعتش، جرب تاني"); });
+      return;
+    }
     closeSheets();
     if (em){
       if (a.rid && a.mid){
