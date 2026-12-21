@@ -1,447 +1,598 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-t="violet">
+<html lang="ar" dir="rtl" data-t="green">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
-<meta name="theme-color" content="#0d0b14" />
+<meta name="theme-color" content="#008069" />
 <title>صارحني</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2300a884'/%3E%3Cpath d='M5 6.5A2 2 0 0 1 7 4.5h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-4 3.4c-.5.4-1.1 0-1.1-.6V6.5Z' fill='%23fff'/%3E%3C/svg%3E" />
 <style>
   :root{
-    --bg:#0b0913; --panel:#151125; --panel2:#1d1832; --line:#2c2547;
-    --txt:#f2edff; --dim:#9b93b8; --a1:#8b5cf6; --a2:#ec4899;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(139,92,246,.28), transparent 62%),
-            radial-gradient(600px 380px at 5% 105%, rgba(236,72,153,.20), transparent 62%);
-    --blur:0px; --ring:rgba(255,255,255,.06);
+    --bg:#efeae2; --wall:radial-gradient(circle at 20% 10%, rgba(0,0,0,.035) 0 2px, transparent 2px) 0 0/38px 38px,
+           radial-gradient(circle at 70% 60%, rgba(0,0,0,.03) 0 2px, transparent 2px) 0 0/38px 38px;
+    --panel:#ffffff; --panel2:#f0f2f5; --line:#e9edef;
+    --txt:#111b21; --dim:#667781;
+    --hdr:#008069; --hdr-txt:#ffffff;
+    --a1:#00a884; --a2:#25d366;
+    --out:#d9fdd3; --out-txt:#111b21; --tick:#53bdeb; --nav:#ffffff;
+    --shell:#d1d7db; --ring:rgba(17,27,33,.08);
   }
   html[data-t="glass"]{
-    --bg:#eef1fb; --panel:rgba(255,255,255,.66); --panel2:rgba(255,255,255,.8);
-    --line:rgba(146,156,196,.42); --txt:#191830; --dim:#6b6a88; --a1:#7c9bff; --a2:#b892ff;
-    --bgimg:radial-gradient(600px 420px at 85% -8%, #cfd9ff, transparent 60%),
-            radial-gradient(600px 420px at 5% 105%, #f6d6ff, transparent 60%);
-    --blur:16px; --ring:rgba(255,255,255,.9);
+    --bg:#eef1fb; --panel:#ffffff; --panel2:#e7ecfa; --line:#dde3f5;
+    --txt:#191830; --dim:#6b6a88; --hdr:#5b6ee1; --hdr-txt:#fff;
+    --a1:#6b7cf0; --a2:#8f7cf5; --out:#e2e6ff; --out-txt:#191830; --tick:#6b7cf0; --nav:#fff; --shell:#dfe4f5;
   }
-  html[data-t="ocean"]{ --bg:#061224; --panel:#0c2038; --panel2:#123055; --line:#1b3f6b; --txt:#e6f1ff; --dim:#7ea2c7; --a1:#3b82f6; --a2:#06b6d4;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(59,130,246,.30), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(6,182,212,.20), transparent 62%); }
-  html[data-t="mint"]{ --bg:#05120d; --panel:#0c1f18; --panel2:#122b22; --line:#1b3d30; --txt:#e8fff5; --dim:#7fb6a0; --a1:#10b981; --a2:#84cc16;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(16,185,129,.28), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(132,204,22,.18), transparent 62%); }
-  html[data-t="rose"]{ --bg:#15060b; --panel:#230a12; --panel2:#2e0f1a; --line:#43152a; --txt:#ffe9f0; --dim:#c08a9d; --a1:#f43f5e; --a2:#fb923c;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(244,63,94,.28), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(251,146,60,.18), transparent 62%); }
-  html[data-t="gold"]{ --bg:#100d06; --panel:#1c1710; --panel2:#262017; --line:#3a2f1d; --txt:#fdf6e3; --dim:#b3a178; --a1:#d4af37; --a2:#f5c86b;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(212,175,55,.24), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(245,200,107,.16), transparent 62%); }
-  html[data-t="noir"]{ --bg:#08080a; --panel:#131316; --panel2:#1b1b20; --line:#2a2a31; --txt:#f4f4f7; --dim:#90909d; --a1:#7c7f8a; --a2:#b4b4be;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(255,255,255,.08), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(255,255,255,.05), transparent 62%); }
-  html[data-t="mystic"]{ --bg:#040a11; --panel:#0a1520; --panel2:#0f1f2e; --line:#1b3346; --txt:#dff3ff; --dim:#7d9db3; --a1:#0f766e; --a2:#4338ca;
-    --bgimg:radial-gradient(600px 380px at 85% -8%, rgba(67,56,202,.35), transparent 62%), radial-gradient(600px 380px at 5% 105%, rgba(15,118,110,.25), transparent 62%); }
+  html[data-t="ocean"]{
+    --bg:#e7eff7; --panel:#ffffff; --panel2:#eaf2fa; --line:#dbe7f3;
+    --txt:#0f2136; --dim:#5d7d9c; --hdr:#12648f; --hdr-txt:#fff;
+    --a1:#0e7490; --a2:#38bdf8; --out:#d8eefb; --out-txt:#0f2136; --tick:#0ea5e9; --nav:#fff; --shell:#cfdde9;
+  }
+  html[data-t="mint"]{
+    --bg:#e6f4ec; --panel:#ffffff; --panel2:#e9f6ee; --line:#d6ecdf;
+    --txt:#0c2018; --dim:#4f7a66; --hdr:#12715a; --hdr-txt:#fff;
+    --a1:#128c6f; --a2:#34d399; --out:#d3f5e2; --out-txt:#0c2018; --tick:#128c6f; --nav:#fff; --shell:#cfe4d8;
+  }
+  html[data-t="rose"]{
+    --bg:#fdeef2; --panel:#ffffff; --panel2:#fdeef2; --line:#f8dbe3;
+    --txt:#2a0f18; --dim:#9c6b7b; --hdr:#a32443; --hdr-txt:#fff;
+    --a1:#c2334f; --a2:#fb7185; --out:#ffe0e7; --out-txt:#2a0f18; --tick:#e11d48; --nav:#fff; --shell:#f0d6dd;
+  }
+  html[data-t="gold"]{
+    --bg:#f7f1e2; --panel:#fffdf7; --panel2:#f4edda; --line:#ebdfc4;
+    --txt:#241c0c; --dim:#8a7752; --hdr:#7a5c14; --hdr-txt:#fff;
+    --a1:#b8860b; --a2:#e8bf5a; --out:#f8ecc8; --out-txt:#241c0c; --tick:#b8860b; --nav:#fffdf7; --shell:#e3d8bd;
+  }
+  html[data-t="noir"]{
+    --bg:#0b141a; --panel:#202c33; --panel2:#111b21; --line:#2a3942;
+    --txt:#e9edef; --dim:#8696a0; --hdr:#1f2c34; --hdr-txt:#e9edef;
+    --a1:#00a884; --a2:#25d366; --out:#005c4b; --out-txt:#e9edef; --tick:#53bdeb; --nav:#1f2c34; --shell:#000;
+  }
+  html[data-t="mystic"]{
+    --bg:#0a1218; --panel:#16232e; --panel2:#0f1a23; --line:#22323f;
+    --txt:#dff3ff; --dim:#7d9db3; --hdr:#123a4a; --hdr-txt:#dff3ff;
+    --a1:#0e7490; --a2:#22d3ee; --out:#0e4f5c; --out-txt:#e8fbff; --tick:#22d3ee; --nav:#0f1a23; --shell:#050a0e;
+  }
+  html[data-t="violet"]{
+    --bg:#f0eaff; --panel:#ffffff; --panel2:#f2edff; --line:#e3dbfb;
+    --txt:#1b1330; --dim:#7367a0; --hdr:#5b21b6; --hdr-txt:#fff;
+    --a1:#7c3aed; --a2:#c026d3; --out:#ece0ff; --out-txt:#1b1330; --tick:#7c3aed; --nav:#fff; --shell:#ddd4f0;
+  }
 
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;min-height:100%}
-  body{
-    background-image:var(--bgimg);background-color:var(--bg);background-attachment:fixed;
-    color:var(--txt);font-family:"Cairo",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    display:flex;justify-content:center;min-height:100dvh;
-    transition:background-color .35s ease,color .35s ease;
-  }
-  .wrap{width:100%;max-width:470px;padding:18px 16px 96px;display:flex;flex-direction:column;position:relative}
+  html,body{margin:0;padding:0;height:100%}
+  body{background:var(--shell);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans Arabic","Cairo",Arial,sans-serif;
+    display:flex;justify-content:center;transition:background-color .3s ease,color .3s ease}
+  .app{position:relative;width:100%;max-width:470px;height:100dvh;background:var(--bg);overflow:hidden;
+    box-shadow:0 0 26px rgba(0,0,0,.14)}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);animation:none}
+  .screen.anim{animation:slidein .22s cubic-bezier(.2,.8,.3,1)}
+  @keyframes slidein{from{opacity:.4;transform:translateX(-14px)}to{opacity:1;transform:none}}
   .hide{display:none !important}
-  section{animation:in .28s cubic-bezier(.2,.8,.3,1)}
-  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;
-    box-shadow:0 10px 30px rgba(0,0,0,.16),inset 0 1px 0 var(--ring);
-    backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  /* app bar */
+  .appbar{flex:0 0 auto;display:flex;align-items:center;gap:2px;background:var(--hdr);color:var(--hdr-txt);
+    min-height:58px;padding:6px 6px;position:relative;z-index:6}
+  .appbar .ttl{flex:1;min-width:0;padding:0 8px}
+  .appbar .ttl b{display:block;font-size:19px;font-weight:600;line-height:1.25}
+  .appbar .ttl span{display:block;font-size:12px;opacity:.85;direction:ltr;text-align:right}
+  .ic{background:none;border:0;color:inherit;width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;font:inherit;font-size:17px}
+  .ic:active{background:rgba(255,255,255,.16)}
+  .appbar .av{width:34px;height:34px;font-size:15px;margin:0 4px}
 
-  /* hero */
-  .hero{text-align:center;padding:14px 0 4px}
-  .logo{width:88px;height:88px;border-radius:30px;margin:18px auto 16px;
-    background:linear-gradient(145deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;
-    box-shadow:0 20px 46px rgba(0,0,0,.3);animation:float 5s ease-in-out infinite}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  h1{font-size:32px;margin:0 0 10px;font-weight:900;letter-spacing:.3px}
-  .grad{background:linear-gradient(120deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{color:var(--dim);font-size:14.5px;line-height:1.9;margin:0 auto 22px;max-width:320px}
-  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 20px}
-  .chip{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:7px 13px;background:var(--panel)}
+  /* avatars */
+  .av{width:49px;height:49px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-weight:600;font-size:19px;color:#fff;overflow:hidden;background-size:cover;background-position:center;background-color:#cfd9dd}
+  .av.sm{width:38px;height:38px;font-size:15px}
 
-  label{display:block;font-size:12.5px;color:var(--dim);margin:14px 0 7px;font-weight:600}
-  input,textarea{width:100%;padding:14px 15px;border-radius:16px;background:var(--panel2);
-    border:1px solid var(--line);color:var(--txt);font-size:15px;font-family:inherit;outline:none;text-align:right;
-    transition:border-color .2s,box-shadow .2s}
-  input:focus,textarea:focus{border-color:var(--a1);box-shadow:0 0 0 4px rgba(139,92,246,.14)}
-  textarea{resize:none;min-height:118px;line-height:1.7}
-  input.ltr{direction:ltr;text-align:left}
+  /* chat list */
+  .list{background:var(--panel)}
+  .row{display:flex;align-items:center;gap:12px;padding:9px 12px;background:var(--panel);cursor:pointer;position:relative}
+  .row:active{background:var(--panel2)}
+  .row + .row{border-top:1px solid var(--line)}
+  .row .mid{flex:1;min-width:0}
+  .row .nm{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .row .prev{font-size:13.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .row .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto;align-self:stretch;justify-content:center}
+  .row .srow2{display:flex;align-items:center;gap:7px}
+  .row .tm{font-size:11.5px;color:var(--dim)}
+  .badge{background:var(--a2);color:#fff;font-size:11.5px;font-weight:700;min-width:19px;height:19px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;padding:0 5px}
+  .row .more{background:none;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:0 3px;line-height:1}
+  .empty{padding:34px 22px;text-align:center;color:var(--dim);font-size:14px;line-height:2}
+  .spin{padding:26px;text-align:center;color:var(--dim);font-size:13.5px}
 
-  button{font-family:inherit;cursor:pointer;border:0}
-  .btn{width:100%;padding:15px;border-radius:17px;font-size:16px;font-weight:700;margin-top:14px;
-    background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;
-    box-shadow:0 12px 26px rgba(0,0,0,.22);transition:transform .12s,filter .2s}
-  .btn:active{transform:scale(.975)}
-  .btn:disabled{filter:grayscale(.4);opacity:.7}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);box-shadow:none;font-weight:600}
-  .btn.sm{padding:11px 14px;font-size:13px;border-radius:13px;width:auto;margin:0}
-  .btn.row2{flex:1}
+  /* link row on top of the list */
+  .linkrow{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+  .linkrow .lk{flex:1;min-width:0}
+  .linkrow .lk b{display:block;font-size:13px;font-weight:600}
+  .linkrow .lk span{display:block;font-size:11.5px;color:var(--dim);direction:ltr;text-align:right;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .pill{border:0;background:var(--a1);color:#fff;font:inherit;font-size:12.5px;font-weight:600;border-radius:16px;padding:7px 13px;cursor:pointer}
+  .pill.ghost{background:transparent;color:var(--a1);border:1px solid var(--a1)}
 
-  .err{color:#ff8fa8;font-size:13px;margin-top:10px;text-align:center;min-height:18px}
+  /* search */
+  .searchbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .searchbar input{flex:1;border:0;background:var(--panel2);border-radius:18px;padding:9px 14px;font:inherit;font-size:14px;color:var(--txt);outline:none}
 
-  /* top bar */
-  .top{display:flex;align-items:center;gap:11px;margin-bottom:16px}
-  .av{width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,var(--a1),var(--a2));
-      display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex:0 0 auto;
-      background-size:cover;background-position:center;color:#fff;overflow:hidden;
-      box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--line)}
-  .top .who2{flex:1;min-width:0}
-  .top h2{font-size:17px;margin:0;font-weight:700}
-  .top .u{font-size:12px;color:var(--dim);direction:ltr;text-align:right}
-  .icons{display:flex;gap:7px}
-  .ic{width:40px;height:40px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
-    display:flex;align-items:center;justify-content:center;color:var(--txt);transition:transform .12s}
-  .ic:active{transform:scale(.94)}
+  /* bottom nav */
+  .nav{position:absolute;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--nav);border-top:1px solid var(--line);padding:5px 0 7px}
+  .navbtn{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;
+    font-size:11px;color:var(--dim);position:relative;padding:3px 0;cursor:pointer}
+  .navbtn.on{color:var(--a1)}
+  .navbtn .nb{position:absolute;top:-1px;left:calc(50% + 9px);background:var(--a2);color:#fff;font-size:10.5px;font-weight:700;
+    min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-  .stats div{padding:11px 4px;text-align:center}
-  .stats b{display:block;font-size:19px;font-weight:900;margin-bottom:2px}
-  .stats span{font-size:10px;color:var(--dim)}
+  /* conversation */
+  .msgs{flex:1 1 auto;overflow-y:auto;padding:10px 9px 8px;display:flex;flex-direction:column;direction:ltr;
+    background-color:var(--bg);background-image:var(--wall)}
+  .day{align-self:center;width:fit-content;margin:6px auto 10px;background:var(--panel);color:var(--dim);font-size:11.5px;
+    padding:4px 11px;border-radius:8px;box-shadow:0 1px 1px rgba(11,20,26,.1);direction:rtl}
+  .bubble{max-width:80%;padding:5px 8px 6px;border-radius:9px;margin-bottom:6px;font-size:14.8px;line-height:1.45;
+    position:relative;box-shadow:0 1px .5px rgba(11,20,26,.13);word-wrap:break-word;white-space:pre-wrap;direction:rtl;text-align:right}
+  .bubble.in{background:var(--panel);color:var(--txt);align-self:flex-start;border-top-left-radius:0}
+  .bubble.out{background:var(--out);color:var(--out-txt);align-self:flex-end;border-top-right-radius:0}
+  .bubble .bmeta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10.5px;color:var(--dim);margin-top:3px}
+  .bubble .bmeta .tick{color:var(--tick);letter-spacing:-2px}
+  .bubble .bact{position:absolute;top:-6px;inset-inline-start:-6px;background:var(--panel);border:1px solid var(--line);
+    color:var(--dim);border-radius:50%;width:22px;height:22px;font-size:12px;line-height:1;display:none;align-items:center;
+    justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .bubble:hover .bact{display:flex}
+  .composer{flex:0 0 auto;display:flex;align-items:flex-end;gap:7px;padding:6px 7px;background:var(--panel2)}
+  .composer .field{flex:1;background:var(--panel);border-radius:22px;padding:8px 14px;display:flex;align-items:center;min-height:44px}
+  .composer .field input,.composer .field textarea{border:0;background:none;outline:none;font:inherit;font-size:15px;
+    color:var(--txt);width:100%;resize:none;max-height:100px;line-height:1.5;padding:0;font-family:inherit}
+  .sendbtn{width:44px;height:44px;border-radius:50%;background:var(--hdr);color:#fff;border:0;display:flex;align-items:center;
+    justify-content:center;flex:0 0 auto;cursor:pointer}
+  .sendbtn:active{transform:scale(.94)}
+  .sendbtn:disabled{opacity:.45}
+  .err{color:#e5484d;font-size:12.5px;padding:4px 14px 0;min-height:16px}
+  .hint{color:var(--dim);font-size:11.5px;padding:2px 14px 0}
 
-  .linkbox{padding:14px;margin-bottom:14px}
-  .linkbox .lbl{font-size:12px;color:var(--dim);margin-bottom:8px}
-  .url{direction:ltr;text-align:left;font-size:11.5px;color:var(--a1);word-break:break-all;
-    background:var(--panel2);border-radius:12px;padding:11px 12px;line-height:1.5}
-  .row{display:flex;gap:8px;margin-top:10px}
+  /* settings */
+  .sect{background:var(--panel);margin:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .srow{display:flex;align-items:center;gap:14px;padding:13px 16px;cursor:pointer}
+  .srow:active{background:var(--panel2)}
+  .srow + .srow{border-top:1px solid var(--line)}
+  .srow .si{width:22px;height:22px;flex:0 0 auto;color:var(--dim);display:flex;align-items:center;justify-content:center}
+  .srow .st{flex:1;min-width:0;font-size:15px}
+  .srow .st small{display:block;color:var(--dim);font-size:11.5px;margin-top:3px;font-weight:400}
+  .srow .sv{color:var(--dim);font-size:13px}
+  .prof{display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--panel)}
+  .prof .av{width:64px;height:64px;font-size:25px}
+  .prof .pn{font-size:18px;font-weight:600}
+  .prof .pu{font-size:12.5px;color:var(--dim);direction:ltr;text-align:right;margin-top:2px}
+  .prof .edit{margin-inline-start:auto;color:var(--a1);background:none;border:0;font:inherit;font-size:13px;cursor:pointer}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border-top:1px solid var(--line)}
+  .stats div{padding:12px 4px;text-align:center;border-inline-start:1px solid var(--line)}
+  .stats div:first-child{border:0}
+  .stats b{display:block;font-size:18px;font-weight:700}
+  .stats span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
 
-  .msg{padding:15px 16px;margin-bottom:10px;position:relative}
-  .msg .txt{font-size:15px;line-height:1.8;white-space:pre-wrap;word-wrap:break-word}
-  .msg .meta{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:10.5px;color:var(--dim);flex-wrap:wrap}
-  .tag{background:rgba(127,127,160,.16);border-radius:8px;padding:3px 8px;font-size:10.5px}
-  .acts{margin-inline-start:auto;display:flex;gap:5px}
-  .acts button{width:31px;height:31px;border-radius:10px;background:transparent;border:1px solid var(--line);
-    color:var(--dim);display:flex;align-items:center;justify-content:center;transition:all .15s}
-  .acts button.on{color:var(--a1);border-color:var(--a1)}
-  .msg.pin{border-color:var(--a1)}
-
-  .empty{text-align:center;color:var(--dim);font-size:13.5px;line-height:2;padding:40px 20px}
-  .spin{text-align:center;color:var(--dim);font-size:13px;padding:30px}
-  .spin:after{content:"";display:inline-block;width:14px;height:14px;margin-inline-start:8px;vertical-align:-2px;
-    border:2px solid var(--line);border-top-color:var(--a1);border-radius:50%;animation:sp .7s linear infinite}
-  @keyframes sp{to{transform:rotate(360deg)}}
-
-  /* tabs */
-  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
-  .tabs button{flex:1;padding:11px;border-radius:12px;background:transparent;color:var(--dim);font-size:13.5px;font-weight:700}
-  .tabs button.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
-
-  /* nav */
-  .nav{position:fixed;bottom:14px;left:0;right:0;max-width:470px;margin:0 auto;z-index:30;
-    display:flex;gap:4px;padding:7px;border-radius:22px;background:var(--panel);border:1px solid var(--line);
-    box-shadow:0 14px 34px rgba(0,0,0,.3);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .nav button{flex:1;background:transparent;color:var(--dim);border-radius:16px;padding:9px 4px;font-size:10.5px;
-    display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600}
-  .nav button.on{color:var(--txt);background:var(--panel2)}
+  /* switch */
+  .sw{position:relative;width:44px;height:26px;flex:0 0 auto}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+  .sw span{position:absolute;inset:0;background:var(--line);border-radius:20px;transition:background .18s}
+  .sw span:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;
+    transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sw input:checked + span{background:var(--a1)}
+  .sw input:checked + span:before{transform:translateX(-18px)}
+  html[dir="rtl"] .sw input:checked + span:before{transform:translateX(-18px)}
 
   /* sheets */
-  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;animation:fade .2s}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:470px;margin:0 auto;
-    background:var(--panel);border-top:1px solid var(--line);border-radius:26px 26px 0 0;
-    padding:18px 18px 26px;max-height:86vh;overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.4);
-    animation:up .26s cubic-bezier(.2,.8,.3,1)}
-  @keyframes up{from{transform:translateY(40px)}to{transform:none}}
-  .shT{font-size:16px;font-weight:800;margin:2px 0 16px;text-align:center}
-  .themes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-  .sw{border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;align-items:center;gap:9px;
-    background:var(--panel2);font-size:13px;font-weight:700;color:var(--txt)}
-  .sw .dot{width:24px;height:24px;border-radius:50%;flex:0 0 auto}
-  .sw.on{border-color:var(--a1)}
-  .pav{display:flex;justify-content:center;margin:4px 0 14px}
-  .pav .av{width:86px;height:86px;font-size:34px}
-  .egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 4px}
-  .egrid button{height:44px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-size:19px}
-  .egrid button.on{border-color:var(--a1)}
-  .hint{font-size:11.5px;color:var(--dim);text-align:center;margin:10px 0 0;line-height:1.7}
+  .scrim{position:absolute;inset:0;background:rgba(11,20,26,.45);z-index:40}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:18px 18px 0 0;padding:12px 14px 18px;
+    z-index:41;max-height:86%;overflow:auto;box-shadow:0 -10px 34px rgba(0,0,0,.24);animation:up .2s ease}
+  @keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet .shT{font-size:15px;font-weight:700;padding:6px 4px 12px}
+  .sbtn{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;font:inherit;font-size:15px;color:var(--txt);
+    padding:13px 6px;cursor:pointer;text-align:start}
+  .sbtn:active{background:var(--panel2)}
+  .sbtn.danger{color:#e5484d}
+  .sbtn + .sbtn{border-top:1px solid var(--line)}
 
-  .toggle{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);
-    border-radius:16px;background:var(--panel2);margin-bottom:9px}
-  .toggle .tt{flex:1;font-size:13.5px}
-  .toggle .tt small{display:block;color:var(--dim);font-size:11px;margin-top:2px;font-weight:400}
-  .switch{position:relative;width:46px;height:27px;flex:0 0 auto}
-  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
-  .switch span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s}
-  .switch span:after{content:"";position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;
-    background:#fff;transition:.2s}
-  .switch input:checked + span{background:linear-gradient(135deg,var(--a1),var(--a2))}
-  .switch input:checked + span:after{transform:translateX(-19px)}
+  /* themes */
+  .themes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:2px 0 12px}
+  .themes .swatch{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1.5px solid transparent;border-radius:13px;
+    padding:10px;font:inherit;font-size:13px;color:var(--txt);cursor:pointer}
+  .themes .swatch.on{border-color:var(--a1)}
+  .themes .dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto}
 
-  .doton{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;
-    box-shadow:0 0 0 3px rgba(52,211,153,.18);margin-inline-end:5px}
+  /* buttons + inputs for the plain pages */
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-size:15.5px;font-weight:600;
+    background:var(--a1);color:#fff;cursor:pointer;margin-top:12px}
+  .btn:active{transform:scale(.99)}
+  .btn.ghost{background:transparent;color:var(--a1);border:1.5px solid var(--a1)}
+  .btn.sm{padding:10px;font-size:13.5px;border-radius:11px}
+  label{display:block;font-size:12.5px;color:var(--dim);margin:14px 2px 7px;font-weight:600}
+  input.txt,textarea.txt{width:100%;padding:13px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);
+    color:var(--txt);font-size:15px;font-family:inherit;outline:none;text-align:right}
+  input.txt:focus,textarea.txt:focus{border-color:var(--a1)}
+  textarea.txt{resize:none;min-height:110px;line-height:1.7}
+  input.ltr{direction:ltr;text-align:left}
+  .pad{padding:4px 16px 18px}
+  .card{background:var(--panel);border-radius:13px;padding:13px 15px;margin:8px 0;box-shadow:0 1px 1px rgba(11,20,26,.07)}
 
-  .qcard{padding:14px 15px;margin-bottom:9px}
-  .qcard .qq{font-size:14px;line-height:1.7}
-  .qcard .qa{font-size:11.5px;color:var(--dim);margin-top:6px}
-  .ans{padding:13px 15px;margin-bottom:9px}
-  .ans .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
-  .ans .sc{margin-inline-start:auto;font-size:12px;color:var(--a1);font-weight:800}
-  .ans .d{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.9}
-  .ok{color:#34d399}
-  .bad{color:#ff6b81}
+  /* landing */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 24px;background:var(--panel)}
+  .logo{width:92px;height:92px;border-radius:28px;background:linear-gradient(145deg,var(--a1),var(--a2));display:flex;align-items:center;justify-content:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.18);margin-bottom:16px}
+  .hero h1{font-size:30px;margin:0 0 8px;font-weight:700;color:var(--txt)}
+  .hero p{font-size:14px;line-height:1.9;color:var(--dim);max-width:330px;margin:0 0 18px}
+  .hero .chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .hero .chip{font-size:11.5px;color:var(--dim);background:var(--panel);border-radius:99px;padding:6px 12px;box-shadow:0 1px 1px rgba(11,20,26,.08)}
+  .hero .btns{width:100%;max-width:330px}
+  .foot{font-size:11px;color:var(--dim);margin-top:16px}
+
+  .navspace{height:58px}
+  .egrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;margin-top:2px}
+  .egrid .emo{background:var(--panel2);border:1.5px solid transparent;border-radius:10px;font-size:19px;padding:7px 0;cursor:pointer}
+  .egrid .emo.on{border-color:var(--a1)}
+  .qcard{margin:7px 0}
+  .qq{font-size:14px;font-weight:600;line-height:1.6}
+  .qa{font-size:12.5px;color:var(--dim);margin-top:3px}
+  .ans .h{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .ans .h .sc{background:var(--panel2);border-radius:8px;padding:2px 8px;font-size:12px;color:var(--a1)}
+  .ans .d{font-size:12px;color:var(--dim);margin-top:6px;line-height:1.9}
+  .ans .ok{color:#0aa06e;font-weight:700}
+  .ans .bad{color:#e5484d;font-weight:700}
+    .msgs .empty{align-self:center;color:var(--dim)}
+  .linkrow{border-radius:0}
+
+  #ibScroll{background:var(--panel)}
+  #qsPane{background:var(--bg)}
+
+  #me{background:var(--panel2)}
+  .pubwrap .bubble{max-width:88%}
+
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
 
   <!-- HOME -->
-  <section id="home" class="hero">
+  <section id="home" class="screen hero">
     <div class="logo">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
-        <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h12a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke="#fff" stroke-width="1.7"/>
-        <path d="m4 7.5 7.1 5.2a1.5 1.5 0 0 0 1.8 0L20 7.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H10l-5.2 4.2c-.6.5-1.3 0-1.3-.7V5.5Z" fill="#fff"/>
+        <path d="M12 12.6c-1.9-1.2-2.9-2.2-2.9-3.4 0-.9.7-1.6 1.6-1.6.5 0 1 .3 1.3.7.3-.4.8-.7 1.3-.7.9 0 1.6.7 1.6 1.6 0 1.2-1 2.2-2.9 3.4Z" fill="#00a884"/>
       </svg>
     </div>
-    <h1><span class="grad">صارحني</span></h1>
-    <p class="sub">لينك واحد خاص بيك، تبعته لأصحابك، يبعتولك اللي في نفسهم من غير ما يعرفوا نفسهم.</p>
+    <h1>صارحني</h1>
+    <p>لينك واحد خاص بيك، تبعته لأصحابك، يبعتولك اللي في نفسهم من غير ما يعرفوا نفسهم.</p>
     <div class="chips">
       <span class="chip">رسايل مجهولة</span>
       <span class="chip">أسئلة وتحديات</span>
       <span class="chip">شكل على ذوقك</span>
     </div>
-    <button class="btn" id="goSignup">ابدأ دلوقتي</button>
-    <button class="btn ghost" id="goLogin">عندي حساب بالفعل</button>
+    <div class="btns">
+      <button class="btn" id="goSignup">ابدأ دلوقتي</button>
+      <button class="btn ghost" id="goLogin">عندي حساب بالفعل</button>
+    </div>
+    <div class="foot">صارحني · تطبيق خاص بيك</div>
   </section>
 
   <!-- SIGNUP -->
-  <section id="signup" class="hide">
-    <h1 style="font-size:24px;margin-top:10px;text-align:center">حساب جديد</h1>
-    <p class="sub">اختار اسمك واسم المستخدم اللي هيبقى في اللينك.</p>
-    <label>اسمك</label>
-    <input id="suName" placeholder="مثال: حمودي" maxlength="24" />
-    <label>اسم المستخدم (انجليزي)</label>
-    <input id="suUser" class="ltr" placeholder="hamody" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" />
-    <label>كلمة السر</label>
-    <input id="suPass" type="password" placeholder="••••••" />
-    <div class="err" id="suErr"></div>
-    <button class="btn" id="doSignup">اعمل الحساب</button>
-    <button class="btn ghost" id="backHome1">رجوع</button>
+  <section id="signup" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="backHome1" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ttl"><b>حساب جديد</b></div>
+    </div>
+    <div class="scroll pad">
+      <label>اسمك</label>
+      <input class="txt" id="suName" placeholder="مثال: حمودي" maxlength="24" />
+      <label>اسم المستخدم (انجليزي)</label>
+      <input class="txt ltr" id="suUser" placeholder="hamody" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <label>كلمة السر</label>
+      <input class="txt" id="suPass" type="password" placeholder="••••••" />
+      <div class="err" id="suErr" style="padding:6px 2px 0"></div>
+      <button class="btn" id="doSignup">اعمل الحساب</button>
+      <button class="btn ghost" id="backHome1b">رجوع</button>
+    </div>
   </section>
 
   <!-- LOGIN -->
-  <section id="login" class="hide">
-    <h1 style="font-size:24px;margin-top:10px;text-align:center">تسجيل الدخول</h1>
-    <p class="sub">ادخل عشان تشوف رسايلك وأسئلتك.</p>
-    <label>اسم المستخدم</label>
-    <input id="liUser" class="ltr" placeholder="hamody" autocapitalize="off" autocorrect="off" spellcheck="false" />
-    <label>كلمة السر</label>
-    <input id="liPass" type="password" placeholder="••••••" />
-    <div class="err" id="liErr"></div>
-    <button class="btn" id="doLogin">دخول</button>
-    <button class="btn ghost" id="backHome2">رجوع</button>
+  <section id="login" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="backHome2" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ttl"><b>تسجيل الدخول</b></div>
+    </div>
+    <div class="scroll pad">
+      <label>اسم المستخدم</label>
+      <input class="txt ltr" id="liUser" placeholder="hamody" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <label>كلمة السر</label>
+      <input class="txt" id="liPass" type="password" placeholder="••••••" />
+      <div class="err" id="liErr" style="padding:6px 2px 0"></div>
+      <button class="btn" id="doLogin">دخول</button>
+      <button class="btn ghost" id="backHome2b">رجوع</button>
+    </div>
   </section>
 
   <!-- INBOX -->
-  <section id="inbox" class="hide">
-    <div class="top">
-      <div class="av" id="ibAv">؟</div>
-      <div class="who2">
-        <h2 id="ibName">—</h2>
-        <div class="u" id="ibUser">@—</div>
+  <section id="inbox" class="screen hide">
+    <div class="appbar">
+      <div class="ttl"><b>صارحني</b></div>
+      <button class="ic" id="btnSearch" aria-label="بحث">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="ic" id="btnTheme" aria-label="الشكل">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="9.6" cy="15.2" r="1.15" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="ic" id="btnSettings" aria-label="الإعدادات">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+      </button>
+    </div>
+    <div class="searchbar hide" id="searchWrap">
+      <input id="qSearch" placeholder="ابحث في الرسايل" />
+      <button class="ic" id="btnSearchClose" style="color:var(--dim);width:30px;height:30px" aria-label="إغلاق">✕</button>
+    </div>
+    <div class="scroll" id="ibScroll">
+      <div class="linkrow">
+        <div class="lk"><b>لينكك اللي تبعته للناس</b><span id="ibUrl"></span></div>
+        <button class="pill" id="copyLink">نسخ</button>
+        <button class="pill ghost" id="shareLink">شارك</button>
       </div>
-      <div class="icons">
-        <button class="ic" id="btnTheme" title="الشكل">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="9.6" cy="15.2" r="1.15" fill="currentColor" stroke="none"/></svg>
-        </button>
-        <button class="ic" id="btnSettings" title="الإعدادات">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.2A1.6 1.6 0 0 0 7.5 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 13H3a2 2 0 1 1 0-4h.2A1.6 1.6 0 0 0 5 7.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 11 3.6V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.4 1.2Z"/></svg>
-        </button>
-      </div>
+      <div class="list" id="ibList"><div class="spin">بنجيب الرسايل</div></div>
+      <div class="navspace"></div>
     </div>
 
-    <div class="stats">
-      <div class="card"><b id="stAll">0</b><span>إجمالي</span></div>
-      <div class="card"><b id="stAnon">0</b><span>مجهولة</span></div>
-      <div class="card"><b id="stNamed">0</b><span>باسم</span></div>
-      <div class="card"><b id="stVisits">0</b><span>زائر</span></div>
-    </div>
-
-    <div class="tabs">
-      <button id="tabMsgs" class="on">الرسايل</button>
-      <button id="tabQs">الأسئلة</button>
-    </div>
-
-    <div id="paneMsgs">
-      <div class="card linkbox">
-        <div class="lbl">لينكك اللي تبعته للناس</div>
-        <div class="url" id="ibUrl"></div>
-        <div class="row">
-          <button class="btn sm" id="copyLink" style="flex:1">انسخ اللينك</button>
-          <button class="btn sm ghost" id="shareLink" style="flex:1">شارك</button>
-        </div>
-      </div>
-      <div id="ibList"><div class="spin">بنجيب الرسايل</div></div>
-    </div>
-
-    <div id="paneQs" class="hide">
-      <div class="card" style="padding:16px;margin-bottom:14px">
-        <div style="font-size:15px;font-weight:800;margin-bottom:6px">تحدي الأسئلة 🎯</div>
-        <div style="font-size:12.5px;color:var(--dim);line-height:1.9;margin-bottom:12px">
-          اعمل أسئلتك وإجاباتها، خد اللينك، وابعته للناس. هما يجاوبوا وانت تشوف مين جاوب وكام.
-        </div>
+    <div class="scroll hide" id="qsPane">
+      <div class="card" style="margin:12px">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">تحدي الأسئلة 🎯</div>
+        <div style="font-size:12.5px;color:var(--dim);line-height:1.9;margin-bottom:12px">اعمل أسئلتك وإجاباتها، خد اللينك، وابعته للناس. هما يجاوبوا وانت تشوف مين جاوب وكام.</div>
         <button class="btn" id="goQedit" style="margin-top:0">اعمل أسئلتك</button>
-        <div class="row">
-          <button class="btn sm ghost" id="copyQLink" style="flex:1">انسخ لينك الأسئلة</button>
-          <button class="btn sm ghost" id="seeAnswers" style="flex:1">شوف الإجابات</button>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn sm ghost" id="copyQLink" style="flex:1;margin:0">انسخ لينك الأسئلة</button>
+          <button class="btn sm ghost" id="seeAnswers" style="flex:1;margin:0">شوف الإجابات</button>
         </div>
       </div>
-      <div id="qsPreview"><div class="spin">بنجيب أسئلتك</div></div>
+      <div id="qsPreview" style="padding:0 12px 18px"><div class="spin">بنجيب أسئلتك</div></div>
+      <div class="navspace"></div>
     </div>
   </section>
 
-  <!-- SEND -->
-  <section id="send" class="hide">
-    <div class="card" style="padding:16px;margin-bottom:14px;text-align:center">
-      <div class="av" id="sdAv" style="width:62px;height:62px;font-size:24px;margin:0 auto 10px">؟</div>
-      <div style="font-size:19px;font-weight:800" id="sdName">…</div>
-      <div style="font-size:11.5px;color:var(--dim);margin-top:5px" id="sdStatus"></div>
+  <!-- CONVERSATION -->
+  <section id="chat" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="chatBack" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="av sm" id="chAv">؟</div>
+      <div class="ttl"><b id="chName">…</b><span id="chStatus"></span></div>
+      <button class="ic" id="chMenu" aria-label="خيارات">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>
+      </button>
     </div>
-
-    <div id="sdPublicWrap" class="hide" style="margin-bottom:14px">
-      <div style="font-size:12.5px;color:var(--dim);margin:0 4px 9px;font-weight:600">رسايله العامة</div>
-      <div id="sdPublic"></div>
+    <div class="msgs" id="chMsgs"></div>
+    <div class="err" id="chErr"></div>
+    <div class="composer">
+      <div class="field"><input id="chInput" placeholder="اكتب رد…" maxlength="600" autocomplete="off" /></div>
+      <button class="sendbtn" id="chSend" aria-label="ابعت">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
+      </button>
     </div>
+  </section>
 
-    <label>رسالتك</label>
-    <textarea id="sdText" placeholder="اكتب اللي في نفسك…" maxlength="600"></textarea>
-    <div class="toggle" style="margin-top:12px">
-      <div class="switch"><input type="checkbox" id="sdAnon" checked><span></span></div>
-      <div class="tt">ابعت من غير اسم<small>اقفل الزرار لو عايز اسمك يبان</small></div>
+  <!-- SETTINGS -->
+  <section id="me" class="screen hide">
+    <div class="appbar">
+      <div class="ttl"><b>الإعدادات</b></div>
+    </div>
+    <div class="scroll">
+      <div class="prof">
+        <div class="av" id="ibAv">؟</div>
+        <div style="flex:1;min-width:0">
+          <div class="pn" id="ibName">—</div>
+          <div class="pu" id="ibUser">@—</div>
+        </div>
+        <button class="edit" id="btnEditProf">تعديل</button>
+      </div>
+      <div class="stats">
+        <div><b id="stAll">0</b><span>إجمالي</span></div>
+        <div><b id="stAnon">0</b><span>مجهولة</span></div>
+        <div><b id="stNamed">0</b><span>باسم</span></div>
+        <div><b id="stVisits">0</b><span>زائر</span></div>
+      </div>
+      <div class="sect">
+        <div class="srow" id="rowTheme">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
+          <div class="st">شكل التطبيق</div><div class="sv" id="themeName">أخضر</div>
+        </div>
+        <div class="srow" id="rowLink">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 14.5 14.5 9.5" stroke-linecap="round"/><path d="M7 12 5.5 13.5a3.5 3.5 0 0 0 5 5L12 17"/><path d="M17 12l1.5-1.5a3.5 3.5 0 0 0-5-5L12 7"/></svg></div>
+          <div class="st">انسخ لينكك</div>
+        </div>
+        <div class="srow" id="rowShare">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L8 8m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke-linecap="round"/></svg></div>
+          <div class="st">شارك لينكك</div>
+        </div>
+        <div class="srow" id="rowQuestions">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.7v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></div>
+          <div class="st">تحدي الأسئلة<small>أسئلتك وإجابات الناس</small></div>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="srow">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/></svg></div>
+          <div class="st">اظهر "متصل الآن"<small>الناس تشوف انت متصل ولا لأ</small></div>
+          <div class="sw"><input type="checkbox" id="setOnline" checked /><span></span></div>
+        </div>
+        <div class="srow">
+          <div class="si"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6.6 10-6.6S22 12 22 12s-3.6 6.6-10 6.6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></div>
+          <div class="st">اظهر عدد الزوار<small>عدد الناس اللي فتحوا بروفايلك</small></div>
+          <div class="sw"><input type="checkbox" id="setVisits" checked /><span></span></div>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="srow" id="doLogout" style="color:#e5484d">
+          <div class="si" style="color:#e5484d"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8" stroke-linecap="round"/><path d="M18 8l3 4-3 4M21 12h-8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="st">خروج من الحساب</div>
+        </div>
+      </div>
+      <div class="navspace"></div>
+    </div>
+  </section>
+
+  <!-- SEND (visitor) -->
+  <section id="send" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="sdBack" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="av sm" id="sdAv">؟</div>
+      <div class="ttl"><b id="sdName">…</b><span id="sdStatus"></span></div>
+    </div>
+    <div class="scroll" id="sdScroll">
+      <div id="sdPublicWrap" class="hide pubwrap" style="padding:10px 9px">
+        <div class="day">رسايله العامة</div>
+        <div id="sdPublic"></div>
+      </div>
+      <div id="sdIntro" class="empty">اكتب اللي في نفسك.<br>هيوصله من غير ما يعرف انت مين.</div>
+      <div id="sdSignupBox" style="padding:0 12px 16px">
+        <button class="btn ghost" id="sdSignup" style="margin-top:6px">اعمل حسابك وخد لينكك</button>
+        <button class="btn ghost" id="sdQuiz" style="margin-top:8px">جرّب تحدي أسئلته 🎯</button>
+      </div>
     </div>
     <div class="err" id="sdErr"></div>
-    <button class="btn" id="doSend">ابعت</button>
-
-    <div class="card" style="padding:16px;margin-top:20px">
-      <div style="font-size:14px;font-weight:800;margin-bottom:10px">وانت كمان؟ 👀</div>
-      <button class="btn ghost" id="sdSignup" style="margin-top:0">اعمل حسابك وخد لينكك</button>
-      <button class="btn ghost" id="sdQuiz" style="margin-top:9px">جرّب تحدي أسئلته 🎯</button>
+    <div class="composer" style="flex-direction:column;align-items:stretch;gap:7px">
+      <div style="display:flex;align-items:center;gap:9px;padding:0 6px">
+        <div class="sw" style="width:38px;height:22px"><input type="checkbox" id="sdAnon" checked /><span></span></div>
+        <div style="font-size:12px;color:var(--dim)">ابعت من غير اسم</div>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:7px">
+        <div class="field"><textarea id="sdText" rows="1" placeholder="اكتب رسالتك…" maxlength="600"></textarea></div>
+        <button class="sendbtn" id="doSend" aria-label="ابعت">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- SENT -->
-  <section id="sent" class="hide" style="text-align:center;padding-top:40px">
-    <svg width="74" height="74" viewBox="0 0 24 24" fill="none" style="margin-bottom:12px">
-      <circle cx="12" cy="12" r="10" stroke="#34d399" stroke-width="1.5"/>
-      <path d="m7.5 12.3 3 3 6-6.2" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <h1 style="font-size:24px">وصلت ✅</h1>
-    <p class="sub">رسالتك وصلت من غير اسمك.</p>
-    <button class="btn" id="sendAnother">ابعت رسالة تانية</button>
-    <button class="btn ghost" id="sentSignup">اعمل حسابك انت كمان</button>
+  <section id="sent" class="screen hide">
+    <div class="appbar"><div class="ttl"><b>تم الإرسال</b></div></div>
+    <div class="scroll" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px">
+      <svg width="70" height="70" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#00a884" stroke-width="1.5"/><path d="m7.5 12.3 3 3 6-6.2" stroke="#00a884" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 style="font-size:23px;margin:14px 0 8px">وصلت ✅</h1>
+      <p style="color:var(--dim);font-size:13.5px;line-height:1.9;margin:0">رسالتك وصلت من غير اسمك.</p>
+      <div id="sentReplies" class="hide" style="width:100%;margin-top:16px"></div>
+      <div style="width:100%;max-width:320px">
+        <button class="btn" id="sendAnother">ابعت رسالة تانية</button>
+        <button class="btn ghost" id="sentSignup">اعمل حسابك انت كمان</button>
+      </div>
+    </div>
   </section>
 
   <!-- QUESTIONS EDIT -->
-  <section id="qedit" class="hide">
-    <div class="top">
-      <h2 style="font-size:20px;flex:1">أسئلتي</h2>
-      <button class="ic" id="qeditBack">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <section id="qedit" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="qeditBack" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <div class="ttl"><b>أسئلتي</b></div>
     </div>
-    <p class="sub" style="text-align:right;margin:0 0 14px">ضيف أسئلة وإجابتها، والناس هتجاوب. الأقصى ٢٠ سؤال.</p>
-    <div id="qList"><div class="empty" style="padding:20px">لسه مفيش أسئلة</div></div>
-    <div class="card" style="padding:14px;margin-top:12px">
-      <label style="margin-top:0">السؤال</label>
-      <input id="qNew" placeholder="مثال: عيد ميلادي شهر كام؟" maxlength="120" />
-      <label>الإجابة الصح</label>
-      <input id="qAns" placeholder="مثال: يوليو" maxlength="60" />
-      <button class="btn" id="qAdd">ضيف السؤال</button>
+    <div class="scroll pad">
+      <p class="hint" style="padding:0 2px 10px">ضيف أسئلة وإجابتها، والناس هتجاوب. الأقصى ٢٠ سؤال.</p>
+      <div id="qList"><div class="empty" style="padding:20px">لسه مفيش أسئلة</div></div>
+      <div class="card" style="margin-top:12px">
+        <label style="margin-top:0">السؤال</label>
+        <input class="txt" id="qNew" placeholder="مثال: عيد ميلادي شهر كام؟" maxlength="120" />
+        <label>الإجابة الصح</label>
+        <input class="txt" id="qAns" placeholder="مثال: يوليو" maxlength="60" />
+        <button class="btn" id="qAdd">ضيف السؤال</button>
+      </div>
+      <div style="font-size:12px;color:var(--dim);margin:16px 2px 9px;font-weight:600">أسئلة جاهزة — دوس تضيفها</div>
+      <div id="qIdeas" style="display:flex;flex-wrap:wrap;gap:7px;padding-bottom:18px"></div>
     </div>
-    <div style="font-size:12px;color:var(--dim);margin:16px 4px 9px;font-weight:600">أسئلة جاهزة — دوس تضيفها</div>
-    <div id="qIdeas" style="display:flex;flex-wrap:wrap;gap:7px"></div>
   </section>
 
   <!-- ANSWERS -->
-  <section id="qanswers" class="hide">
-    <div class="top">
-      <h2 style="font-size:20px;flex:1">إجابات الناس</h2>
-      <button class="ic" id="ansBack">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <section id="qanswers" class="screen hide">
+    <div class="appbar">
+      <button class="ic" id="ansBack" aria-label="رجوع">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
+      <div class="ttl"><b>إجابات الناس</b></div>
     </div>
-    <div id="ansList"><div class="spin">بنجيب</div></div>
+    <div class="scroll pad" id="ansList"><div class="spin">بنجيب</div></div>
   </section>
 
   <!-- QUIZ (visitor) -->
-  <section id="quiz" class="hide">
-    <div class="card" style="padding:18px;margin-bottom:14px;text-align:center">
-      <div style="font-size:12px;color:var(--dim)">تحدي أسئلة</div>
-      <div style="font-size:21px;font-weight:900;margin-top:6px" id="qzName">…</div>
-      <div style="font-size:12px;color:var(--dim);margin-top:6px" id="qzCount"></div>
+  <section id="quiz" class="screen hide">
+    <div class="appbar"><div class="ttl"><b id="qzName">…</b><span id="qzCount"></span></div></div>
+    <div class="scroll pad">
+      <div id="qzForm"></div>
+      <div class="card" style="margin-top:10px">
+        <label style="margin-top:0">اسمك (اختياري)</label>
+        <input class="txt" id="qzWho" placeholder="سيبه فاضي لو عايز تفضل مجهول" maxlength="24" />
+      </div>
+      <div class="err" id="qzErr" style="padding:6px 2px 0"></div>
+      <button class="btn" id="qzSend">ابعث إجاباتي</button>
     </div>
-    <div id="qzForm"></div>
-    <div class="card" style="padding:14px;margin-top:12px">
-      <label style="margin-top:0">اسمك (اختياري)</label>
-      <input id="qzWho" placeholder="سيبه فاضي لو عايز تفضل مجهول" maxlength="24" />
-    </div>
-    <div class="err" id="qzErr"></div>
-    <button class="btn" id="qzSend">ابعث إجاباتي</button>
   </section>
 
-</div>
-
-<div class="nav hide" id="nav">
-  <button id="navMsgs" class="on">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg>
-    الرسايل
-  </button>
-  <button id="navQs">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.7v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
-    الأسئلة
-  </button>
-  <button id="navMe">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6" stroke-linecap="round"/></svg>
-    البروفايل
-  </button>
-</div>
-
-<div class="scrim hide" id="scrim"></div>
-
-<div class="sheet hide" id="themeSheet">
-  <div class="shT">اختار شكل التطبيق</div>
-  <div class="themes" id="themeGrid"></div>
-  <button class="btn ghost" data-close="1">تمام</button>
-</div>
-
-<div class="sheet hide" id="profSheet">
-  <div class="shT">البروفايل</div>
-  <div class="pav"><div class="av" id="pAv">؟</div></div>
-  <button class="btn sm" id="pickImg" style="width:100%">ارفع صورة من جهازك</button>
-  <input type="file" id="imgFile" accept="image/*" style="display:none" />
-  <button class="btn sm ghost" id="randAv" style="width:100%;margin-top:8px">صورة عشوائية</button>
-  <div class="egrid" id="egrid"></div>
-  <p class="hint">أو اختار شكل جاهز من فوق</p>
-  <button class="btn" id="saveProf">حفظ</button>
-  <button class="btn ghost" data-close="1">إلغاء</button>
-</div>
-
-<div class="sheet hide" id="setSheet">
-  <div class="shT">الإعدادات</div>
-  <div class="toggle">
-    <div class="switch"><input type="checkbox" id="setOnline" checked><span></span></div>
-    <div class="tt">اظهر "متصل الآن"<small>الناس تشوف انت متصل ولا لأ</small></div>
+  <!-- bottom nav -->
+  <div class="nav hide" id="nav">
+    <button class="navbtn on" id="navMsgs">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg>
+      <span>الرسايل</span>
+      <span class="nb hide" id="navBadge">0</span>
+    </button>
+    <button class="navbtn" id="navQs">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.7v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>الأسئلة</span>
+    </button>
+    <button class="navbtn" id="navMe">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6" stroke-linecap="round"/></svg>
+      <span>الإعدادات</span>
+    </button>
   </div>
-  <div class="toggle">
-    <div class="switch"><input type="checkbox" id="setVisits" checked><span></span></div>
-    <div class="tt">اظهر عدد الزوار<small>عدد الناس اللي فتحوا بروفايلك</small></div>
+
+  <div class="scrim hide" id="scrim"></div>
+
+  <div class="sheet hide" id="themeSheet">
+    <div class="shT">اختار شكل التطبيق</div>
+    <div class="themes" id="themeGrid"></div>
+    <button class="btn ghost" data-close="1">تمام</button>
   </div>
-  <button class="btn ghost" id="doLogout">خروج من الحساب</button>
+
+  <div class="sheet hide" id="profSheet">
+    <div class="shT">البروفايل</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:9px">
+      <div class="av" id="pAv" style="width:84px;height:84px;font-size:33px">؟</div>
+      <button class="btn sm" id="pickImg" style="width:100%">ارفع صورة من جهازك</button>
+      <input type="file" id="imgFile" accept="image/*" style="display:none" />
+      <button class="btn sm ghost" id="randAv" style="width:100%">صورة عشوائية</button>
+      <div class="egrid" id="egrid"></div>
+      <p class="hint" style="text-align:center;padding:0">أو اختار شكل جاهز من فوق</p>
+      <button class="btn" id="saveProf">حفظ</button>
+      <button class="btn ghost" data-close="1">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="sheet hide" id="msgSheet">
+    <div class="shT" id="msgSheetT">خيارات الرسالة</div>
+    <div id="msgSheetBody"></div>
+  </div>
+
 </div>
 
 <script>
 (function(){
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
   var $ = function(id){ return document.getElementById(id); };
-  var sections = ["home","signup","login","inbox","send","sent","qedit","qanswers","quiz"];
+  var sections = ["home","signup","login","inbox","chat","me","send","sent","qedit","qanswers","quiz"];
   var currentUser = null, sendTo = null, myName = null, me = {}, msgCache = {}, draftAv = null;
   var qCache = [], ansCache = {}, qzData = null, curTab = "msgs";
+  var threads = [], curThread = null, seenMap = {}, lastSentId = null, lastSentTo = null;
 
   try { currentUser = localStorage.getItem("sarehni.me") || null; } catch(e){ currentUser = null; }
+  try { seenMap = JSON.parse(localStorage.getItem("sarehni.seen") || "{}") || {}; } catch(e){ seenMap = {}; }
 
   /* ---------- sha256 ---------- */
   function sha256(input){
@@ -496,7 +647,12 @@
   function show(id){
     sections.forEach(function(s){ $(s).classList.add("hide"); });
     $(id).classList.remove("hide");
-    $("nav").classList.toggle("hide", !(id === "inbox"));
+    var withNav = (id === "inbox" || id === "me");
+    $("nav").classList.toggle("hide", !withNav);
+    if (id === "me"){
+      $("navMe").classList.add("on"); $("navMsgs").classList.remove("on"); $("navQs").classList.remove("on");
+      paintSettings();
+    }
     window.scrollTo(0,0);
   }
   function jget(url){ return fetch(url).then(function(r){ return r.json(); }); }
@@ -519,6 +675,30 @@
     var d = Math.floor(s/86400);
     return d === 1 ? "امبارح" : "من " + d + " يوم";
   }
+  function clockOf(ts){
+    if (!ts) return "";
+    var d = new Date(ts), h = d.getHours(), m = d.getMinutes();
+    var ap = h<12 ? "ص" : "م"; h = h%12; if(!h) h=12;
+    return h + ":" + (m<10?"0"+m:m) + " " + ap;
+  }
+  function listTime(ts){
+    if (!ts) return "";
+    var d = new Date(ts), n = new Date();
+    var sameDay = d.toDateString() === n.toDateString();
+    if (sameDay) return clockOf(ts);
+    var y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return "امبارح";
+    var days = Math.floor((n - d) / 86400000);
+    if (days < 7) return d.toLocaleDateString("ar-EG",{weekday:"long"});
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"numeric",year:"2-digit"});
+  }
+  function dayLabel(ts){
+    var d = new Date(ts), n = new Date();
+    if (d.toDateString() === n.toDateString()) return "اليوم";
+    var y = new Date(n.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return "امبارح";
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+  }
   function norm(s){
     return String(s||"").trim().toLowerCase()
       .replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
@@ -526,30 +706,50 @@
   }
   function linkFor(u){ return location.origin + location.pathname + "#/u/" + u; }
   function quizLinkFor(u){ return location.origin + location.pathname + "#/q/" + u; }
+  function saveSeen(){
+    try { localStorage.setItem("sarehni.seen", JSON.stringify(seenMap)); } catch(e){}
+  }
 
   /* ---------- theme ---------- */
   var THEMES = [
-    {id:"violet", n:"صارحني", c:"linear-gradient(135deg,#8b5cf6,#ec4899)"},
+    {id:"green",  n:"أخضر",   c:"linear-gradient(135deg,#00a884,#25d366)"},
     {id:"glass",  n:"زجاج",   c:"linear-gradient(135deg,#cdd8ff,#f3d4ff)"},
-    {id:"ocean",  n:"بحر",    c:"linear-gradient(135deg,#3b82f6,#06b6d4)"},
-    {id:"mint",   n:"نعناع",  c:"linear-gradient(135deg,#10b981,#84cc16)"},
-    {id:"rose",   n:"ورد",    c:"linear-gradient(135deg,#f43f5e,#fb923c)"},
-    {id:"gold",   n:"ذهب",    c:"linear-gradient(135deg,#d4af37,#f5c86b)"},
-    {id:"noir",   n:"أسود",   c:"linear-gradient(135deg,#1f1f24,#4b4b57)"},
-    {id:"mystic", n:"غامض",   c:"linear-gradient(135deg,#4338ca,#0f766e)"}
+    {id:"ocean",  n:"بحر",    c:"linear-gradient(135deg,#0e7490,#38bdf8)"},
+    {id:"mint",   n:"نعناع",  c:"linear-gradient(135deg,#128c6f,#34d399)"},
+    {id:"rose",   n:"ورد",    c:"linear-gradient(135deg,#c2334f,#fb7185)"},
+    {id:"gold",   n:"ذهب",    c:"linear-gradient(135deg,#b8860b,#e8bf5a)"},
+    {id:"noir",   n:"أسود",   c:"linear-gradient(135deg,#111b21,#2a3942)"},
+    {id:"mystic", n:"غامض",   c:"linear-gradient(135deg,#0e7490,#22d3ee)"},
+    {id:"violet", n:"بنفسجي", c:"linear-gradient(135deg,#7c3aed,#c026d3)"}
   ];
+  function themeName(t){
+    for (var i=0;i<THEMES.length;i++){ if (THEMES[i].id === t) return THEMES[i].n; }
+    return "أخضر";
+  }
   function applyTheme(t){
     document.documentElement.setAttribute("data-t", t);
     try { localStorage.setItem("sarehni.theme", t); } catch(e){}
+    var el = $("themeName"); if (el) el.textContent = themeName(t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta){
+      var c = getComputedStyle(document.documentElement).getPropertyValue("--hdr");
+      if (c) meta.setAttribute("content", c.trim());
+    }
   }
   (function(){
-    var t = "violet";
-    try { t = localStorage.getItem("sarehni.theme") || "violet"; } catch(e){}
+    var t = "green";
+    try {
+      t = localStorage.getItem("sarehni.theme") || "green";
+      if (t === "violet" && !localStorage.getItem("sarehni.theme2")){
+        t = "green";
+        localStorage.setItem("sarehni.theme2", "1");
+      }
+    } catch(e){}
     applyTheme(t);
     var g = $("themeGrid");
     THEMES.forEach(function(th){
       var b = document.createElement("button");
-      b.className = "sw"; b.setAttribute("data-theme", th.id);
+      b.className = "swatch"; b.setAttribute("data-theme", th.id);
       b.innerHTML = '<span class="dot" style="background:' + th.c + '"></span><span>' + th.n + '</span>';
       g.appendChild(b);
     });
@@ -562,27 +762,28 @@
   }
 
   /* ---------- sheets ---------- */
+  var SHEETS = ["themeSheet","profSheet","msgSheet"];
   function openSheet(id){
     $("scrim").classList.remove("hide");
     $(id).classList.remove("hide");
     if (id === "themeSheet") paintThemeSel();
     if (id === "profSheet") openProfile();
-    if (id === "setSheet") paintSettings();
   }
   function closeSheets(){
     $("scrim").classList.add("hide");
-    ["themeSheet","profSheet","setSheet"].forEach(function(x){ $(x).classList.add("hide"); });
+    SHEETS.forEach(function(x){ var el = $(x); if (el) el.classList.add("hide"); });
   }
   $("scrim").onclick = closeSheets;
   $("btnTheme").onclick = function(){ openSheet("themeSheet"); };
-  $("btnSettings").onclick = function(){ openSheet("setSheet"); };
+  $("btnSettings").onclick = function(){ show("me"); };
   $("ibAv").onclick = function(){ openSheet("profSheet"); };
-  $("navMe").onclick = function(){ openSheet("profSheet"); };
+  $("btnEditProf").onclick = function(){ openSheet("profSheet"); };
+  $("navMe").onclick = function(){ if (currentUser) show("me"); };
 
   /* ---------- avatars ---------- */
   var EMOJIS = ["🦊","🐼","🦁","🐯","🦄","🐨","🐺","🦉","🐙","🦋","🌙","⭐","🔥","🌊","🍀","🎧","🎨","👑"];
   var GRADS = [
-    "linear-gradient(145deg,#8b5cf6,#ec4899)","linear-gradient(145deg,#3b82f6,#06b6d4)",
+    "linear-gradient(145deg,#00a884,#25d366)","linear-gradient(145deg,#3b82f6,#06b6d4)",
     "linear-gradient(145deg,#10b981,#84cc16)","linear-gradient(145deg,#f43f5e,#fb923c)",
     "linear-gradient(145deg,#d4af37,#f5c86b)","linear-gradient(145deg,#4338ca,#0f766e)"
   ];
@@ -598,7 +799,7 @@
       el.style.background = GRADS[hashStr(u.avatar) % GRADS.length];
       el.textContent = u.avatar;
     } else {
-      el.style.background = "linear-gradient(145deg,var(--a1),var(--a2))";
+      el.style.background = "linear-gradient(145deg,#00a884,#25d366)";
       el.textContent = (u.name || u.username || "؟").charAt(0);
     }
   }
@@ -611,6 +812,7 @@
     EMOJIS.forEach(function(em){
       var b = document.createElement("button");
       b.textContent = em; b.setAttribute("data-em", em);
+      b.className = "emo";
       if (draftAv === em) b.classList.add("on");
       g.appendChild(b);
     });
@@ -656,6 +858,8 @@
   function paintSettings(){
     $("setOnline").checked = me.showOnline !== false;
     $("setVisits").checked = me.showVisits !== false;
+    var t = document.documentElement.getAttribute("data-t") || "green";
+    $("themeName").textContent = themeName(t);
   }
   $("setOnline").onchange = function(){
     me.showOnline = this.checked;
@@ -668,6 +872,24 @@
   $("doLogout").onclick = function(){
     try { localStorage.removeItem("sarehni.me"); } catch(e){}
     currentUser = null; closeSheets(); location.hash = ""; show("home");
+  };
+  $("rowTheme").onclick = function(){ openSheet("themeSheet"); };
+  $("rowQuestions").onclick = function(){ show("inbox"); setTab("qs"); };
+  $("rowLink").onclick = function(){
+    if (!currentUser) return;
+    var url = linkFor(currentUser);
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        $("rowLink").querySelector(".st").textContent = "اتنسخ ✅";
+        setTimeout(function(){ $("rowLink").querySelector(".st").textContent = "انسخ لينكك"; }, 1600);
+      });
+    } else { fb(url, {textContent:""}); }
+  };
+  $("rowShare").onclick = function(){
+    if (!currentUser) return;
+    var url = linkFor(currentUser);
+    if (navigator.share) navigator.share({title:"صارحني", text:"ابعتلي رسالة من غير اسم 👇", url:url}).catch(function(){});
+    else $("rowLink").onclick();
   };
 
   /* ---------- auth ---------- */
@@ -704,26 +926,138 @@
     }).catch(function(){ e.textContent = "مفيش نت، جرب تاني"; });
   };
 
-  /* ---------- inbox ---------- */
+  /* ---------- tabs ---------- */
   function setTab(t){
     curTab = t;
-    $("tabMsgs").classList.toggle("on", t === "msgs");
-    $("tabQs").classList.toggle("on", t === "qs");
+    $("tabMsgs") && $("tabMsgs").classList.toggle("on", t === "msgs");
+    $("tabQs") && $("tabQs").classList.toggle("on", t === "qs");
     $("navMsgs").classList.toggle("on", t === "msgs");
     $("navQs").classList.toggle("on", t === "qs");
-    $("paneMsgs").classList.toggle("hide", t !== "msgs");
-    $("paneQs").classList.toggle("hide", t !== "qs");
+    if (t === "qs") $("navMe").classList.remove("on");
+    if (t === "qs") showQsPane(); else showMsgsPane();
   }
-  $("tabMsgs").onclick = function(){ setTab("msgs"); };
-  $("tabQs").onclick = function(){ setTab("qs"); };
-  $("navMsgs").onclick = function(){ if (currentUser) { show("inbox"); setTab("msgs"); } };
-  $("navQs").onclick = function(){ if (currentUser) { show("inbox"); setTab("qs"); } };
-
-  var I_EYE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 12s3.6-6.6 10-6.6S22 12 22 12s-3.6 6.6-10 6.6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>';
-  var I_GLOBE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.7 2.7 15.3 0 18-2.7-2.7-2.7-15.3 0-18Z"/></svg>';
-
-  function openInbox(){
+  function showQsPane(){
     show("inbox");
+    curTab = "qs";
+    $("navQs").classList.add("on"); $("navMsgs").classList.remove("on"); $("navMe").classList.remove("on");
+    $("ibScroll").classList.add("hide");
+    $("qsPane").classList.remove("hide");
+    $("nav").classList.remove("hide");
+    loadMyQuestions();
+  }
+  function showMsgsPane(){
+    show("inbox");
+    curTab = "msgs";
+    $("navMsgs").classList.add("on"); $("navQs").classList.remove("on"); $("navMe").classList.remove("on");
+    $("ibScroll").classList.remove("hide");
+    $("qsPane").classList.add("hide");
+    $("nav").classList.remove("hide");
+  }
+  $("navMsgs").onclick = function(){ if (currentUser) showMsgsPane(); };
+  $("navQs").onclick = function(){ if (currentUser) showQsPane(); };
+
+  /* ---------- search ---------- */
+  $("btnSearch").onclick = function(){
+    $("searchWrap").classList.remove("hide");
+    $("qSearch").value = "";
+    renderThreads();
+    $("qSearch").focus();
+  };
+  $("btnSearchClose").onclick = function(){
+    $("searchWrap").classList.add("hide");
+    $("qSearch").value = "";
+    renderThreads();
+  };
+  $("qSearch").oninput = function(){ renderThreads(); };
+
+  /* ---------- avatars in lists ---------- */
+  var usersMap = {};
+  function avHTML(t, cls){
+    cls = cls || "";
+    if (t.anon) return '<div class="av ' + cls + '" style="background:#8fa3ad">؟</div>';
+    var u = (t.fromUser && usersMap[t.fromUser]) ? usersMap[t.fromUser] : null;
+    var a = u && u.avatar ? String(u.avatar) : "";
+    if (a && a.indexOf("data:") === 0){
+      return '<div class="av ' + cls + '" style="background-image:url(' + a + ');background-size:cover;background-position:center"></div>';
+    }
+    if (a){
+      return '<div class="av ' + cls + '" style="background:' + GRADS[hashStr(a) % GRADS.length] + '">' + esc(a) + '</div>';
+    }
+    return '<div class="av ' + cls + '">' + esc((t.name || "؟").charAt(0)) + '</div>';
+  }
+
+  /* ---------- threads ---------- */
+  function buildThreads(msgs){
+    var map = {}, order = [];
+    msgs.forEach(function(m){
+      var named = (m.anon === false);
+      var key = named ? ("u:" + (m.fromUser || m.fromName || "x")) : ("m:" + m.id);
+      if (!map[key]){
+        map[key] = {key:key, name: named ? (m.fromName || m.fromUser || "بدون اسم") : "مجهول",
+          fromUser: named ? (m.fromUser || null) : null, anon: !named,
+          msgs: [], lastTs: 0, pinned: false, unread: 0};
+        order.push(key);
+      }
+      var t = map[key];
+      t.msgs.push(m);
+      if ((m.ts || 0) > t.lastTs) t.lastTs = m.ts || 0;
+      if (m.pinned) t.pinned = true;
+      if (!seenMap[m.id]) t.unread++;
+    });
+    var arr = order.map(function(k){ return map[k]; });
+    arr.forEach(function(t){ t.msgs.sort(function(a,b){ return (a.ts||0)-(b.ts||0); }); });
+    arr.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
+    return arr;
+  }
+
+  function updateBadges(){
+    var n = 0;
+    threads.forEach(function(t){ n += t.unread || 0; });
+    var b = $("navBadge");
+    if (!b) return;
+    if (n > 0){ b.textContent = n > 99 ? "99+" : String(n); b.classList.remove("hide"); }
+    else b.classList.add("hide");
+  }
+
+  function renderThreads(){
+    var q = norm($("qSearch") ? $("qSearch").value : "");
+    var arr = threads.filter(function(t){
+      if (!q) return true;
+      if (norm(t.name).indexOf(q) >= 0) return true;
+      return t.msgs.some(function(m){ return norm(m.text || "").indexOf(q) >= 0; });
+    });
+    if (!arr.length){
+      $("ibList").innerHTML = '<div class="empty">' + (q ? "مفيش نتايج للبحث" : "لسه مفيش رسايل.<br>ابعت لينكك لأصحابك 🤍") + '</div>';
+      updateBadges();
+      return;
+    }
+    var h = "";
+    arr.forEach(function(t){
+      var last = t.msgs[t.msgs.length - 1] || {};
+      var prev = String(last.text || "").replace(/\s+/g, " ").trim();
+      if (prev.length > 62) prev = prev.slice(0, 62) + "…";
+      h += '<div class="row" data-thread="' + t.key + '">' +
+        avHTML(t, "") +
+        '<div class="mid">' +
+          '<div class="nm">' + (t.pinned ? '<span style="font-size:11px;color:var(--dim)">📌</span>' : '') + esc(t.name) + '</div>' +
+          '<div class="prev">' + esc(prev) + '</div>' +
+        '</div>' +
+        '<div class="side">' +
+          '<div class="tm">' + listTime(t.lastTs) + '</div>' +
+          '<div class="srow2">' +
+            (t.unread ? '<span class="badge">' + (t.unread > 99 ? "99+" : t.unread) + '</span>' : '') +
+            '<button class="more" data-menu="' + t.key + '" aria-label="خيارات">⋮</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    $("ibList").innerHTML = h;
+    updateBadges();
+  }
+
+  /* ---------- inbox ---------- */
+  function openInbox(){
+    showMsgsPane();
     $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل</div>';
     jget(BASE + "/users/" + currentUser + ".json").then(function(u){
       if (!u) return;
@@ -740,7 +1074,10 @@
       jput(BASE + "/users/" + currentUser + "/lastSeen.json", Date.now()).catch(function(){});
     }).catch(function(){});
 
-    jget(BASE + "/messages/" + currentUser + ".json").then(function(v){
+    jget(BASE + "/users.json").catch(function(){ return {}; }).then(function(all){
+      usersMap = all || {};
+      return jget(BASE + "/messages/" + currentUser + ".json");
+    }).then(function(v){
       v = v || {};
       var arr = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; });
       msgCache = {};
@@ -749,24 +1086,8 @@
       $("stAll").textContent = arr.length;
       $("stAnon").textContent = anonN;
       $("stNamed").textContent = arr.length - anonN;
-      if (!arr.length){
-        $("ibList").innerHTML = '<div class="empty">لسه مفيش رسايل.<br>ابعت لينكك لأصحابك 🤍</div>';
-        return;
-      }
-      arr.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.ts||0)-(a.ts||0); });
-      var html = "";
-      arr.forEach(function(m){
-        var tag = (m.anon === false && m.fromName) ? ('من ' + esc(m.fromName)) : 'مجهولة';
-        html += '<div class="card msg' + (m.pinned ? ' pin' : '') + '" data-id="' + m.id + '">' +
-          '<div class="txt">' + esc(m.text || "") + '</div>' +
-          '<div class="meta"><span class="tag">' + tag + '</span><span>' + fmt(m.ts) + '</span>' +
-          '<span class="acts">' +
-          '<button data-pub="' + m.id + '" class="' + (m.pub ? 'on' : '') + '">' + (m.pub ? I_GLOBE : I_EYE) + '</button>' +
-          '<button data-pin="' + m.id + '" class="' + (m.pinned ? 'on' : '') + '">' + (m.pinned ? '\u2605' : '\u2606') + '</button>' +
-          '<button data-del="' + m.id + '">\u2715</button>' +
-          '</span></div></div>';
-      });
-      $("ibList").innerHTML = html;
+      threads = buildThreads(arr);
+      renderThreads();
     }).catch(function(){
       $("ibList").innerHTML = '<div class="empty">مش قادر أجيب الرسايل. اتأكد من النت.</div>';
     });
@@ -774,58 +1095,138 @@
     loadMyQuestions();
   }
 
-  /* ---------- clicks ---------- */
-  document.addEventListener("click", function(ev){
-    var t = ev.target;
-    if (!t || !t.getAttribute) return;
-    var th = t.getAttribute("data-theme");
-    if (th){ applyTheme(th); paintThemeSel(); return; }
-    if (t.getAttribute("data-close")){ closeSheets(); return; }
+  /* ---------- conversation ---------- */
+  function bubbleIn(m){
+    return '<div class="bubble in" data-msg="' + m.id + '">' + esc(m.text || "") +
+      '<div class="bmeta"><span>' + clockOf(m.ts) + '</span></div>' +
+      '<button class="bact" data-menu-msg="' + m.id + '">⋮</button></div>';
+  }
+  function bubbleOut(r){
+    return '<div class="bubble out">' + esc(r.text || "") +
+      '<div class="bmeta"><span class="tick">✓✓</span><span>' + clockOf(r.ts) + '</span></div></div>';
+  }
 
-    var pub = t.getAttribute("data-pub");
-    if (pub){
-      var nowOn = !t.classList.contains("on");
-      var m = msgCache[pub] || {};
-      jput(BASE + "/messages/" + currentUser + "/" + pub + "/pub.json", nowOn).then(function(){
-        if (nowOn) return jput(BASE + "/public/" + currentUser + "/" + pub + ".json", {text: m.text || "", ts: m.ts || Date.now()});
-        return jdel(BASE + "/public/" + currentUser + "/" + pub + ".json");
-      }).then(openInbox).catch(openInbox);
-      return;
+  function renderChat(){
+    var t = curThread; if (!t) return;
+    var box = $("chMsgs");
+    box.innerHTML = '<div class="spin">بنجيب الرسايل</div>';
+    Promise.all(t.msgs.map(function(m){
+      return jget(BASE + "/messages/" + currentUser + "/" + m.id + "/replies.json")
+        .then(function(v){ return {m: m, r: v || {}}; })
+        .catch(function(){ return {m: m, r: {}}; });
+    })).then(function(list){
+      var items = [];
+      list.forEach(function(x){
+        items.push({ts: x.m.ts || 0, html: bubbleIn(x.m)});
+        var keys = Object.keys(x.r || {});
+        keys.sort(function(a,b){ return (x.r[a].ts||0) - (x.r[b].ts||0); });
+        keys.forEach(function(k){ items.push({ts: (x.r[k].ts || 0) + 0.5, html: bubbleOut(x.r[k])}); });
+      });
+      items.sort(function(a,b){ return a.ts - b.ts; });
+      var h = "", lastDay = "";
+      items.forEach(function(it){
+        var day = dayLabel(it.ts);
+        if (day !== lastDay){ h += '<div class="day">' + esc(day) + '</div>'; lastDay = day; }
+        h += it.html;
+      });
+      box.innerHTML = h || '<div class="empty">مفيش رسايل</div>';
+      box.scrollTop = box.scrollHeight;
+    }).catch(function(){
+      box.innerHTML = '<div class="empty">مش قادر أجيب المحادثة</div>';
+    });
+  }
+
+  function openChat(key){
+    var t = null;
+    threads.forEach(function(x){ if (x.key === key) t = x; });
+    if (!t) return;
+    curThread = t;
+    show("chat");
+    var av = {name: t.name};
+    if (!t.anon && t.fromUser && usersMap[t.fromUser]) av = usersMap[t.fromUser];
+    paintAvatar($("chAv"), av);
+    $("chName").textContent = t.name;
+    $("chStatus").textContent = t.anon ? "مجهول" : (t.fromUser ? "@" + t.fromUser : "");
+    if (!t.anon && t.fromUser){
+      jget(BASE + "/users/" + t.fromUser + ".json").then(function(u){
+        if (!u) return;
+        var online = u.showOnline !== false && u.lastSeen && (Date.now() - u.lastSeen < 180000);
+        $("chStatus").textContent = online ? "متصل الآن" : ("آخر ظهور " + ago(u.lastSeen));
+      }).catch(function(){});
     }
-    var pin = t.getAttribute("data-pin");
-    if (pin){
-      var on = t.classList.contains("on");
-      jput(BASE + "/messages/" + currentUser + "/" + pin + "/pinned.json", !on).then(openInbox);
-      return;
-    }
-    var id = t.getAttribute("data-del");
-    if (id){
-      var card = t.closest ? t.closest(".msg") : null;
-      if (card && card.parentNode) card.parentNode.removeChild(card);
-      jdel(BASE + "/messages/" + currentUser + "/" + id + ".json")
-        .then(function(){ return jdel(BASE + "/public/" + currentUser + "/" + id + ".json"); })
-        .then(openInbox).catch(openInbox);
-      return;
-    }
-    var dq = t.getAttribute("data-delq");
-    if (dq){
-      if (!confirm("تحذف السؤال ده؟")) return;
-      jdel(BASE + "/questions/" + currentUser + "/list/" + dq + ".json").then(function(){ loadMyQuestions(); });
-      return;
-    }
-    var da = t.getAttribute("data-delans");
-    if (da){
-      if (!confirm("تحذف الإجابة دي؟")) return;
-      jdel(BASE + "/answers/" + currentUser + "/" + da + ".json").then(openAnswers);
-      return;
-    }
-    var idea = t.getAttribute("data-idea");
-    if (idea){ $("qNew").value = idea; $("qAns").focus(); return; }
+    t.msgs.forEach(function(m){ seenMap[m.id] = 1; });
+    saveSeen();
+    t.unread = 0;
+    $("chInput").value = "";
+    $("chErr").textContent = "";
+    renderChat();
+    renderThreads();
+  }
+
+  $("chatBack").onclick = function(){ curThread = null; openInbox(); };
+  $("chSend").onclick = sendReply;
+  $("chInput").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); sendReply(); }
   });
+  $("chMenu").onclick = function(){
+    if (!curThread) return;
+    var last = curThread.msgs[curThread.msgs.length - 1];
+    if (last) openMsgSheet(last.id);
+  };
+
+  var cdTimer = null;
+  function countdownErr(ms){
+    if (cdTimer) clearInterval(cdTimer);
+    var end = Date.now() + ms;
+    function tick(){
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0){ clearInterval(cdTimer); cdTimer = null; $("chErr").textContent = ""; return; }
+      $("chErr").textContent = "استنى " + left + " ثانية قبل ما تبعت تاني";
+    }
+    tick(); cdTimer = setInterval(tick, 300);
+  }
+
+  function sendReply(){
+    if (!curThread || !currentUser) return;
+    var txt = $("chInput").value.trim();
+    $("chErr").textContent = "";
+    if (!txt) return;
+    var key = "sarehni.lastr." + curThread.key;
+    var last = 0;
+    try { last = parseInt(localStorage.getItem(key) || "0", 10); } catch(e){}
+    var wait = 10000 - (Date.now() - last);
+    if (wait > 0){ countdownErr(wait); return; }
+    var target = curThread.msgs[curThread.msgs.length - 1];
+    if (!target) return;
+    $("chSend").disabled = true;
+    jpost(BASE + "/messages/" + currentUser + "/" + target.id + "/replies.json", {text: txt, ts: Date.now()})
+      .then(function(){
+        try { localStorage.setItem(key, String(Date.now())); } catch(e){}
+        $("chSend").disabled = false;
+        $("chInput").value = "";
+        renderChat();
+      }).catch(function(){
+        $("chSend").disabled = false;
+        $("chErr").textContent = "مبعتش، اتأكد من النت";
+      });
+  }
+
+  /* ---------- message actions ---------- */
+  function openMsgSheet(msgId){
+    var m = msgCache[msgId];
+    if (!m) return;
+    $("msgSheetT").textContent = "خيارات الرسالة";
+    $("msgSheetBody").innerHTML =
+      '<button class="sbtn" data-pin="' + msgId + '">' + (m.pinned ? "شيل التثبيت" : "ثبّت في الأول") + '</button>' +
+      '<button class="sbtn" data-pub="' + msgId + '">' + (m.pub ? "شيلها من الرسايل العامة" : "انشرها في الرسايل العامة") + '</button>' +
+      '<button class="sbtn danger" data-del="' + msgId + '">حذف الرسالة</button>';
+    openSheet("msgSheet");
+  }
 
   /* ---------- copy ---------- */
   function copyText(txt, btn){
     var done = function(){
+      if (!btn) return;
       var old = btn.textContent; btn.textContent = "اتنسخ ✅";
       setTimeout(function(){ btn.textContent = old; }, 1500);
     };
@@ -845,12 +1246,81 @@
     if (navigator.share) navigator.share({title:"صارحني", text:"ابعتلي رسالة من غير اسم 👇", url:url}).catch(function(){});
     else copyText(url, this);
   };
-  $("copyQLink").onclick = function(){
+  $("copyQLink") && ($("copyQLink").onclick = function(){
     if (!qCache.length){ alert("اعمل أسئلة الأول"); return; }
     copyText(quizLinkFor(currentUser), this);
-  };
+  });
 
-  /* ---------- send page ---------- */
+  /* ---------- clicks ---------- */
+  var ATTRS = "[data-theme],[data-close],[data-menu],[data-menu-msg],[data-thread],[data-pub],[data-pin],[data-del],[data-delq],[data-delans],[data-idea]";
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if (!t || !t.getAttribute) return;
+    if (t.closest){
+      var near = t.closest(ATTRS);
+      if (near) t = near;
+    }
+    var th = t.getAttribute("data-theme");
+    if (th){ applyTheme(th); paintThemeSel(); return; }
+    if (t.getAttribute("data-close")){ closeSheets(); return; }
+
+    var menu = t.getAttribute("data-menu");
+    if (menu){
+      var th2 = null;
+      threads.forEach(function(x){ if (x.key === menu) th2 = x; });
+      if (th2 && th2.msgs.length) openMsgSheet(th2.msgs[th2.msgs.length - 1].id);
+      return;
+    }
+    var mmsg = t.getAttribute("data-menu-msg");
+    if (mmsg){ openMsgSheet(mmsg); return; }
+
+    var thr = t.getAttribute("data-thread");
+    if (thr){ openChat(thr); return; }
+
+    var pub = t.getAttribute("data-pub");
+    if (pub){
+      var m = msgCache[pub] || {};
+      var nowOn = !m.pub;
+      closeSheets();
+      jput(BASE + "/messages/" + currentUser + "/" + pub + "/pub.json", nowOn).then(function(){
+        if (nowOn) return jput(BASE + "/public/" + currentUser + "/" + pub + ".json", {text: m.text || "", ts: m.ts || Date.now()});
+        return jdel(BASE + "/public/" + currentUser + "/" + pub + ".json");
+      }).then(function(){ if (curThread) renderChat(); openInbox(); }).catch(function(){ openInbox(); });
+      return;
+    }
+    var pin = t.getAttribute("data-pin");
+    if (pin){
+      var was = !!(msgCache[pin] && msgCache[pin].pinned);
+      closeSheets();
+      jput(BASE + "/messages/" + currentUser + "/" + pin + "/pinned.json", !was).then(function(){ openInbox(); }).catch(function(){ openInbox(); });
+      return;
+    }
+    var id = t.getAttribute("data-del");
+    if (id){
+      if (!confirm("تحذف الرسالة دي؟")) return;
+      closeSheets();
+      jdel(BASE + "/messages/" + currentUser + "/" + id + ".json")
+        .then(function(){ return jdel(BASE + "/public/" + currentUser + "/" + id + ".json"); })
+        .then(function(){ curThread = null; openInbox(); }).catch(function(){ openInbox(); });
+      return;
+    }
+    var dq = t.getAttribute("data-delq");
+    if (dq){
+      if (!confirm("تحذف السؤال ده؟")) return;
+      jdel(BASE + "/questions/" + currentUser + "/list/" + dq + ".json").then(function(){ loadMyQuestions(); });
+      return;
+    }
+    var da = t.getAttribute("data-delans");
+    if (da){
+      if (!confirm("تحذف الإجابة دي؟")) return;
+      jdel(BASE + "/answers/" + currentUser + "/" + da + ".json").then(openAnswers);
+      return;
+    }
+    var idea = t.getAttribute("data-idea");
+    if (idea){ $("qNew").value = idea; $("qAns").focus(); return; }
+  });
+
+  /* ---------- send page (visitor) ---------- */
   function openSend(user){
     sendTo = user;
     show("send");
@@ -860,6 +1330,8 @@
     $("sdStatus").textContent = "";
     $("sdPublicWrap").classList.add("hide");
     $("sdPublic").innerHTML = "";
+    $("sdIntro").classList.remove("hide");
+    $("sdIntro").innerHTML = "اكتب اللي في نفسك.<br>هيوصله من غير ما يعرف انت مين.";
 
     jget(BASE + "/users/" + user + ".json").then(function(u){
       if (!u){
@@ -871,9 +1343,7 @@
       $("sdName").textContent = u.name || user;
       paintAvatar($("sdAv"), u);
       var online = u.showOnline !== false && u.lastSeen && (Date.now() - u.lastSeen < 180000);
-      $("sdStatus").innerHTML = online
-        ? '<span class="doton"></span>متصل الآن'
-        : ('آخر ظهور ' + ago(u.lastSeen));
+      $("sdStatus").innerHTML = online ? "متصل الآن" : ("آخر ظهور " + ago(u.lastSeen));
 
       if (currentUser && currentUser === user) return;
       var day = new Date().toDateString();
@@ -893,17 +1363,30 @@
       v = v || {};
       var arr = Object.keys(v).map(function(k){ return v[k]; })
         .filter(function(x){ return x && x.text; })
-        .sort(function(a,b){ return (b.ts||0)-(a.ts||0); })
-        .slice(0, 6);
+        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); })
+        .slice(-6);
       if (!arr.length) return;
       var h = "";
       arr.forEach(function(x){
-        h += '<div class="card msg" style="padding:13px 15px"><div class="txt" style="font-size:14px">' +
-             esc(x.text) + '</div><div class="meta"><span>' + fmt(x.ts) + '</span></div></div>';
+        h += '<div class="bubble in" style="max-width:100%;margin-bottom:7px">' + esc(x.text) +
+             '<div class="bmeta"><span>' + clockOf(x.ts) + '</span></div></div>';
       });
       $("sdPublic").innerHTML = h;
       $("sdPublicWrap").classList.remove("hide");
+      $("sdIntro").classList.add("hide");
     }).catch(function(){});
+  }
+
+  var sdTimer = null;
+  function countdownSd(ms){
+    if (sdTimer) clearInterval(sdTimer);
+    var end = Date.now() + ms;
+    function tick(){
+      var left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0){ clearInterval(sdTimer); sdTimer = null; $("sdErr").textContent = ""; return; }
+      $("sdErr").textContent = "استنى " + left + " ثانية قبل ما تبعت رسالة تانية";
+    }
+    tick(); sdTimer = setInterval(tick, 300);
   }
 
   $("doSend").onclick = function(){
@@ -913,30 +1396,59 @@
     var last = 0;
     try { last = parseInt(localStorage.getItem("sarehni.last." + sendTo) || "0", 10); } catch(err){}
     var wait = 10000 - (Date.now() - last);
-    if (wait > 0){
-      e.textContent = "استنى " + Math.ceil(wait/1000) + " ثانية قبل ما تبعت رسالة تانية";
-      return;
-    }
+    if (wait > 0){ countdownSd(wait); return; }
     $("doSend").disabled = true;
     var anon = $("sdAnon").checked;
     jpost(BASE + "/messages/" + sendTo + ".json", {
       text: text, ts: Date.now(), anon: anon,
       fromName: anon ? null : (myName || null),
       fromUser: currentUser || null
-    }).then(function(){
+    }).then(function(res){
+      var id = (res && res.name) ? res.name : null;
       try { localStorage.setItem("sarehni.last." + sendTo, String(Date.now())); } catch(err){}
+      if (id){ try { localStorage.setItem("sarehni.lastmsg." + sendTo, id); } catch(err){} }
       $("doSend").disabled = false;
+      $("sdText").value = "";
+      $("sdText").style.height = "auto";
       show("sent");
+      loadSentReplies(sendTo, id);
     }).catch(function(){
       $("doSend").disabled = false;
       e.textContent = "مبعتتش، اتأكد من النت";
     });
   };
 
+  function loadSentReplies(user, id){
+    var box = $("sentReplies");
+    box.classList.add("hide");
+    box.innerHTML = "";
+    if (!user) return;
+    if (!id){ try { id = localStorage.getItem("sarehni.lastmsg." + user) || null; } catch(e){} }
+    if (!id) return;
+    jget(BASE + "/messages/" + user + "/" + id + "/replies.json").then(function(v){
+      v = v || {};
+      var keys = Object.keys(v);
+      if (!keys.length) return;
+      keys.sort(function(a,b){ return (v[a].ts||0)-(v[b].ts||0); });
+      var h = '<div class="day" style="align-self:center;margin-bottom:8px">رد ' + esc(user) + '</div>';
+      keys.forEach(function(k){
+        h += '<div class="bubble in" style="max-width:100%;margin-bottom:7px">' + esc(v[k].text || "") +
+          '<div class="bmeta"><span>' + clockOf(v[k].ts) + '</span></div></div>';
+      });
+      box.innerHTML = h;
+      box.classList.remove("hide");
+    }).catch(function(){});
+  }
+
+  $("sdBack").onclick = function(){ location.hash = ""; route(); };
   $("sendAnother").onclick = function(){ $("sdText").value = ""; show("send"); };
   $("sdSignup").onclick = function(){ location.hash = ""; show("signup"); };
   $("sentSignup").onclick = function(){ location.hash = ""; show("signup"); };
   $("sdQuiz").onclick = function(){ if (sendTo) location.hash = "#/q/" + sendTo; };
+  $("sdText").addEventListener("input", function(){
+    this.style.height = "auto";
+    this.style.height = Math.min(this.scrollHeight, 100) + "px";
+  });
 
   /* ---------- questions (owner) ---------- */
   var IDEAS = [
@@ -949,7 +1461,7 @@
     IDEAS.forEach(function(q){
       var b = document.createElement("button");
       b.className = "chip"; b.textContent = q; b.setAttribute("data-idea", q);
-      b.style.cursor = "pointer";
+      b.style.cssText = "font-size:11.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;font-family:inherit";
       g.appendChild(b);
     });
   })();
@@ -963,21 +1475,22 @@
       renderQsPreview();
       renderQEdit();
     }).catch(function(){
-      $("qsPreview").innerHTML = '<div class="empty">مش قادر أجيب الأسئلة</div>';
+      var el = $("qsPreview"); if (el) el.innerHTML = '<div class="empty">مش قادر أجيب الأسئلة</div>';
     });
   }
 
   function renderQsPreview(){
+    var el = $("qsPreview"); if (!el) return;
     if (!qCache.length){
-      $("qsPreview").innerHTML = '<div class="empty">لسه مفيش أسئلة.<br>ابدأ بضغطة على "اعمل أسئلتك"</div>';
+      el.innerHTML = '<div class="empty">لسه مفيش أسئلة.<br>ابدأ بضغطة على "اعمل أسئلتك"</div>';
       return;
     }
-    var h = '<div style="font-size:12.5px;color:var(--dim);margin:0 4px 9px;font-weight:600">أسئلتك (' + qCache.length + ')</div>';
+    var h = '<div style="font-size:12px;color:var(--dim);margin:6px 2px 8px;font-weight:600">أسئلتك (' + qCache.length + ')</div>';
     qCache.forEach(function(x){
       h += '<div class="card qcard"><div class="qq">' + esc(x.q) + '</div>' +
            '<div class="qa">الإجابة: ' + esc(x.a) + '</div></div>';
     });
-    $("qsPreview").innerHTML = h;
+    el.innerHTML = h;
   }
 
   function renderQEdit(){
@@ -987,10 +1500,10 @@
     }
     var h = "";
     qCache.forEach(function(x, i){
-      h += '<div class="card qcard" style="display:flex;align-items:center;gap:10px">' +
-        '<div style="flex:1"><div class="qq">' + (i+1) + '. ' + esc(x.q) + '</div>' +
+      h += '<div class="card" style="display:flex;align-items:center;gap:10px">' +
+        '<div style="flex:1;min-width:0"><div class="qq">' + (i+1) + '. ' + esc(x.q) + '</div>' +
         '<div class="qa">الإجابة: ' + esc(x.a) + '</div></div>' +
-        '<button class="ic" data-delq="' + x.id + '" style="color:#ff6b81;width:34px;height:34px">\u2715</button></div>';
+        '<button class="ic" data-delq="' + x.id + '" style="color:#e5484d;width:32px;height:32px">✕</button></div>';
     });
     $("qList").innerHTML = h;
   }
@@ -1006,8 +1519,8 @@
   };
 
   $("goQedit").onclick = function(){ show("qedit"); renderQEdit(); };
-  $("qeditBack").onclick = function(){ show("inbox"); setTab("qs"); };
-  $("ansBack").onclick = function(){ show("inbox"); setTab("qs"); };
+  $("qeditBack").onclick = function(){ showQsPane(); };
+  $("ansBack").onclick = function(){ showQsPane(); };
   $("seeAnswers").onclick = function(){ openAnswers(); };
 
   function openAnswers(){
@@ -1033,7 +1546,7 @@
             return '<div>' + (i.ok ? '<span class="ok">✓</span>' : '<span class="bad">✕</span>') + ' ' +
               esc(i.q) + ' — <b>' + esc(i.a || "—") + '</b></div>';
           }).join('') + '</div>' +
-          '<div style="text-align:left;margin-top:8px"><button class="ic" data-delans="' + x.id + '" style="color:#ff6b81;width:32px;height:32px;display:inline-flex">\u2715</button></div>' +
+          '<div style="text-align:left;margin-top:8px"><button class="ic" data-delans="' + x.id + '" style="color:#e5484d;width:32px;height:32px;display:inline-flex">✕</button></div>' +
           '</div>';
       });
       $("ansList").innerHTML = h;
@@ -1067,9 +1580,9 @@
       $("qzCount").textContent = arr.length + " سؤال";
       var h = "";
       arr.forEach(function(x, i){
-        h += '<div class="card" style="padding:14px;margin-bottom:9px">' +
-          '<div style="font-size:14px;line-height:1.7;margin-bottom:9px">' + (i+1) + '. ' + esc(x.q) + '</div>' +
-          '<input data-qid="' + x.id + '" placeholder="إجابتك" maxlength="60" />' +
+        h += '<div class="card" style="margin-bottom:9px">' +
+          '<div style="font-size:14.5px;line-height:1.7;margin-bottom:9px">' + (i+1) + '. ' + esc(x.q) + '</div>' +
+          '<input class="txt" data-qid="' + x.id + '" placeholder="إجابتك" maxlength="60" />' +
           '</div>';
       });
       $("qzForm").innerHTML = h;
@@ -1121,11 +1634,14 @@
   $("goSignup").onclick = function(){ show("signup"); };
   $("goLogin").onclick = function(){ show("login"); };
   $("backHome1").onclick = function(){ show("home"); };
+  $("backHome1b").onclick = function(){ show("home"); };
   $("backHome2").onclick = function(){ show("home"); };
+  $("backHome2b").onclick = function(){ show("home"); };
 
   window.addEventListener("hashchange", route);
   route();
 })();
+
 </script>
 </body>
 </html>
