@@ -1638,12 +1638,11 @@
     $("msgSheetBody").innerHTML =
       '<button class="sbtn" data-open="' + esc(t.key) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg>افتح المحادثة</button>' +
       '<button class="sbtn" data-pin="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (last.pinned ? "شيل التثبيت" : "ثبّت في الأول") + '</button>' +
-      '<button class="sbtn" data-pub="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg>' + (last.pub ? "شيلها من الرسايل العامة" : "انشرها في الرسايل العامة") + '</button>' +
       '<button class="sbtn danger" data-del="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرسالة</button>';
     openSheet("msgSheet");
   }
   $("msgSheetBody").addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-open],[data-pin],[data-pub],[data-del]") : null;
+    var b = ev.target.closest ? ev.target.closest("[data-open],[data-pin],[data-del]") : null;
     if (!b) return;
     var openKey = b.getAttribute("data-open");
     if (openKey){ closeSheets(); openChat(openKey); return; }
@@ -1654,7 +1653,6 @@
       jput(BASE + "/messages/" + ST.user + "/" + pin + "/pinned.json", !was).then(loadInbox).catch(loadInbox);
       return;
     }
-    var pub = b.getAttribute("data-pub");
     if (pub){
       var mm = msgById(pub) || {}, nowOn = !mm.pub;
       closeSheets();
