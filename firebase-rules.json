@@ -111,6 +111,33 @@
         ".read": "auth != null && $uid == root.child('uids').child(auth.uid).val()",
         ".write": "auth != null"
       }
+    },
+    "blocks": {
+      "$u": {
+        ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
+        "$other": {
+          ".read": "auth != null && $other == root.child('uids').child(auth.uid).val()",
+          ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
+        }
+      }
+    },
+    "fav": {
+      "$u": {
+        ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
+        ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
+      }
+    },
+    "unread": {
+      "$u": {
+        ".read": "auth != null && root.child('uids').child(auth.uid).val() == $u",
+        ".write": "auth != null && root.child('uids').child(auth.uid).val() == $u"
+      }
+    },
+    "dmCleared": {
+      "$pair": {
+        ".read": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))",
+        ".write": "auth != null && (($pair.beginsWith(root.child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('uids').child(auth.uid).val())))"
+      }
     }
   }
 }

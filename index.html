@@ -1612,8 +1612,9 @@
       updateBadges(); return;
     }
     var arr = ST.threads.filter(function(t){
+      if (t.other && ST.blocks && ST.blocks[t.other]) return false;
       if (chip === "unread" && !t.unread) return false;
-      if (chip === "pin" && !t.pinned) return false;
+      if (chip === "pin" && !(t.pinned || t.fav)) return false;
       if (!q) return true;
       if (norm(t.name).indexOf(q) >= 0) return true;
       return t.msgs.some(function(m){ return norm(m.text || "").indexOf(q) >= 0; });
@@ -1685,7 +1686,9 @@
     var key = row.getAttribute("data-thread");
     lpTimer = setTimeout(function(){
       lpFired = true;
-      openThreadSheet(key);
+      var t = findThread(key);
+      if (t && t.dm){ ST.threadRow = t; openRowMenu(key); }
+      else openThreadSheet(key);
     }, 520);
   }
   function lpEnd(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
@@ -1781,7 +1784,7 @@
   $("chCall").onclick = function(){ startCall("voice"); };
   $("chMenu").onclick = function(){
     if (!ST.thread) return;
-    openThreadSheet(ST.thread.key);
+    openChatMenu();
   };
 
   function bubbleIn(m){
@@ -2874,6 +2877,148 @@
     openSheet("aboutSheet");
   }
 
+  function canShortcut(){ return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+  function shareOrCopy(title, text, url){
+    try {
+      if (navigator.share){ navigator.share({title:title || "Wasi", text:text || "", url:url || undefined}).catch(function(){}); return; }
+    } catch(e){}
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url || text || "").then(function(){ toast("اتنسخ اللينك ✅"); }).catch(function(){ toast("مقدرتش أشارك"); });
+        return;
+      }
+    } catch(e){}
+    toast("المشاركة مش مدعومة في المتصفح ده");
+  }
+  function blockUser(o){
+    if (!o || !ST.user) return;
+    jput(BASE + "/blocks/" + ST.user + "/" + o + ".json", Date.now()).catch(function(){});
+    ST.blocks = ST.blocks || {}; ST.blocks[o] = Date.now();
+    ST.threads = ST.threads.filter(function(t){ return t.other !== o; });
+    ST.thread = null;
+    show("inbox"); setTab("msgs"); renderList(); loadInbox();
+    toast("اتحظر " + displayName(o));
+  }
+  function clearChat(o){
+    if (!o || !ST.user) return;
+    var pair = pairOf(ST.user, o), now = Date.now();
+    jput(BASE + "/dmCleared/" + pair + "/" + ST.user + ".json", now).catch(function(){});
+    ST.cleared = ST.cleared || {}; ST.cleared[pair] = now;
+    if (ST.thread && ST.thread.other === o) renderDMChat();
+    renderList();
+    toast("اتمسح محتوى الدردشة من عندك");
+  }
+  function exportChat(t){
+    if (!t) return;
+    var lines = [];
+    (t.msgs || []).forEach(function(m){
+      if (m.del && m.del[ST.user]) return;
+      var who = (m.from === ST.user) ? (ST.me && ST.me.name || ST.user) : (displayName(m.from) || t.name);
+      var when = new Date(m.ts || Date.now()).toLocaleString("ar-EG");
+      lines.push("[" + when + "] " + who + ": " + (m.text || (m.img ? "[صورة]" : (m.audio ? "[رسالة صوتية]" : ""))));
+    });
+    if (!lines.length){ toast("مفيش رسايل تنقلها"); return; }
+    var txt = "محادثة مع " + (t.name || t.other) + " — Wasi\n\n" + lines.join("\n");
+    try {
+      if (navigator.share){ navigator.share({title:"محادثة Wasi", text:txt}).catch(function(){}); return; }
+    } catch(e){}
+    try {
+      var blob = new Blob([txt], {type:"text/plain;charset=utf-8"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wasi-chat-" + (t.other || "chat") + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast("اتنقلت كملف نصي");
+    } catch(e){ toast("مقدرتش أنقل المحادثة"); }
+  }
+
+  /* ---- conversation header menu (WhatsApp's six, dead ones hidden) ---- */
+  function openChatMenu(){
+    var t = ST.thread; if (!t) return;
+    if (!t.dm){ openThreadSheet(t.key); return; }
+    var o = t.other;
+    var rows =
+      '<button class="sbtn" data-chreport="1">إبلاغ</button>' +
+      '<button class="sbtn" data-chblock="1">حظر</button>' +
+      '<button class="sbtn" data-chclear="1">مسح محتوى الدردشة</button>' +
+      '<button class="sbtn" data-chexport="1">نقل الدردشة</button>' +
+      (canShortcut() ? '<button class="sbtn" data-chshort="1">إضافة اختصار</button>' : '') +
+      '<button class="sbtn" data-chshare="1">إضافة إلى القائمة</button>';
+    $("msgSheetT").textContent = t.name || o;
+    $("msgSheetBody").innerHTML = rows;
+    openSheet("msgSheet");
+  }
+  $("msgSheetBody").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-chreport],[data-chblock],[data-chclear],[data-chexport],[data-chshort],[data-chshare]") : null;
+    if (!b) return;
+    var t = ST.thread; if (!t) return;
+    var o = t.other;
+    if (b.getAttribute("data-chreport")){
+      closeSheets();
+      jpost(BASE + "/reports/" + rndHex(12) + ".json", {by:ST.user, against:o, kind:"user", status:"new", ts:Date.now()})
+        .then(function(){ toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ toast("مبعتش، جرب تاني"); });
+      return;
+    }
+    if (b.getAttribute("data-chblock")){
+      closeSheets();
+      askConfirm("تحظر " + (t.name || o) + "؟ مش هيقدر يبعتلك رسايل.", function(){ blockUser(o); }, true);
+      return;
+    }
+    if (b.getAttribute("data-chclear")){
+      closeSheets();
+      askConfirm("تمسح محتوى الدردشة من عندك؟", function(){ clearChat(o); }, true);
+      return;
+    }
+    if (b.getAttribute("data-chexport")){ closeSheets(); exportChat(t); return; }
+    if (b.getAttribute("data-chshort")){
+      closeSheets();
+      toast("ثبّت التطبيق على الشاشة الرئيسية الأول، بعدها الاختصار يشتغل");
+      return;
+    }
+    if (b.getAttribute("data-chshare")){ closeSheets(); shareOrCopy("Wasi", "", location.origin + location.pathname); return; }
+  });
+
+  /* ---- chat list row menu (WhatsApp's list, dead ones hidden) ---- */
+  function openRowMenu(key){
+    var t = findThread(key); if (!t) return;
+    if (!t.dm){ openThreadSheet(key); return; }
+    var o = t.other;
+    var rows =
+      (canShortcut() ? '<button class="sbtn" data-rowshort="1">إضافة اختصار للدردشة</button>' : '') +
+      '<button class="sbtn" data-rowinfo="1">معلومات جهة الاتصال</button>' +
+      '<button class="sbtn" data-rowunread="1">تمييز كغير مقروءة</button>' +
+      '<button class="sbtn" data-rowfav="1">' + (t.fav ? "إزالة من المفضلة" : "إضافة إلى المفضلة") + '</button>' +
+      '<button class="sbtn" data-rowshare="1">إضافة إلى القائمة</button>' +
+      '<button class="sbtn danger" data-rowclear="1">مسح محتوى الدردشة</button>';
+    $("msgSheetT").textContent = t.name || o;
+    $("msgSheetBody").innerHTML = rows;
+    openSheet("msgSheet");
+  }
+  $("msgSheetBody").addEventListener("click", function(ev){
+    var b = ev.target.closest ? ev.target.closest("[data-rowshort],[data-rowinfo],[data-rowunread],[data-rowfav],[data-rowshare],[data-rowclear]") : null;
+    if (!b) return;
+    var t = ST.threadRow; if (!t) return;
+    var o = t.other;
+    if (b.getAttribute("data-rowshort")){ closeSheets(); toast("ثبّت التطبيق على الشاشة الرئيسية الأول، بعدها الاختصار يشتغل"); return; }
+    if (b.getAttribute("data-rowinfo")){ closeSheets(); openContact(o); return; }
+    if (b.getAttribute("data-rowunread")){
+      closeSheets();
+      t.unread = Math.max(1, t.unread || 1);
+      jput(BASE + "/unread/" + ST.user + "/" + o + ".json", 1).catch(function(){});
+      renderList(); toast("اتعلمت كغير مقروءة");
+      return;
+    }
+    if (b.getAttribute("data-rowfav")){
+      closeSheets();
+      t.fav = !t.fav;
+      jput(BASE + "/fav/" + ST.user + "/" + o + ".json", t.fav ? 1 : null).catch(function(){});
+      renderList(); toast(t.fav ? "اتضافت للمفضلة ⭐" : "اتشالت من المفضلة");
+      return;
+    }
+    if (b.getAttribute("data-rowshare")){ closeSheets(); shareOrCopy("Wasi", "", location.origin + location.pathname); return; }
+    if (b.getAttribute("data-rowclear")){ closeSheets(); askConfirm("تمسح محتوى الدردشة من عندك؟", function(){ clearChat(o); }, true); return; }
+  });
+
   function showSecurityCode(){
     var t = ST.thread; if (!t || !t.other) return;
     var pair = [ST.user, t.other].sort().join("|");
@@ -3335,7 +3480,9 @@
     var box = $("chMsgs");
     var h = "", lastDay = "", prevSide = null;
     if (!t.msgs.length) h = '<div class="chipday">ابدأ المحادثة — اكتب أول رسالة</div>';
+    var cutNow = ST.cleared && ST.cleared[pairOf(ST.user, t.other)] || 0;
     t.msgs.forEach(function(m){
+      if (cutNow && (m.ts || 0) <= cutNow) return;
       var day = dayLabel(m.ts || 0);
       if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
       if (m.del && m.del[ST.user]) return;
@@ -3364,26 +3511,42 @@
     openChat(t.key);
   }
   function loadDMThreads(me, done){
-    jget(BASE + "/dmIndex/" + me + ".json").then(function(idx){
-      idx = idx || {};
-      var others = Object.keys(idx).filter(function(o){ return o && o !== me; });
+    Promise.all([
+      jget(BASE + "/dmIndex/" + me + ".json").catch(function(){ return {}; }),
+      jget(BASE + "/blocks/" + me + ".json").catch(function(){ return {}; }),
+      jget(BASE + "/fav/" + me + ".json").catch(function(){ return {}; }),
+      jget(BASE + "/dmCleared.json").catch(function(){ return {}; })
+    ]).then(function(rs){
+      var idx = rs[0] || {}, blocks = rs[1] || {}, favs = rs[2] || {}, clearedAll = rs[3] || {};
+      ST.blocks = blocks || {};
+      ST.favs = favs || {};
+      ST.cleared = {};
+      var others = Object.keys(idx).filter(function(o){ return o && o !== me && !blocks[o]; });
       if (!others.length) return done([]);
       return Promise.all(others.map(function(o){
-        return jget(BASE + "/dm/" + pairOf(me, o) + ".json")
-          .then(function(v){ return {other:o, v:v || {}}; })
-          .catch(function(){ return {other:o, v:{}}; });
+        var pair = pairOf(me, o);
+        return jget(BASE + "/dm/" + pair + ".json")
+          .then(function(v){
+            var cl = (clearedAll[pair] && clearedAll[pair][me]) || 0;
+            if (cl) ST.cleared[pair] = cl;
+            return {other:o, v:v || {}, clearedAt: cl};
+          })
+          .catch(function(){ return {other:o, v:{}, clearedAt:0}; });
       })).then(done);
     }).catch(function(){ done(null); });
   }
   function dmThreads(list){
     var out = [];
     list.forEach(function(x){
-      var msgs = Object.keys(x.v).map(function(k){ var m = x.v[k] || {}; m.id = k; return m; });
+      var cut = x.clearedAt || 0;
+      var msgs = Object.keys(x.v).map(function(k){ var m = x.v[k] || {}; m.id = k; return m; })
+        .filter(function(m){ return !(m.del && m.del[ST.user]) && (!cut || (m.ts || 0) > cut); });
       msgs.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
       var u = (ST.users && ST.users[x.other]) || {};
       out.push({
         key:"d:" + x.other, dm:true, other:x.other, name:u.name || x.other, fromUser:x.other,
         anon:false, msgs:msgs, lastTs: msgs.length ? msgs[msgs.length - 1].ts : 0,
+        fav: !!(ST.favs && ST.favs[x.other]),
         pinned:false,
         unread: msgs.filter(function(m){ return m.from !== ST.user && !ST.seen[m.id]; }).length
       });
