@@ -1,0 +1,23 @@
+/* wa.css — WhatsApp-feel polish layered over the app styles */
+.crow{transition:background .12s ease}
+.crow:active{background:var(--panel2)}
+.crow .nm{font-size:16.5px;letter-spacing:-.1px}
+.crow .pv{font-size:14px;color:var(--dim)}
+.crow .tm{font-size:11.5px;color:var(--dim2)}
+.crow.unread .nm{font-weight:700}
+.bdg{background:#25d366 !important;color:#fff !important;font-size:11.5px !important;font-weight:700 !important;min-width:20px;height:20px;line-height:20px;border-radius:10px;text-align:center;padding:0 6px}
+.sheet{transition:transform .24s cubic-bezier(.2,.85,.25,1);will-change:transform}
+.msg{animation:waIn .16s ease-out}
+@keyframes waIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+.chipday{background:rgba(255,255,255,.92);box-shadow:0 1px 1px rgba(11,20,26,.08)}
+.hdr{box-shadow:0 1px 0 rgba(11,20,26,.06)}
+.hbtn:active,.send:active,.cbtn:active{transform:scale(.94);transition:transform .1s}
+.fab{box-shadow:0 4px 10px rgba(11,20,26,.22)}
+.tick{color:var(--tick)}
+.scroll,.wall,#ibList,#chMsgs{scrollbar-width:none}
+.scroll::-webkit-scrollbar,.wall::-webkit-scrollbar,#ibList::-webkit-scrollbar,#chMsgs::-webkit-scrollbar{width:0;height:0}
+.wrow:active{background:var(--panel2)}
+.txthold{line-height:1.42;font-size:15.5px}
+.msg .mt{opacity:.85}
+.chfind{animation:waDrop .16s ease-out}
+@keyframes waDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
