@@ -124,7 +124,7 @@
     var chat = document.getElementById("chat"); if (!chat) return;
     var bar = document.createElement("div");
     bar.id = "chFind";
-    bar.className = "chfind hide";
+    bar.className = "chfind";
     bar.style.cssText = "display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid rgba(0,0,0,.08)";
     bar.innerHTML = '<input id="chFindIn" placeholder="ابحث في المحادثة" style="flex:1;border:0;background:#fff;border-radius:18px;padding:8px 14px;font:inherit;font-size:14px;outline:none;min-width:0" />' +
       '<span id="chFindN" style="font-size:12px;color:var(--dim);min-width:44px;text-align:center">0/0</span>' +
@@ -141,7 +141,7 @@
   function openSearch(){
     buildSearch();
     var bar = document.getElementById("chFind"); if (!bar) return;
-    bar.style.display = "flex"; srch.open = true;
+    bar.style.display = "flex"; srch.open = true; bar.classList.remove("hide");
     var inp = document.getElementById("chFindIn"); inp.value = ""; inp.focus();
     runSearch("");
   }
