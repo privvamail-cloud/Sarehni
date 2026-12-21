@@ -9,7 +9,7 @@
   "use strict";
 
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
-  var OWNER_HASH = "1acc538075ded84979e3bd9cb9f335de0755912366cb311a9e958ab16e2d785b";
+  var OWNER_HASH = "480918d822ef1541fc17fb7da4942fca663636ae738658d8a9f270dc4ab12851";
   var SESS_KEY = "wasi.admin.v1";
 
   /* ---------------- tiny utils ---------------- */
@@ -446,11 +446,41 @@
     if (h === OWNER_HASH) return { id: "owner", name: "المالك", role: "owner" };
     return null;
   }
+  /* sign in with a real app account: the password is checked by Firebase Auth
+     and the account must already be an admin in /adminUids */
+  async function appAccountLogin(user, pass) {
+    var r = await fetch(AUTH_BASE + "signInWithPassword?key=" + FB_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: user + "@wasi.app", password: pass, returnSecureToken: true })
+    });
+    var j = await r.json();
+    if (!j || !j.idToken) return null;
+    authStore(j);
+    var isAdmin = await apiOr("/adminUids/" + j.localId, false);
+    if (isAdmin !== true) return { notAdmin: true };
+    var rec = await apiOr("/admins/" + user, null);
+    return { id: user, name: (rec && rec.name) || user, role: (rec && rec.role) || "owner", at: Date.now() };
+  }
   async function doLogin() {
     var pass = $("gatePass").value;
+    var user = ($("gateUser") && $("gateUser").value || "").trim().toLowerCase();
     if (!pass) { $("gateErr").textContent = "اكتب كود الدخول"; return; }
     $("gateBtn").disabled = true;
     $("gateErr").textContent = "";
+    if (user) {
+      try {
+        var acc = await appAccountLogin(user, pass);
+        if (acc && acc.notAdmin) { $("gateErr").textContent = "الحساب ده مش أدمن"; $("gateBtn").disabled = false; return; }
+        if (!acc) { $("gateErr").textContent = "الاسم أو كلمة السر غلط"; $("gateBtn").disabled = false; return; }
+        S.admin = acc;
+        writeSession(acc);
+        await enterApp();
+        return;
+      } catch (e) {
+        $("gateErr").textContent = "مش قادر أوصل لـ Firebase — اتأكد من النت";
+        $("gateBtn").disabled = false; return;
+      }
+    }
     try {
       var a = await tryLogin(pass);
       if (!a) { $("gateErr").textContent = "كود الدخول غلط"; $("gateBtn").disabled = false; return; }
