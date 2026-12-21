@@ -1231,6 +1231,24 @@
     }
   }
 
+  /* temporary crash reporter (removed once the startup bug is fixed) */
+  window.addEventListener("error", function(e){
+    try {
+      fetch("https://privv11-default-rtdb.firebaseio.com/sarehni/debug/errors.json", {
+        method: "POST",
+        body: JSON.stringify({ m: String(e.message || ""), l: e.lineno || 0, c: e.colno || 0, stack: String((e.error && e.error.stack) || "").slice(0, 400), ts: Date.now() })
+      });
+    } catch (x) {}
+  });
+  window.addEventListener("unhandledrejection", function(e){
+    try {
+      fetch("https://privv11-default-rtdb.firebaseio.com/sarehni/debug/rejections.json", {
+        method: "POST",
+        body: JSON.stringify({ m: String((e.reason && (e.reason.message || e.reason)) || ""), stack: String((e.reason && e.reason.stack) || "").slice(0, 400), ts: Date.now() })
+      });
+    } catch (x) {}
+  });
+
   /* ---------------- firebase auth (username accounts) ----------------
      Usernames stay the only thing a person types. Each username is mapped to a
      synthetic address (name@wasi.app) so Firebase Auth can own the password.
@@ -2802,8 +2820,6 @@
   $("callsMenu").onclick = function(){ openSheet("menuSheet"); };
   $("callEnd").onclick = endCall;
 
-  $("chFile").onchange = function(){ var f = this.files && this.files[0]; sendImageFile(f); this.value = ""; };
-  $("chFileCam").onchange = function(){ var f = this.files && this.files[0]; sendImageFile(f); this.value = ""; };
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-info]"), function(r){
     r.onclick = function(){ infoFor(r.getAttribute("data-info")); };
