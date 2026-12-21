@@ -1713,13 +1713,16 @@
       (m.text ? esc(m.text) : "") +
       '<div class="mt"><span>' + clockOf(m.ts) + '</span></div>' + react + '</div>';
   }
-  function bubbleOut(r, parentId, unread){
+  function bubbleOut(r, parentId, tick){
+    var tstate = tick || "read";
+    var tmark = tstate === "sent" ? "✓" : "✓✓";
+    var tcls = tstate === "read" ? "tick" : "tick off";
     var q = r.reply ? '<div class="qrep"><b>' + esc(r.reply.name || "") + '</b><span>' + esc(r.reply.text || "") + '</span></div>' : '';
     var media = r.img ? '<img class="mimg" src="' + r.img + '" />' : (r.audio ? '<audio controls preload="none" src="' + r.audio + '"></audio>' : "");
     var react = r.react ? '<span class="ract">' + esc(r.react) + '</span>' : '';
     return '<div class="msg out' + (r.react ? " hasreact" : "") + '%TAIL%" data-msg="' + esc(parentId || "") + '" data-reply="' + esc(r.id || "") + '">' + q + media +
       (r.text ? esc(r.text) : "") +
-      '<div class="mt"><span class="tick' + (unread ? ' off' : '') + '">✓✓</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
+      '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
   }
 
   function renderChat(){
@@ -2858,7 +2861,8 @@
       if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
-      var html = mine ? bubbleOut(m, m.id, !(t.readAt && m.ts && t.readAt >= m.ts)) : bubbleIn(m);
+      var tstate = (t.readAt && m.ts && t.readAt >= m.ts) ? "read" : (t.otherOnline ? "deliv" : "sent");
+      var html = mine ? bubbleOut(m, m.id, tstate) : bubbleIn(m);
       h += html.replace("%TAIL%", prevSide === side ? "" : " tail");
       prevSide = side;
       ST.replies[m.id] = m;
@@ -2937,12 +2941,14 @@
     Promise.all([
       jget(BASE + "/dm/" + pair + ".json").catch(function(){ return {}; }),
       jget(BASE + "/dmRead/" + pair + "/" + t.other + ".json").catch(function(){ return 0; }),
-      jget(BASE + "/dmTyping/" + pair + "/" + t.other + ".json").catch(function(){ return 0; })
+      jget(BASE + "/dmTyping/" + pair + "/" + t.other + ".json").catch(function(){ return 0; }),
+      jget(BASE + "/users/" + t.other + "/lastSeen.json").catch(function(){ return 0; })
     ]).then(function(r){
-      var v = r[0] || {}, readAt = r[1] || 0, typ = r[2] || 0;
+      var v = r[0] || {}, readAt = r[1] || 0, typ = r[2] || 0, seen = r[3] || 0;
+      t.otherOnline = !!seen && (Date.now() - seen < 70000);
       var msgs = Object.keys(v).map(function(k){ var m = v[k] || {}; m.id = k; return m; });
       msgs.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
-      var sig = msgs.map(function(m){ return m.id + ":" + (m.react||""); }).join("|") + "|" + readAt;
+      var sig = msgs.map(function(m){ return m.id + ":" + (m.react||""); }).join("|") + "|" + readAt + "|" + (t.otherOnline ? 1 : 0);
       var grew = msgs.length !== t.msgs.length;
       t.msgs = msgs;
       t.readAt = readAt;
