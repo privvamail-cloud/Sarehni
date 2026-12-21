@@ -95,8 +95,60 @@
   };
 
   /* ---------------- net ---------------- */
+  /* ---------------- firebase auth (panel identity) ----------------
+     The passcode that unlocks the panel is also the password of one Firebase
+     Auth account (panel@wasi.app). That account's uid is written to
+     /adminUids/<uid>, and the database rules give that uid read on admin data.
+     The passcode screen stays as the second layer. */
+  var FB_KEY = "AIzaSyDc76tMCaT-HA0JARkEjaEv_tH4LiV241w";
+  var AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
+  var TKEY = "wasi.admin.idt", RKEY = "wasi.admin.rt";
+  var TOKEN = null;
+
+  function withAuth(url) {
+    if (!TOKEN) return url;
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "auth=" + encodeURIComponent(TOKEN);
+  }
+  function authStore(j) {
+    TOKEN = j.idToken;
+    try { localStorage.setItem(TKEY, j.idToken); localStorage.setItem(RKEY, j.refreshToken); } catch (e) { }
+  }
+  async function authRefresh() {
+    var rt = null;
+    try { rt = localStorage.getItem(RKEY); } catch (e) { }
+    if (!rt) return false;
+    try {
+      var r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FB_KEY, {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt)
+      });
+      var j = await r.json();
+      if (j && j.id_token) { TOKEN = j.id_token; localStorage.setItem(TKEY, j.id_token); localStorage.setItem(RKEY, j.refresh_token); return true; }
+    } catch (e) { }
+    return false;
+  }
+  async function authGate(pass) {
+    var r = await fetch(AUTH_BASE + "signInWithPassword?key=" + FB_KEY, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "panel@wasi.app", password: pass, returnSecureToken: true })
+    });
+    var j = await r.json();
+    if (j && j.idToken) { authStore(j); return j.localId; }
+    var code = (j.error && j.error.message) || "AUTH_ERR";
+    if (code === "EMAIL_NOT_FOUND") {
+      var r2 = await fetch(AUTH_BASE + "signUp?key=" + FB_KEY, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "panel@wasi.app", password: pass, returnSecureToken: true })
+      });
+      var j2 = await r2.json();
+      if (j2 && j2.idToken) { authStore(j2); return j2.localId; }
+      throw new Error((j2.error && j2.error.message) || "AUTH_ERR");
+    }
+    throw new Error(code);
+  }
+
   function api(path, opts) {
-    return fetch(BASE + path + ".json", opts).then(function (r) {
+    return fetch(withAuth(BASE + path + ".json"), opts).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     });
@@ -395,6 +447,16 @@
     try {
       var a = await tryLogin(pass);
       if (!a) { $("gateErr").textContent = "كود الدخول غلط"; $("gateBtn").disabled = false; return; }
+      var uid = null;
+      try { uid = await authGate(pass); }
+      catch (e) {
+        var m = String(e && e.message || "");
+        if (m === "WEAK_PASSWORD : Password should be at least 6 characters") m = "كود الدخول لازم ٦ حروف على الأقل عشان يشتغل كبصمة دخول";
+        if (m === "INVALID_PASSWORD" || m === "INVALID_LOGIN_CREDENTIALS") m = "الكود صح للوحة بس مش مطابق لبصمة Firebase — استخدم نفس الكود اللي دخلت بيه أول مرة";
+        $("gateErr").textContent = m || "مش قادر أدخّلك على Firebase";
+        $("gateBtn").disabled = false; return;
+      }
+      if (uid) { try { await api("/adminUids/" + uid, { method: "PUT", body: "true" }); } catch (e) { } }
       a.at = Date.now();
       S.admin = a;
       writeSession(a);
@@ -404,6 +466,8 @@
       $("gateBtn").disabled = false;
     }
   }
+  async function bootToken() { await authRefresh(); }
+
   async function enterApp() {
     $("gate").classList.add("hide");
     $("app").classList.remove("hide");
@@ -1276,7 +1340,7 @@
   /* boot */
   (async function () {
     var saved = W.readSession();
-    if (saved && saved.role) { S.admin = saved; await W.enterApp(); return; }
+    if (saved && saved.role) { await W.bootToken(); S.admin = saved; await W.enterApp(); return; }
     $("gatePass").focus();
   })();
 })();

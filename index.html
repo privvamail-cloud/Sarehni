@@ -1240,7 +1240,7 @@
   function restore(){
     var tok = lsGet(LS_TOK), u = lsGet(LS_USER);
     if (lsGet(LS_IDT)) ST.idToken = lsGet(LS_IDT);
-    if (authReady()) authRefresh();
+    var waitAuth = authReady() ? authRefresh() : Promise.resolve(false);
     if (!tok && u){
       return jget(BASE + "/users/" + u + ".json").then(function(o){
         if (o && !o.banned){ startSession(u, o); return true; }
@@ -1248,7 +1248,7 @@
       }).catch(function(){ return false; });
     }
     if (!tok || !u) return Promise.resolve(false);
-    return jget(BASE + "/sessions/" + tok + ".json").then(function(s){
+    return waitAuth.then(function(){ return jget(BASE + "/sessions/" + tok + ".json"); }).then(function(s){
       if (!s || s.u !== u) throw new Error("bad");
       return jget(BASE + "/users/" + u + ".json").then(function(o){
         if (!o || o.banned) throw new Error("gone");
