@@ -405,7 +405,7 @@
       <input class="inp ltr" id="suPass" type="password" placeholder="••••••" maxlength="60" />
       <div class="flabel">كلمة السر تاني</div>
       <input class="inp ltr" id="suPass2" type="password" placeholder="••••••" maxlength="60" />
-      <div class="fhint">كلمة السر بتتخزن مشفّرة (SHA-256 مع salt)، مش نص عادي.</div>
+      <div class="fhint">كلمة السر بتتحقق عند فايربيز، ومش بتتخزن في التطبيق.</div>
       <div class="err" id="suErr"></div>
       <div style="flex:1"></div>
       <button class="btn" id="doSignup">إنشاء الحساب</button>
@@ -1378,29 +1378,40 @@
     suErr("");
     if (name.length < 2){ suErr("اكتب اسمك"); return; }
     if (!/^[a-z0-9_]{3,20}$/.test(user)){ suErr("اسم المستخدم حروف انجليزي وأرقام و _ ، من 3 لـ 20"); return; }
-    if (p1.length < 4){ suErr("كلمة السر ٤ حروف على الأقل"); return; }
+    if (p1.length < 6){ suErr("كلمة السر ٦ حروف على الأقل"); return; }
     if (p1 !== p2){ suErr("كلمتين السر مش زي بعض"); return; }
     var btn = this; btn.disabled = true;
-    jget(BASE + "/users/" + user + ".json").then(function(ex){
-      if (ex){ suErr("اسم المستخدم ده محجوز، جرب حاجة تانية"); btn.disabled = false; return; }
-      var salt = rndHex(24);
-      var rec = {name:name, pass:hashPass(p1, salt), salt:salt, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme()};
-      var create = authReady()
-        ? authSignUp(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; })
-            .catch(function(e){
-              if (e && e.code === "EMAIL_EXISTS") return authSignIn(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; });
-              return null;   /* auth not usable yet: carry on without it */
-            })
-            .then(function(){ return jput(BASE + "/users/" + user + ".json", rec); })
-            .then(function(){ return rec.uid ? bindUid(user, rec.uid) : null; })
-            .then(function(){ return moveCreds(user, rec); })
-        : jput(BASE + "/users/" + user + ".json", rec);
-      return create.then(function(){
-        btn.disabled = false;
-        startSession(user, rec);
-        toast("اتعمل حسابك ✅");
-      });
-    }).catch(function(){ btn.disabled = false; suErr("مفيش نت، جرب تاني"); });
+    function done(rec){
+      btn.disabled = false;
+      startSession(user, rec);
+      toast("اتعمل حسابك ✅");
+    }
+    if (!authReady()){
+      /* no auth service: fall back to the stored hash so the app still works */
+      return jget(BASE + "/users/" + user + ".json").then(function(ex){
+        if (ex){ suErr("اسم المستخدم ده محجوز، جرب حاجة تانية"); btn.disabled = false; return; }
+        var salt = rndHex(24);
+        var rec = {name:name, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme()};
+        return jput(BASE + "/users/" + user + ".json", rec).then(function(){
+          return jput(BASE + "/creds/" + user + ".json", {pass:hashPass(p1, salt), salt:salt, v:2});
+        }).then(function(){ done(rec); });
+      }).catch(function(){ btn.disabled = false; suErr("مفيش نت، جرب تاني"); });
+    }
+    authSignUp(user, p1).then(function(j){
+      authStore(j);
+      var rec = {name:name, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme(), uid:j.localId};
+      return jput(BASE + "/users/" + user + ".json", rec)
+        .then(function(){ return bindUid(user, j.localId); })
+        .then(function(){ done(rec); });
+    }).catch(function(e){
+      btn.disabled = false;
+      var code = (e && e.code) || "";
+      if (code === "EMAIL_EXISTS"){ suErr("اسم المستخدم ده محجوز، جرب حاجة تانية"); return; }
+      if (code === "WEAK_PASSWORD"){ suErr("كلمة السر ضعيفة، ٦ حروف على الأقل"); return; }
+      if (code === "TOO_MANY_ATTEMPTS_TRY_LATER"){ suErr("محاولات كتير، استنى شوية وجرب تاني"); return; }
+      if (code === "CONFIGURATION_NOT_FOUND" || code === "OPERATION_NOT_ALLOWED" || code === "API_KEY_INVALID"){ suErr("خدمة الحسابات مش متاحة دلوقتي"); return; }
+      suErr("مقدرناش نعمل الحساب، جرب تاني");
+    });
   };
 
   $("doLogin").onclick = function(){
@@ -1409,47 +1420,59 @@
     liErr("");
     if (!user || !pass){ liErr("اكتب اسم المستخدم وكلمة السر"); return; }
     var btn = this; btn.disabled = true;
-    jget(BASE + "/users/" + user + ".json").then(function(u){
-      if (!u){ liErr("مفيش حساب بالاسم ده"); btn.disabled = false; return; }
-      if (u.banned){ liErr("الحساب ده متوقف"); btn.disabled = false; return; }
-      function legacyOk(){
-        var creds = null;
-        return jget(BASE + "/creds/" + user + ".json").catch(function(){ return null; }).then(function(c){
-          creds = c || u;
-          var hash = creds && creds.pass;
-          if (!hash) return false;
-          return creds.salt ? (hashPass(pass, creds.salt) === hash) : (hashPass(pass, null) === hash);
-        });
-      }
-      function finish(){
-        btn.disabled = false;
-        startSession(user, u);
-      }
-      if (!authReady()){ return legacyOk().then(function(ok){ if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; } finish(); }); }
-      authSignIn(user, pass).then(function(j){
-        authStore(j);
-        if (u.uid !== j.localId){ u.uid = j.localId; bindUid(user, j.localId); }
-        if (u.pass || u.salt) moveCreds(user, u);
-        finish();
-      }).catch(function(e){
-        var code = (e && e.code) || "";
-        var cfgGap = (code === "CONFIGURATION_NOT_FOUND" || code === "OPERATION_NOT_ALLOWED" || code === "EMAIL_PASSWORD_PROVIDER_DISABLED" || code === "API_KEY_INVALID");
-        if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS" || code === "EMAIL_NOT_FOUND" || code === "NO_KEY" || cfgGap){
-          return legacyOk().then(function(ok){
-            if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
-            if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS"){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
-            if (cfgGap) return finish();
-            return authSignUp(user, pass).then(function(j){
-              authStore(j);
-              u.uid = j.localId;
-              return bindUid(user, j.localId).then(function(){ return moveCreds(user, u); });
-            }).then(finish).catch(function(){ finish(); });
-          });
+    function finish(u){
+      btn.disabled = false;
+      if (u.banned){ liErr("الحساب ده متوقف"); authClear(); return; }
+      startSession(user, u);
+    }
+    function profile(j){
+      return jget(BASE + "/users/" + user + ".json").then(function(u){
+        if (!u){ liErr("مفيش حساب بالاسم ده"); btn.disabled = false; return; }
+        if (!u.uid || u.uid !== j.localId){
+          u.uid = j.localId;
+          return bindUid(user, j.localId).then(function(){ finish(u); });
         }
-        if (code === "TOO_MANY_ATTEMPTS_TRY_LATER"){ liErr("محاولات كتير، استنى شوية وجرب تاني"); btn.disabled = false; return; }
-        liErr("مش قادر أدخّلك دلوقتي، جرب تاني"); btn.disabled = false;
+        finish(u);
       });
-    }).catch(function(){ btn.disabled = false; liErr("مفيش نت، جرب تاني"); });
+    }
+    if (!authReady()){
+      /* no auth service: verify against the stored hash */
+      return jget(BASE + "/users/" + user + ".json").then(function(u){
+        if (!u){ liErr("مفيش حساب بالاسم ده"); btn.disabled = false; return; }
+        return jget(BASE + "/creds/" + user + ".json").catch(function(){ return null; }).then(function(c){
+          if (!c || !c.pass){ liErr("مش قادر أدخّلك دلوقتي، جرب تاني"); btn.disabled = false; return; }
+          var ok = c.salt ? (hashPass(pass, c.salt) === c.pass) : (hashPass(pass, null) === c.pass);
+          if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
+          finish(u);
+        });
+      }).catch(function(){ btn.disabled = false; liErr("مفيش نت، جرب تاني"); });
+    }
+    authSignIn(user, pass).then(function(j){
+      authStore(j);
+      return profile(j);
+    }).catch(function(e){
+      var code = (e && e.code) || "";
+      if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS"){ btn.disabled = false; liErr("كلمة السر غلط"); return; }
+      if (code === "EMAIL_NOT_FOUND"){
+        /* an account made before Firebase Auth: verify the old way once, then move it onto Auth */
+        return jget(BASE + "/users/" + user + ".json").then(function(u){
+          if (!u){ btn.disabled = false; liErr("مفيش حساب بالاسم ده"); return; }
+          return jget(BASE + "/creds/" + user + ".json").catch(function(){ return null; }).then(function(c){
+            var ok = c && c.pass && (c.salt ? (hashPass(pass, c.salt) === c.pass) : (hashPass(pass, null) === c.pass));
+            if (!ok){ btn.disabled = false; liErr("كلمة السر غلط"); return; }
+            return authSignUp(user, pass).then(function(j2){
+              authStore(j2);
+              u.uid = j2.localId;
+              return bindUid(user, j2.localId).then(function(){ finish(u); });
+            }).catch(function(){ finish(u); });
+          });
+        }).catch(function(){ btn.disabled = false; liErr("مفيش نت، جرب تاني"); });
+      }
+      if (code === "TOO_MANY_ATTEMPTS_TRY_LATER"){ btn.disabled = false; liErr("محاولات كتير، استنى شوية وجرب تاني"); return; }
+      if (code === "CONFIGURATION_NOT_FOUND" || code === "OPERATION_NOT_ALLOWED" || code === "API_KEY_INVALID"){ btn.disabled = false; liErr("خدمة الحسابات مش متاحة دلوقتي"); return; }
+      btn.disabled = false;
+      liErr("مش قادر أدخّلك دلوقتي، جرب تاني");
+    });
   };
 
   $("suToLogin").onclick = function(){ show("login"); };
