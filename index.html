@@ -482,6 +482,14 @@
   <button class="fab" id="fabNew" aria-label="محادثة جديدة"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5.4A1.4 1.4 0 0 1 5.4 4h13.2A1.4 1.4 0 0 1 20 5.4v9.2a1.4 1.4 0 0 1-1.4 1.4H10l-4.6 3.6c-.5.4-1.4 0-1.4-.7V5.4Z"/><path d="M11.2 7.4h1.6v2.4h2.4v1.6h-2.4v2.4h-1.6v-2.4H8.8V9.8h2.4V7.4Z" fill="#00a884"/></svg></button>
 </section>
 <!-- ================= CONTACT ================= -->
+<section id="official" class="scr hide">
+  <div class="hdr plain">
+    <button class="hbtn" id="offBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <h1>WASI Administration <span class="vb big" style="vertical-align:-3px"><svg viewBox="0 0 24 24" fill="none"><path d="m12 2.6 2.5 1.7 3-.2 1 2.9 2.5 1.6-.9 2.9.9 2.9-2.5 1.6-1 2.9-3-.2L12 21.4l-2.5-1.7-3 .2-1-2.9L3 15.4l.9-2.9L3 9.6l2.5-1.6 1-2.9 3 .2Z" fill="#1DAA61"/><path d="m8.4 12.2 2.2 2.2 4.6-4.7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h1>
+  </div>
+  <div class="chmsgs" id="offMsgs" style="flex:1;overflow-y:auto;padding:10px 8px"></div>
+</section>
+
 <section id="support" class="scr hide">
   <div class="hdr plain">
     <button class="hbtn" id="supBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1035,7 +1043,7 @@
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
   var LS_USER = "sarehni.me", LS_TOK = "sarehni.token", LS_THEME = "sarehni.theme.v2", LS_SEEN = "sarehni.seen";
   var $ = function(id){ return document.getElementById(id); };
-  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs","contact","support"];
+  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs","contact","support","official"];
 
   var ST = {
     user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
@@ -1288,7 +1296,7 @@
     }).catch(function(){ ST.contacts = {}; return {}; });
   }
   function vb(u, big){
-    var rec = (ST.users && ST.users[u]) || null;
+    var rec = (u === "__official") ? {verified:true} : ((ST.users && ST.users[u]) || null);
     if (!rec || rec.verified !== true) return "";
     return '<span class="vb' + (big ? " big" : "") + '"><svg viewBox="0 0 24 24" fill="none">' +
       '<path d="m12 2.6 2.5 1.7 3-.2 1 2.9 2.5 1.6-.9 2.9.9 2.9-2.5 1.6-1 2.9-3-.2L12 21.4l-2.5-1.7-3 .2-1-2.9L3 15.4l.9-2.9L3 9.6l2.5-1.6 1-2.9 3 .2Z" fill="#1DAA61"/>' +
@@ -1590,6 +1598,11 @@
       jput(BASE + "/users/" + me + "/lastSeen.json", Date.now()).catch(function(){});
     }).catch(function(){});
 
+    jget(BASE + "/official.json").catch(function(){ return {}; }).then(function(of){
+      ST.officialRaw = of || {};
+      ST.official = officialForMe(ST.officialRaw);
+      try { renderList(); } catch(e){}
+    });
     jget(BASE + "/users.json").catch(function(){ return {}; }).then(function(all){
       ST.users = all || {};
       return Promise.resolve({});
@@ -1672,6 +1685,13 @@
       return;
     }
     var h = "";
+    if (ST.official && ST.official.length){
+      var lastOff = ST.official[ST.official.length - 1] || {};
+      h += '<div class="crow" id="rowOfficial"><div class="av" style="background:#1DAA61;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">W</div>' +
+        '<div class="mid"><div class="nm">WASI Administration' + vb("__official") + '</div>' +
+        '<div class="pv">' + esc((lastOff.title || lastOff.body || "").slice(0, 70)) + '</div></div>' +
+        '<div class="side"><div class="tm">' + listTime(lastOff.at) + '</div></div></div>';
+    }
     arr.forEach(function(t){
       var last = t.msgs[t.msgs.length - 1] || {};
       var prev = String(last.text || "").replace(/\s+/g, " ").trim();
@@ -1751,6 +1771,7 @@
     openThreadSheet(row.getAttribute("data-thread"));
   });
   $("ibList").addEventListener("click", function(ev){
+    if (ev.target.closest && ev.target.closest("#rowOfficial")){ openOfficial(); return; }
     var person = ev.target.closest ? ev.target.closest("[data-find]") : null;
     if (person){ openDM(person.getAttribute("data-find")); return; }
     var row = ev.target.closest ? ev.target.closest(".crow") : null;
@@ -2036,6 +2057,42 @@
   };
   $("rowTheme").onclick = function(){ openSheet("themeSheet"); };
   $("openProfile").onclick = function(){ show("profile"); };
+  /* ---- official announcements ---- */
+  ST.official = [];
+  function officialForMe(list){
+    var out = [], me = ST.user;
+    Object.keys(list || {}).forEach(function(id){
+      var m = list[id] || {};
+      if (m.status !== "sent" && m.status !== "scheduled") return;
+      if (m.status === "scheduled" && (m.scheduledAt || 0) > Date.now()) return;
+      var t = m.target || { kind: "all" };
+      var hit = false;
+      if (t.kind === "all") hit = true;
+      else if (t.kind === "user") hit = (t.value === me);
+      else if (t.kind === "list") hit = String(t.value || "").split(/[,\s]+/).indexOf(me) >= 0;
+      else if (t.kind === "new") hit = ((ST.me && ST.me.created) || 0) > (Date.now() - 7 * 86400000);
+      else if (t.kind === "date") hit = ((ST.me && ST.me.created) || 0) >= Number(t.value || 0);
+      else if (t.kind === "flagged") hit = true;
+      if (!hit) return;
+      m.id = id;
+      out.push(m);
+    });
+    out.sort(function(a,b){ return (a.at||0) - (b.at||0); });
+    return out;
+  }
+  function openOfficial(){
+    ST.official = officialForMe(ST.officialRaw || {});
+    var box = $("offMsgs");
+    box.innerHTML = ST.official.length ? ST.official.map(function(m){
+      return '<div class="msg in tail" style="max-width:88%"><div class="sender">WASI Administration</div>' +
+        (m.title ? '<div style="font-weight:600;margin-bottom:4px">' + esc(m.title) + '</div>' : '') +
+        esc(m.body || "") + '<div class="mt"><span>' + clockOf(m.at) + '</span></div></div>';
+    }).join("") : '<div class="chipday">مفيش إشعارات رسمية لسه</div>';
+    box.scrollTop = box.scrollHeight;
+    show("official");
+  }
+  $("offBack").onclick = function(){ show("inbox"); setTab("msgs"); };
+
   /* ---- support centre ---- */
   var SUP = {id:null, poll:null};
   function supStatusLabel(st){
