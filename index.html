@@ -36,7 +36,7 @@
   html,body{margin:0;padding:0;height:100%}
   body{background:#d1d7db;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans Arabic","Noto Kufi Arabic",Arial,sans-serif;
     display:flex;justify-content:center;overflow:hidden;font-size:16px;line-height:1.4}
-  .app{position:relative;width:100%;max-width:470px;height:100dvh;overflow:hidden;background:var(--bg);box-shadow:0 0 22px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .app{position:relative;width:100%;max-width:470px;height:var(--app-h,100dvh);overflow:hidden;background:var(--bg);box-shadow:0 0 22px rgba(0,0,0,.18);display:flex;flex-direction:column}
   .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:4}
   .scr.hide{display:none}
   .scroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -3013,6 +3013,31 @@
       }).catch(function(){ $("ctErr").textContent = "مش قادر أحفظ، جرب تاني"; });
     }).catch(function(){ $("ctErr").textContent = "مفيش نت، جرب تاني"; });
   };
+
+  /* ---------------- mobile keyboard / viewport ---------------- */
+  function fitApp(){
+    var vv = window.visualViewport;
+    var h = Math.round(vv ? vv.height : window.innerHeight);
+    if (h > 120) document.documentElement.style.setProperty("--app-h", h + "px");
+    if (window.scrollY) window.scrollTo(0, 0);
+    if (ST.screen === "chat"){
+      var w = $("chMsgs");
+      if (w) w.scrollTop = w.scrollHeight;
+    }
+  }
+  window.addEventListener("resize", function(){ fitApp(); });
+  window.addEventListener("orientationchange", function(){ setTimeout(fitApp, 250); });
+  if (window.visualViewport){
+    window.visualViewport.addEventListener("resize", fitApp);
+    window.visualViewport.addEventListener("scroll", fitApp);
+  }
+  document.addEventListener("focusin", function(ev){
+    if (ev.target && (ev.target.id === "chInput" || ev.target.tagName === "TEXTAREA" || ev.target.tagName === "INPUT")){
+      setTimeout(fitApp, 320);
+      setTimeout(fitApp, 620);
+    }
+  });
+  setTimeout(fitApp, 200);
 
   /* ---------------- router ---------------- */
   function route(){
