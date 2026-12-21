@@ -2920,8 +2920,19 @@
 
   function markRead(t){
     if (!t || !t.dm || !ST.user) return;
-    jput(BASE + "/dmRead/" + pairOf(ST.user, t.other) + "/" + ST.user + ".json", Date.now()).catch(function(){});
+    jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+    var newest = 0;
+    (t.msgs || []).forEach(function(m){ if (m.from !== ST.user && m.ts && m.ts > newest) newest = m.ts; });
+    if (!newest) return;
+    jput(BASE + "/dmRead/" + pairOf(ST.user, t.other) + "/" + ST.user + ".json", newest).catch(function(){});
   }
+  setInterval(function(){
+    if (document.hidden || !ST.user) return;
+    jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+  }, 30000);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && ST.user) jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+  });
   function pingTyping(){
     var t = ST.thread;
     if (!t || !t.dm || !ST.user) return;
