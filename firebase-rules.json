@@ -152,7 +152,7 @@
         }
       },
       "adminControl": {
-        ".read": "auth != null",
+        ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true)",
         ".write": "root.child('sarehni').child('adminUids').child(auth.uid).val() == true"
       },
       "approvals": {
@@ -173,7 +173,31 @@
         ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('verify').val() == true)",
         "$u": {
           ".write": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('adminUids').child(auth.uid).val() == true || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('verify').val() == true))",
-          ".validate": "newData.hasChildren(['user','note','status']) || !newData.exists()"
+          ".validate": "newData.hasChildren(['user','note','status']) || !newData.exists()",
+          ".read": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('adminUids').child(auth.uid).val() == true)"
+        }
+      },
+      "punishments": {
+        ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('reports').val() == true)",
+        "$u": {
+          ".read": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u)",
+          ".write": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('reports').val() == true)",
+          "$id": {
+            ".validate": "newData.hasChildren(['type','reason','by','at']) || !newData.exists()"
+          }
+        }
+      },
+      "appeals": {
+        ".read": "(root.child('sarehni').child('adminUids').child(auth.uid).val() == true) || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('reports').val() == true)",
+        "$id": {
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['user','text','at']) || !newData.exists()"
+        }
+      },
+      "support": {
+        "$u": {
+          ".read": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('adminUids').child(auth.uid).val() == true || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('support').val() == true))",
+          ".write": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('adminUids').child(auth.uid).val() == true || (auth != null && root.child('sarehni').child('adminControl').child('freeze').val() != true && root.child('sarehni').child('adminTeam').child(auth.uid).child('active').val() == true && (root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() == null     || root.child('sarehni').child('adminTeam').child(auth.uid).child('expiresAt').val() > now) && root.child('sarehni').child('adminTeam').child(auth.uid).child('perms').child('support').val() == true))"
         }
       }
     }
