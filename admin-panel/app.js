@@ -140,14 +140,16 @@
     var j = await r.json();
     if (j && j.idToken) { authStore(j); return j.localId; }
     var code = (j.error && j.error.message) || "AUTH_ERR";
-    if (code === "EMAIL_NOT_FOUND") {
+    if (code === "EMAIL_NOT_FOUND" || code === "INVALID_LOGIN_CREDENTIALS") {
       var r2 = await fetch(AUTH_BASE + "signUp?key=" + FB_KEY, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
       });
       var j2 = await r2.json();
       if (j2 && j2.idToken) { authStore(j2); return j2.localId; }
-      throw new Error((j2.error && j2.error.message) || "AUTH_ERR");
+      var c2 = (j2.error && j2.error.message) || "AUTH_ERR";
+      if (c2 === "EMAIL_EXISTS") throw new Error("INVALID_PASSWORD");
+      throw new Error(c2);
     }
     throw new Error(code);
   }
