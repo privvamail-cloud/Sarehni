@@ -899,7 +899,7 @@
 
   var ST = {
     user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
-    tab:"msgs", screen:null, draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
+    tab:"msgs", screen:null, idToken:null, uid:null, draftAv:null, sendTo:null, quiz:null, qcache:[], seen:{}, lastMsgId:null
   };
 
   /* ---------------- storage helpers ---------------- */
@@ -971,10 +971,10 @@
   function hashPass(pass, salt){ return salt ? sha256(salt + ":" + pass) : sha256(pass); }
 
   /* ---------------- network ---------------- */
-  function jget(url){ return fetch(url).then(function(r){ return r.json(); }); }
-  function jput(url,val){ return fetch(url,{method:"PUT",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
-  function jpost(url,val){ return fetch(url,{method:"POST",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
-  function jdel(url){ return fetch(url,{method:"DELETE"}).then(function(r){ return r.json(); }); }
+  function jget(url){ return fetch(withAuth(url)).then(function(r){ return r.json(); }); }
+  function jput(url,val){ return fetch(withAuth(url),{method:"PUT",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jpost(url,val){ return fetch(withAuth(url),{method:"POST",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
+  function jdel(url){ return fetch(withAuth(url),{method:"DELETE"}).then(function(r){ return r.json(); }); }
 
   /* ---------------- text / time helpers ---------------- */
   function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1151,6 +1151,61 @@
     }
   }
 
+  /* ---------------- firebase auth (username accounts) ----------------
+     Usernames stay the only thing a person types. Each username is mapped to a
+     synthetic address (name@wasi.app) so Firebase Auth can own the password.
+     While FB_KEY is empty the app behaves exactly as before: no auth, no token. */
+  var FB_KEY = "";                      /* Firebase Web API key - see README */
+  var AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
+  var LS_IDT = "sarehni.idt", LS_RT = "sarehni.rt";
+
+  function authReady(){ return !!FB_KEY; }
+  function authEmail(u){ return u + "@wasi.app"; }
+  function withAuth(url){
+    if (!ST.idToken) return url;
+    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "auth=" + encodeURIComponent(ST.idToken);
+  }
+  function authCall(path, body){
+    if (!authReady()) return Promise.reject({code:"NO_KEY"});
+    return fetch(AUTH_BASE + path + "?key=" + FB_KEY, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw {code:(j.error && j.error.message) || "AUTH_ERR"}; return j; }); });
+  }
+  function authSignUp(u, pass){ return authCall("signUp", {email:authEmail(u), password:pass, returnSecureToken:true}); }
+  function authSignIn(u, pass){ return authCall("signInWithPassword", {email:authEmail(u), password:pass, returnSecureToken:true}); }
+  function authStore(j){
+    ST.idToken = j.idToken; ST.uid = j.localId;
+    lsSet(LS_IDT, j.idToken); lsSet(LS_RT, j.refreshToken);
+  }
+  function authClear(){ ST.idToken = null; ST.uid = null; lsDel(LS_IDT); lsDel(LS_RT); }
+  function authRefresh(){
+    var rt = lsGet(LS_RT);
+    if (!rt || !authReady()) return Promise.resolve(false);
+    return fetch("https://securetoken.googleapis.com/v1/token?key=" + FB_KEY, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:"grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.id_token){ ST.idToken = j.id_token; lsSet(LS_IDT, j.id_token); lsSet(LS_RT, j.refresh_token); return true; }
+        return false;
+      }).catch(function(){ return false; });
+  }
+  /* move the password material off the public profile node */
+  function moveCreds(u, rec){
+    if (!rec || (!rec.pass && !rec.salt)) return Promise.resolve();
+    return jput(BASE + "/creds/" + u + ".json", {pass:rec.pass || null, salt:rec.salt || null, v:rec.v || 2})
+      .then(function(){
+        return Promise.all([
+          jdel(BASE + "/users/" + u + "/pass.json").catch(function(){}),
+          jdel(BASE + "/users/" + u + "/salt.json").catch(function(){})
+        ]);
+      }).catch(function(){});
+  }
+  function bindUid(u, uid){
+    if (!uid) return Promise.resolve();
+    return Promise.all([
+      jput(BASE + "/users/" + u + "/uid.json", uid).catch(function(){}),
+      jput(BASE + "/uids/" + uid + ".json", u).catch(function(){})
+    ]);
+  }
+
   /* ---------------- session ---------------- */
   function startSession(u, obj, keepToken){
     ST.user = u; ST.me = obj || {};
@@ -1176,6 +1231,7 @@
     loadInbox();
   }
   function clearSession(){
+    authClear();
     var tok = ST.token;
     if (tok) jdel(BASE + "/sessions/" + tok + ".json").catch(function(){});
     ST.token = null; ST.user = null; ST.me = {}; ST.msgs = []; ST.threads = []; ST.thread = null;
@@ -1183,6 +1239,8 @@
   }
   function restore(){
     var tok = lsGet(LS_TOK), u = lsGet(LS_USER);
+    if (lsGet(LS_IDT)) ST.idToken = lsGet(LS_IDT);
+    if (authReady()) authRefresh();
     if (!tok && u){
       return jget(BASE + "/users/" + u + ".json").then(function(o){
         if (o && !o.banned){ startSession(u, o); return true; }
@@ -1220,6 +1278,16 @@
       var salt = rndHex(24);
       var rec = {name:name, pass:hashPass(p1, salt), salt:salt, v:2, created:Date.now(), lastSeen:Date.now(), visits:0, theme:curTheme()};
       return jput(BASE + "/users/" + user + ".json", rec).then(function(){
+        if (!authReady()) return null;
+        return authSignUp(user, p1).then(function(j){
+          authStore(j);
+          rec.uid = j.localId;
+          return bindUid(user, j.localId).then(function(){ return moveCreds(user, rec); });
+        }).catch(function(e){
+          if (e && (e.code === "EMAIL_EXISTS")) return authSignIn(user, p1).then(function(j){ authStore(j); rec.uid = j.localId; return bindUid(user, j.localId).then(function(){ return moveCreds(user, rec); }); });
+          return null;
+        });
+      }).then(function(){
         btn.disabled = false;
         startSession(user, rec);
         toast("اتعمل حسابك ✅");
@@ -1236,17 +1304,41 @@
     jget(BASE + "/users/" + user + ".json").then(function(u){
       if (!u){ liErr("مفيش حساب بالاسم ده"); btn.disabled = false; return; }
       if (u.banned){ liErr("الحساب ده متوقف"); btn.disabled = false; return; }
-      var ok = u.salt ? (hashPass(pass, u.salt) === u.pass) : (hashPass(pass, null) === u.pass);
-      if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
-      if (!u.salt){
-        var salt = rndHex(24), h = hashPass(pass, salt);
-        u.salt = salt; u.pass = h;
-        jput(BASE + "/users/" + user + "/salt.json", salt).catch(function(){});
-        jput(BASE + "/users/" + user + "/pass.json", h).catch(function(){});
-        jput(BASE + "/users/" + user + "/v.json", 2).catch(function(){});
+      function legacyOk(){
+        var creds = null;
+        return jget(BASE + "/creds/" + user + ".json").catch(function(){ return null; }).then(function(c){
+          creds = c || u;
+          var hash = creds && creds.pass;
+          if (!hash) return false;
+          return creds.salt ? (hashPass(pass, creds.salt) === hash) : (hashPass(pass, null) === hash);
+        });
       }
-      btn.disabled = false;
-      startSession(user, u);
+      function finish(){
+        btn.disabled = false;
+        startSession(user, u);
+      }
+      if (!authReady()){ return legacyOk().then(function(ok){ if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; } finish(); }); }
+      authSignIn(user, pass).then(function(j){
+        authStore(j);
+        if (u.uid !== j.localId){ u.uid = j.localId; bindUid(user, j.localId); }
+        if (u.pass || u.salt) moveCreds(user, u);
+        finish();
+      }).catch(function(e){
+        var code = (e && e.code) || "";
+        if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS" || code === "EMAIL_NOT_FOUND" || code === "NO_KEY"){
+          return legacyOk().then(function(ok){
+            if (!ok){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
+            if (code === "INVALID_PASSWORD" || code === "INVALID_LOGIN_CREDENTIALS"){ liErr("كلمة السر غلط"); btn.disabled = false; return; }
+            return authSignUp(user, pass).then(function(j){
+              authStore(j);
+              u.uid = j.localId;
+              return bindUid(user, j.localId).then(function(){ return moveCreds(user, u); });
+            }).then(finish);
+          });
+        }
+        if (code === "TOO_MANY_ATTEMPTS_TRY_LATER"){ liErr("محاولات كتير، استنى شوية وجرب تاني"); btn.disabled = false; return; }
+        liErr("مش قادر أدخّلك دلوقتي، جرب تاني"); btn.disabled = false;
+      });
     }).catch(function(){ btn.disabled = false; liErr("مفيش نت، جرب تاني"); });
   };
 
