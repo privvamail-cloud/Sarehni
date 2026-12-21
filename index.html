@@ -326,13 +326,12 @@
           <svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M4.2 5.6A2.4 2.4 0 0 1 6.6 3.2h10.8a2.4 2.4 0 0 1 2.4 2.4v7.4a2.4 2.4 0 0 1-2.4 2.4h-6.1l-4.9 4.2c-.6.5-1.4.1-1.4-.7V5.6Z"/><path d="M12 14.1c-.2 0-.4-.1-.6-.2l-1.6-1.2a1 1 0 0 1 1.2-1.6l1 .8 3.1-3.1a1 1 0 1 1 1.4 1.4l-3.7 3.7c-.2.2-.4.2-.8.2Z" fill="#00a884"/></svg>
         </div>
         <div class="bname">Wasi</div>
-        <div class="btag">رسايل من غير اسم، وكل حساب باسم مستخدم وكلمة سر.<br>اعمل حسابك، خد لينكك، وابعته لأصحابك.</div>
+        <div class="btag">محادثات حقيقية باسم المستخدم.<br>اعمل حسابك وابدأ تكلّم أصحابك.</div>
       </div>
       <div style="flex:1"></div>
       <button class="btn" id="goSignup">اعمل حساب جديد</button>
       <button class="btn ghost" id="goLogin">عندي حساب — دخول</button>
       <div style="height:10px"></div>
-      <div class="hint" style="text-align:center">أي حد عنده لينكك يقدر يبعتلك من غير ما يعمل حساب.</div>
     </div>
   </div>
 </section>
@@ -349,7 +348,7 @@
       <input class="inp" id="suName" placeholder="الاسم اللي الناس تشوفه" maxlength="30" />
       <div class="flabel">اسم المستخدم</div>
       <input class="inp ltr" id="suUser" placeholder="username" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" />
-      <div class="fhint">حروف انجليزي صغيرة وأرقام و _ ، من 3 لـ 20 حرف. ده اللي هيدخل بيه وده اللي هيبقى في لينكك.</div>
+      <div class="fhint">حروف انجليزي صغيرة وأرقام و _ ، من 3 لـ 20 حرف. ده اللي هتدخل بيه وده اللي الناس هتلاقيك بيه.</div>
       <div class="flabel">كلمة السر</div>
       <input class="inp ltr" id="suPass" type="password" placeholder="••••••" maxlength="60" />
       <div class="flabel">كلمة السر تاني</div>
@@ -514,7 +513,6 @@
   <div class="youhead">
     <div class="yicons">
       <button class="hbtn" id="youEdit" aria-label="تعديل"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8Z"/></svg></button>
-      <button class="hbtn" id="youShare" aria-label="مشاركة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M9 10.7 15 7.3M9 13.3l6 3.4" stroke-linecap="round"/></svg></button>
       <button class="hbtn" id="youSearch" aria-label="بحث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7" stroke-linecap="round"/></svg></button>
     </div>
     <div class="yabout"><span id="youAbout">اكتب حاجة عنك</span></div>
@@ -533,8 +531,6 @@
       <div class="wrow" id="youLists"><div class="txt"><div class="t">القوائم</div><div class="s">إدارة الأشخاص والمجموعات</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><circle cx="8.4" cy="11" r="1.9"/><path d="M5.4 16.4c.5-1.6 1.7-2.4 3-2.4s2.5.8 3 2.4M14 9.5h4M14 13h4" stroke-linecap="round"/></svg></div></div>
     </div>
     <div class="wgroup">
-      <div class="wrow" id="rowQuestions"><div class="txt"><div class="t">الأسئلة</div><div class="s">أسئلتك وإجابات الناس</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></div></div>
-      <div class="wrow" id="rowAnswers"><div class="txt"><div class="t">إجابات الناس</div><div class="s">مين جاوب على أسئلتك</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round"/></svg></div></div>
       <div class="wrow" id="rowFind"><div class="txt"><div class="t">محادثة جديدة</div><div class="s">دوّر على حد باسم المستخدم وابعتله</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7" stroke-linecap="round"/></svg></div></div>
     </div>
     <div class="wgroup">
@@ -550,7 +546,6 @@
   <div class="hdr plain">
     <h1 id="setTitle">الإعدادات</h1>
     <button class="hbtn" id="setEdit" aria-label="تعديل البروفايل"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8Z"/></svg></button>
-    <button class="hbtn" id="setShare" aria-label="مشاركة"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="17.5" cy="6" r="2.6"/><circle cx="6.5" cy="12" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M9 10.7 15 7.3M9 13.3l6 3.4" stroke-linecap="round"/></svg></button>
     <button class="hbtn" id="setSearch" aria-label="بحث"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7" stroke-linecap="round"/></svg></button>
   </div>
   <div class="pagebg">
@@ -689,7 +684,7 @@
     <div class="secth">الاسم</div>
     <div style="background:var(--panel);padding:6px 16px 14px">
       <input class="inp" id="pNameIn" maxlength="30" placeholder="اسمك" />
-      <div class="hint" style="margin-top:8px">الاسم ده اللي الناس تشوفه لما تفتح لينكك.</div>
+      <div class="hint" style="margin-top:8px">الاسم ده اللي الناس تشوفه جنب اسم المستخدم بتاعك.</div>
     </div>
     <div class="secth">شكل البروفايل</div>
     <div style="background:var(--panel);padding:6px 16px 16px">
@@ -846,7 +841,6 @@
 <div class="sheet hide" id="menuSheet">
   <div class="shT">القائمة</div>
   <button class="sbtn" id="mNew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>محادثة جديدة</button>
-  <button class="sbtn" id="mQs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>الأسئلة</button>
   <button class="sbtn" id="mTheme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>شكل التطبيق</button>
   <button class="sbtn" id="mSettings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/></svg>الإعدادات</button>
 </div>
@@ -1291,10 +1285,10 @@
 
     jget(BASE + "/users.json").catch(function(){ return {}; }).then(function(all){
       ST.users = all || {};
-      return jget(BASE + "/messages/" + me + ".json");
+      return Promise.resolve({});
     }).then(function(v){
       v = v || {};
-      ST.msgs = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; });
+      ST.msgs = [];
       var anonN = ST.msgs.filter(function(m){ return m.anon !== false; }).length;
       if ($("stAll")){
         $("stAll").textContent = ST.msgs.length;
@@ -1688,8 +1682,6 @@
     if (ST.user) jput(BASE + "/users/" + ST.user + "/showVisits.json", this.checked).catch(function(){});
   };
   $("rowTheme").onclick = function(){ openSheet("themeSheet"); };
-  $("rowQuestions").onclick = function(){ show("qs"); loadMyQuestions(); };
-  $("rowAnswers").onclick = function(){ openAnswers(); };
   $("openProfile").onclick = function(){ show("profile"); };
   $("rowChangePass").onclick = function(){ $("cpOld").value = ""; $("cpNew").value = ""; $("cpErr").textContent = ""; openSheet("passSheet"); };
   $("doLogout").onclick = function(){
@@ -1789,7 +1781,6 @@
   };
   $("btnMenu").onclick = function(){ openSheet("menuSheet"); };
   $("mNew").onclick = function(){ $("fabNew").onclick(); };
-  $("mQs").onclick = function(){ closeSheets(); show("qs"); loadMyQuestions(); };
   $("mTheme").onclick = function(){ openSheet("themeSheet"); };
   $("mSettings").onclick = function(){ closeSheets(); show("settings"); };
   $("findUser").oninput = function(){ renderFind(this.value); };
@@ -2169,7 +2160,7 @@
     lang:["لغة التطبيق","Wasi بالعربي بس دلوقتي."],
     devices:["الأجهزة المرتبطة","مفيش أجهزة تانية مربوطة بحسابك."],
     subs:["الاشتراكات","مفيش اشتراكات. Wasi مجاني."],
-    help:["المساعدة والملاحظات","لو حصلت مشكلة أو عندك فكرة، ابعت رسالة من لينكك أو كلمني وأنا أوصلها."],
+    help:["المساعدة والملاحظات","لو حصلت مشكلة أو عندك فكرة، ابعتلي وأنا أوصلها على طول."],
     fav:["المفضلة","ثبّت محادثة من قائمة المحادثة وهيظهر هنا."],
     names:["اسام","دليل الأسماء لسه مش مضاف."],
     pad:["لوحة الأرقام","الاتصال برقم مباشر لسه مش مضاف."],
@@ -2461,7 +2452,6 @@
   $("rplyX").onclick = clearReply;
 
   $("setEdit").onclick = function(){ show("profile"); };
-  $("setShare").onclick = function(){ shareLink(); };
   $("setSearch").onclick = function(){ openInfo("بحث في الإعدادات","البحث في الإعدادات لسه مش مضاف."); };
   $("setPrivacy").onclick = function(){ show("privacy"); paintAccount(); };
   $("setLists").onclick = function(){ infoFor("lists"); };
@@ -2486,7 +2476,6 @@
   $("youEdit").onclick = function(){ show("profile"); };
   $("youNameBtn").onclick = function(){ show("profile"); };
   $("youPlus").onclick = function(){ show("profile"); };
-  $("youShare").onclick = function(){ shareLink(); };
   $("youSearch").onclick = function(){ setTab("msgs"); };
   $("youSubs").onclick = function(){ infoFor("subs"); };
   $("youDevices").onclick = function(){ infoFor("devices"); };
@@ -2528,7 +2517,7 @@
   $("updMine").onclick = function(){ $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet"); };
   $("updText").onclick = function(){ $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet"); };
   $("updCam").onclick = function(){ $("stFile").click(); };
-  $("updLock").onclick = function(){ openInfo("خصوصية الحالة","الحالة بتظهر لكل الناس اللي عندها لينكك، وبتختفي بعد ٢٤ ساعة."); };
+  $("updLock").onclick = function(){ openInfo("خصوصية الحالة","الحالة بتظهر لكل اللي عندهم اسم المستخدم بتاعك، وبتختفي بعد ٢٤ ساعة."); };
   $("updSearch").onclick = function(){ openInfo("بحث في الحالات","البحث في الحالات لسه مش مضاف."); };
   $("updMenu").onclick = function(){ openSheet("menuSheet"); };
   $("updList").addEventListener("click", function(ev){
@@ -2750,11 +2739,7 @@
   /* ---------------- router ---------------- */
   function route(){
     var h = location.hash || "";
-    var mu = h.match(/^#\/u\/([A-Za-z0-9_]+)/);
-    var mq = h.match(/^#\/q\/([A-Za-z0-9_]+)/);
     closeSheets();
-    if (mu){ openSend(mu[1].toLowerCase()); return; }
-    if (mq){ openQuiz(mq[1].toLowerCase()); return; }
     if (ST.user){ show("inbox"); loadInbox(); return; }
     show("welcome");
   }
