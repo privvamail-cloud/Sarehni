@@ -591,6 +591,13 @@
       a.classList.toggle("on", a.getAttribute("data-nav") === name);
     });
     var el = $("view");
+    /* no session: go to the login gate instead of showing an error */
+    if (!S.admin) {
+      var g = $("gate"), ap = $("app");
+      if (g) g.classList.remove("hide");
+      if (ap) ap.classList.add("hide");
+      return;
+    }
     if (!S.stats) { el.innerHTML = '<div class="skeleton">بيحمّل…</div>'; return; }
     try {
       el.innerHTML = SCREENS[name]();
