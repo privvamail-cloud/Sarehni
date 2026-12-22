@@ -1811,16 +1811,6 @@
       jput(BASE + "/messages/" + ST.user + "/" + pin + "/pinned.json", !was).then(loadInbox).catch(loadInbox);
       return;
     }
-    if (pub){
-      var mm = msgById(pub) || {}, nowOn = !mm.pub;
-      closeSheets();
-      jput(BASE + "/messages/" + ST.user + "/" + pub + "/pub.json", nowOn).then(function(){
-        if (nowOn) return jput(BASE + "/public/" + ST.user + "/" + pub + ".json", {text: mm.text || "", ts: mm.ts || Date.now()});
-        return jdel(BASE + "/public/" + ST.user + "/" + pub + ".json");
-      }).then(function(){ toast(nowOn ? "اتنشرت في الرسايل العامة" : "اتشالت من الرسايل العامة"); loadInbox(); })
-        .catch(function(){ loadInbox(); });
-      return;
-    }
     var del = b.getAttribute("data-del");
     if (del){
       askConfirm("تحذف الرسالة دي؟", function(){
@@ -3395,6 +3385,7 @@
     $("msgSheetT").textContent = "خيارات الرسالة";
     $("msgSheetBody").innerHTML =
       '<button class="sbtn" data-seccode="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>التحقق من رمز الأمان</button>' +
+      ((mid && src && src.from === ST.user) ? '<button class="sbtn" data-pubmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z" stroke-linejoin="round"/></svg>نشر في بروفايلي</button>' : '') +
       '<button class="sbtn" data-copy="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke-linecap="round"/></svg>نسخ</button>' +
       '<button class="sbtn" data-pinmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (src && src.pin ? "إلغاء التثبيت" : "تثبيت") + '</button>' +
       '<button class="sbtn" data-report="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3.5 20h17L12 3Z" stroke-linejoin="round"/><path d="M12 9v5" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>إبلاغ</button>' +
@@ -3404,7 +3395,7 @@
     openSheet("msgSheet");
   }
   $("msgSheetBody").addEventListener("click", function(ev){
-    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report],[data-copy],[data-pinmsg],[data-delmsg],[data-seccode]") : null;
+    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report],[data-copy],[data-pinmsg],[data-delmsg],[data-seccode],[data-pubmsg]") : null;
     if (!r || !ST.act) return;
     var em = r.getAttribute("data-react");
     var isReply = r.getAttribute("data-reply");
@@ -3446,6 +3437,19 @@
         renderDMChat();
         toast("اتحذفت من عندك");
       }, true);
+      return;
+    }
+    if (r.getAttribute("data-pubmsg")){
+      closeSheets();
+      var midP = a.mid;
+      if (!midP){ toast("مش لاقي الرسالة"); return; }
+      var bodyP = {text: a.txt || "", ts: Date.now()};
+      jget(BASE + "/public/" + ST.user + "/" + midP + ".json").then(function(v){
+        if (v && !v.error) return jdel(BASE + "/public/" + ST.user + "/" + midP + ".json")
+          .then(function(){ toast("اتشالت من بروفايلك"); });
+        return jput(BASE + "/public/" + ST.user + "/" + midP + ".json", bodyP)
+          .then(function(){ toast("اتنشرت في بروفايلك"); });
+      }).catch(function(){ toast("مبعتش، جرب تاني"); });
       return;
     }
     if (r.getAttribute("data-report")){
