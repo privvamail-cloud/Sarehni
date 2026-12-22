@@ -594,6 +594,36 @@
 
   /* ---------------- router ---------------- */
   var SCREENS = {};
+  /* screens that exist but were not in the sidebar: give each one a door */
+  var EXTRA_NAV = [
+    { k: "support", l: "الدعم الفني" },
+    { k: "verification", l: "طلبات التوثيق" },
+    { k: "punishments", l: "العقوبات" },
+    { k: "official", l: "الإشعارات الرسمية" },
+    { k: "bots", l: "البوتات" },
+    { k: "groups", l: "المجموعات" },
+    { k: "adminchat", l: "محادثات الإدارة" },
+    { k: "team", l: "الفريق" },
+    { k: "approvals", l: "سجل الموافقات" },
+    { k: "invites", l: "الدعوات" }
+  ];
+  function fillNav() {
+    var nav = document.getElementById("nav");
+    if (!nav || nav.getAttribute("data-filled")) return;
+    nav.setAttribute("data-filled", "1");
+    var grp = document.createElement("div");
+    grp.className = "grp";
+    grp.textContent = "أقسام";
+    nav.appendChild(grp);
+    EXTRA_NAV.forEach(function (x) {
+      var a = document.createElement("a");
+      a.setAttribute("data-nav", x.k);
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 12h6.8M12 8.6v6.8" stroke-linecap="round"/></svg><span>' + x.l + "</span>";
+      nav.appendChild(a);
+    });
+  }
+  fillNav();
+
   function route() {
     var name = (location.hash || "#overview").replace("#", "");
     if (!SCREENS[name]) name = "overview";
@@ -760,10 +790,15 @@
       })
       .sort(function (a, b) { return (b.x.lastSeen || b.x.created || 0) - (a.x.lastSeen || a.x.created || 0); });
   }
+  function punishCount(u) {
+    var pun = ((S.punishments || {})[u]) || {};
+    var active = Object.keys(pun).filter(function (k) { return pun[k] && pun[k].status === "active"; }).length;
+    return active ? '<span class="badge bad">' + active + "</span>" : "—";
+  }
   function userTable(rows) {
     if (!rows.length) return '<div class="empty"><div class="ic">🔍</div>مفيش نتايج</div>';
     return '<div class="tblwrap"><table class="tbl"><thead><tr>' +
-      "<th>المستخدم</th><th>الانضمام</th><th>آخر ظهور</th><th>رسايل</th><th>محادثات</th><th>الحالة</th><th></th>" +
+      "<th>المستخدم</th><th>الانضمام</th><th>آخر ظهور</th><th>رسايل</th><th>محادثات</th><th>الحالة</th><th>العقوبات</th><th></th>" +
       "</tr></thead><tbody>" +
       rows.map(function (o) {
         return "<tr>" +
@@ -773,6 +808,7 @@
           '<td class="num" title="القواعد بتمنع الأدمن يقراها">—</td>' +
           '<td class="num" title="القواعد بتمنع الأدمن يقراها">—</td>' +
           "<td>" + userBadges(o.u) + "</td>" +
+          '<td class="num">' + punishCount(o.u) + "</td>" +
           '<td class="acts">' + actBtn("user.open", o.u, "إدارة", "") + "</td>" +
           "</tr>";
       }).join("") + "</tbody></table></div>";
@@ -864,46 +900,6 @@
   var REPORT_TYPES = { spam: "سبام", abuse: "إساءة", impersonation: "انتحال شخصية", scam: "نصب", other: "تاني" };
   var REPORT_STATUS = { new: ["جديد", "bad"], reviewing: ["تحت المراجعة", "warn"], actioned: ["اتصرف", "ok"], dismissed: ["اتجاهل", "mute"] };
 
-  /* ==================== reports ==================== */
-  W.setScreen("reports", function () {
-    var f = S.ui.reportFilter;
-    var all = Object.keys(S.reports).map(function (id) { return { id: id, r: S.reports[id] || {} }; })
-      .sort(function (a, b) { return (b.r.ts || 0) - (a.r.ts || 0); });
-    var counts = { all: all.length, new: 0, reviewing: 0, actioned: 0, dismissed: 0 };
-    all.forEach(function (o) { var s = o.r.status || "new"; counts[s] = (counts[s] || 0) + 1; });
-    var rows = all.filter(function (o) { return f === "all" ? true : (o.r.status || "new") === f; });
-
-    var tab = function (k, l) { return '<button data-act="report.filter" data-id="' + k + '" class="' + (f === k ? "on" : "") + '">' + l + " (" + num(counts[k] || 0) + ")</button>"; };
-
-    var body = rows.length ? rows.map(function (o) {
-      var r = o.r, st = REPORT_STATUS[r.status || "new"] || REPORT_STATUS.new;
-      var target = r.target ? (S.users[r.target] ? esc(S.users[r.target].name || r.target) : esc(r.target)) : "—";
-      return '<div class="card" style="margin-bottom:10px"><div class="hd">' +
-        '<div style="display:flex;align-items:center;gap:9px">' + (r.target ? av(r.target, target) : "") +
-        '<div><h2>' + esc(REPORT_TYPES[r.type] || r.type || "بلاغ") + " · " + target + "</h2>" +
-        '<div class="s">#' + esc(o.id) + " · " + esc(W.dt(r.ts)) + (r.reporter ? " · من " + esc(r.reporter) : " · مجهول") + "</div></div></div>" +
-        '<div class="right">' + badge(st[0], st[1]) + "</div></div>" +
-        '<div class="bd"><div style="font-size:13px;line-height:1.7;color:#3b4a54">' + esc(r.reason || "مفيش تفاصيل") + "</div>" +
-        (r.note ? '<div class="note" style="margin-top:10px">ملاحظة الإدارة: ' + esc(r.note) + "</div>" : "") +
-        '<div class="btnrow" style="margin-top:11px">' +
-        actBtn("report.status", o.id + "|reviewing", "تحت المراجعة") +
-        actBtn("report.status", o.id + "|actioned", "اتصرف") +
-        actBtn("report.status", o.id + "|dismissed", "تجاهل") +
-        (r.target ? actBtn("report.ban", r.target + "|" + o.id, "إيقاف الهدف", "danger") : "") +
-        "</div></div></div>";
-    }).join("") : '<div class="card"><div class="empty"><div class="ic">📭</div>' +
-      "<b>مفيش بلاغات في الفلتر ده.</b><br><br>التطبيق بيبعت البلاغات فعلاً: من قائمة المحادثة ← «إبلاغ»، ومن قائمة المستخدم. أول ما حد يبلّغ هتلاقيه هنا.<br>" +
-      "البلاغ بيتكتب في <span class='mono'>/reports/{id}</span> بالشكل: " +
-      '<span class="mono">{ts, target, type, reason, reporter, status}</span>.' +
-      "</div></div>";
-
-    return '<div class="pagehead"><div><h1>البلاغات</h1><p>' + num(counts.new) + " جديد · " + num(counts.all) + " إجمالي</p></div>" +
-      '<div class="right">' + actBtn("reports.reload", "", "تحديث") + "</div></div>" +
-      '<div class="card" style="margin-bottom:12px"><div class="hd"><div class="tabs">' +
-      tab("new", "جديد") + tab("reviewing", "تحت المراجعة") + tab("actioned", "اتصرف") + tab("dismissed", "اتجاهل") + tab("all", "الكل") +
-      "</div></div></div>" + body;
-  });
-
   /* ==================== verified ==================== */
   W.setScreen("verified", function () {
     var q = (S.ui.verifyQ || "").trim().toLowerCase();
@@ -920,9 +916,10 @@
         actBtn("user.verify", o.u, "شيل التوثيق", "danger") + "</div>";
     }).join("") : '<div class="empty"><div class="ic">✓</div>مفيش حسابات موثقة لسه</div>';
 
-    return '<div class="pagehead"><div><h1>الحسابات الموثقة</h1><p>' + num(verified.length) + " حساب موثّق</p></div></div>" +
+    return '<div class="pagehead"><div><h1>الحسابات الموثقة</h1><p>' + num(verified.length) + " حساب موثّق</p></div>" +
+      '<div class="right">' + actBtn("go.verification", "", "طلبات التوثيق") + "</div></div>" +
       '<div class="note warn" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6 21 19.4H3L12 3.6Z" stroke-linejoin="round"/></svg>' +
-      "<div>التوثيق بيتخزن في <span class='mono'>users/{id}/verified</span> وجاهز للعرض، لكن <b>التطبيق لسه مش بيرسم علامة التوثيق</b> — محتاج سطر في index.html عشان تظهر جنب الاسم.</div></div>" +
+      "<div>التوثيق بيتخزن في <span class='mono'>users/{id}/verified</span> والتطبيق بيرسم العلامة جنب الاسم على طول بعد ما تتوثّق.</div></div>" +
       '<div class="split"><div class="card"><div class="hd"><h2>الموثّقين</h2><div class="right">' + badge("حقيقي في قاعدة البيانات", "ok") + '</div></div><div class="list">' + list + "</div></div>" +
       '<div class="card"><div class="hd"><h2>توثيق حساب</h2></div><div class="bd">' +
       '<div class="field"><label>دوّر على حساب</label><input type="search" id="verifyQ" placeholder="اسم المستخدم" value="' + esc(S.ui.verifyQ) + '" /></div>' +
@@ -1191,11 +1188,11 @@
   }
 
   var ACT = {
+    "go.verification": function () { location.hash = "#verification"; },
     "nav.users": function () { location.hash = "#users"; },
     "nav.reports": function () { location.hash = "#reports"; },
     "user.open": function (id) { W.openUser(id); },
     "users.reload": function () { W.refresh(); },
-    "reports.reload": function () { W.refresh(); },
     "security.reload": function () { W.refresh(); },
     "broadcast.reload": function () { W.refresh(); },
     "user.filter": function (k) { S.ui.userFilter = k; W.route(); },
@@ -1267,33 +1264,6 @@
           });
         });
     },
-
-    "report.filter": function (k) { S.ui.reportFilter = k; W.route(); },
-    "report.status": function (v) {
-      if (!need("reports.act", "تحديث البلاغات")) return;
-      var p = v.split("|"), id = p[0], st = p[1];
-      run(async function () {
-        await W.put("/reports/" + id + "/status", st);
-        await W.put("/reports/" + id + "/handledBy", S.admin.name);
-        await W.put("/reports/" + id + "/handledAt", Date.now());
-        await W.logAction("report.status", id, "الحالة: " + st);
-      }).then(function () { W.toast("البلاغ اتحدّث", "ok"); });
-    },
-    "report.ban": function (v) {
-      if (!need("ban", "الإيقاف")) return;
-      var p = v.split("|"), u = p[0], rid = p[1];
-      W.confirmBox("إيقاف @" + u + "؟", "الحساب هيتمنع من الدخول والبلاغ هيتقفل كـ«اتصرف».", "إيقاف", true).then(function (ok) {
-        if (!ok) return;
-        run(async function () {
-          await W.put("/users/" + u + "/banned", true);
-          await W.put("/reports/" + rid + "/status", "actioned");
-          await W.put("/reports/" + rid + "/handledBy", S.admin.name);
-          await W.put("/reports/" + rid + "/handledAt", Date.now());
-          await W.logAction("report.ban", u, "إيقاف من بلاغ " + rid);
-        }).then(function () { W.toast("اتوقف والبلاغ اتقفل", "ok"); });
-      });
-    },
-
 
     "bc.send": function () {
       if (!need("broadcast", "الإشعارات")) return;
