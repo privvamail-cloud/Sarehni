@@ -227,6 +227,11 @@
         "$gid": {
           ".read": "auth != null && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists() || !data.exists() || (root.child('sarehni').child('adminUids').child(auth.uid).val() == true || root.child('sarehni').child('admins').child(auth.uid).exists()))",
           ".write": "auth != null && ((!data.exists() && newData.child('owner').val() == root.child('sarehni').child('uids').child(auth.uid).val()) || (data.exists() && (data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'owner' || data.child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'admin')))",
+          "members": {
+            "$uid": {
+              ".write": "auth != null && (root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'owner' || root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'admin' || ($uid == root.child('sarehni').child('uids').child(auth.uid).val() && data.exists() && !newData.exists()))"
+            }
+          },
           "msgs": {
             "$mid": {
               ".write": "auth != null && root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).exists()",
@@ -289,6 +294,38 @@
         "$u": {
           ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
           ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+        }
+      },
+      "quiz": {
+        "$u": {
+          ".read": "auth != null",
+          "$q": {
+            ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+          }
+        }
+      },
+      "questions": {
+        "$u": {
+          ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
+          "$q": {
+            ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+          }
+        }
+      },
+      "answers": {
+        "$u": {
+          ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
+          "$a": {
+            ".write": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || (newData.child('from').val() != null && newData.child('from').val() == root.child('sarehni').child('uids').child(auth.uid).val()))"
+          }
+        }
+      },
+      "public": {
+        "$u": {
+          ".read": "auth != null",
+          "$m": {
+            ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+          }
         }
       }
     }
