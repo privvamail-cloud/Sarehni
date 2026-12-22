@@ -1628,6 +1628,7 @@
         ST.threads.forEach(function(t){ if (!seen[t.key]){ seen[t.key] = 1; merged.push(t); } });
         dmThreads(list).forEach(function(t){ if (!seen[t.key]){ seen[t.key] = 1; merged.push(t); } });
         ST.threads = merged.sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
+        if (window.__P && window.__P.addGroups) { try { window.__P.addGroups(); } catch(e){} }
         renderList();
         if (ST.thread && ST.thread.dm){ var tt = findThread(ST.thread.key); if (tt) ST.thread = tt; }
       });
@@ -3911,7 +3912,7 @@
 <script src="parity1.js?v=20261221b"></script>
 <script src="parity2.js?v=20261221b"></script>
 <script src="parity3.js?v=20261221b"></script>
-<script src="parity4.js?v=20261221b"></script>
+<script src="parity4.js?v=20261222m"></script>
 <script src="parity5.js?v=20261221b"></script>
 <script src="parity6.js?v=20261221b"></script>
 <script src="parity7.js?v=20261222k"></script>

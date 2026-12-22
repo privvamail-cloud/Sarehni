@@ -69,6 +69,24 @@
   };
   setInterval(function(){ if (me() && ST.screen === "inbox" && !document.hidden) P.mergeGroups(); }, 12000);
 
+  /* synchronous re-add of cached groups after the app rebuilds the thread list */
+  P.addGroups = function(){
+    if (!me() || !P.myGids || !P.myGids.length) return;
+    var have = {};
+    (ST.threads || []).forEach(function(t){ have[t.key] = 1; });
+    var added = false;
+    P.myGids.forEach(function(gid){
+      if (have["g:" + gid]) return;
+      ST.threads.push(groupThread(gid));
+      added = true;
+    });
+    if (added){
+      ST.threads.sort(function(a,b){ return (b.lastTs||0)-(a.lastTs||0); });
+      try { W.renderList(); } catch(e){}
+      setTimeout(function(){ if (P.refresh) P.refresh(); }, 50);
+    }
+  };
+
   /* ---------- avatar + row decoration for groups ---------- */
   var ib = document.getElementById("ibList");
   if (ib) new MutationObserver(function(){
