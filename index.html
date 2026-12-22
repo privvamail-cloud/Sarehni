@@ -1663,6 +1663,11 @@
       var last = t.msgs[t.msgs.length - 1] || {};
       var prev = String(last.text || "").replace(/\s+/g, " ").trim();
       if (prev.length > 70) prev = prev.slice(0, 70) + "…";
+      /* WhatsApp marks your own last message and names the sender in groups */
+      if (prev){
+        if (last.from === ST.user) prev = "أنت: " + prev;
+        else if (t.group && last.from) prev = (displayName(last.from) || last.from) + ": " + prev;
+      }
       var shown = t.dm ? displayName(t.other) : t.name;
       h += '<div class="crow' + (t.unread ? " unread" : "") + '" data-thread="' + esc(t.key) + '">' +
         '<div class="av" data-av="' + esc(t.key) + '"></div>' +
