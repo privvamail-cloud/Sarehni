@@ -28,7 +28,8 @@
         }
       }
       if (row.querySelector(".callacts")) return;
-      var who = c.other || c.user || c.name;
+      /* only a real username can open a chat: an old record that kept just a display name gets no buttons */
+      var who = c.other || c.user;
       if (!who) return;
       var acts = document.createElement("div");
       acts.className = "callacts";
@@ -61,7 +62,7 @@
     if (row){
       var i = parseInt(row.getAttribute("data-call"), 10);
       var c = (ST.calls || [])[i];
-      var who2 = c && (c.other || c.user || c.name);
+      var who2 = c && (c.other || c.user);
       if (who2) W.openDM(who2);
     }
   }, true);
