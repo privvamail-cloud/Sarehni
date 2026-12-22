@@ -126,9 +126,9 @@
       return '<div class="wrow"><div class="txt"><div class="t">' + (cur ? "الجهاز ده" : "جهاز تاني") + '</div>' +
         '<div class="s" style="direction:ltr;text-align:right">' + esc((d.ua || "").slice(0, 60)) + '</div>' +
         '<div class="s">' + esc(W.ago(d.at)) + '</div></div>' +
-        (cur ? '' : '<button class="sbtn danger" data-devdel="' + esc(id) + '" style="width:auto;padding:6px 12px;font-size:12px;margin-inline-start:auto">خروج</button>') + '</div>';
+        '' + '</div>';
     }).join("") + '</div>';
-    overlay("الأجهزة المرتبطة", h);
+    overlay("الأجهزة على المتصفح ده", h);
     var host = document.getElementById("pOverlay"); if (!host) return;
     [].slice.call(host.querySelectorAll("[data-devdel]")).forEach(function(b){
       b.onclick = function(){
@@ -171,7 +171,7 @@
     grp.className = "wgroup";
     grp.innerHTML =
       '<div class="wrow" id="setTwo"><div class="txt"><div class="t">التحقق بخطوتين</div><div class="s">رمز ٦ أرقام مع كلمة السر</div></div></div>' +
-      '<div class="wrow" id="setDev"><div class="txt"><div class="t">الأجهزة المرتبطة</div><div class="s">الأجهزة اللي داخلة على حسابك</div></div></div>' +
+      '<div class="wrow" id="setDev"><div class="txt"><div class="t">الأجهزة على المتصفح ده</div><div class="s">الجلسات اللي دخلت Wasi من المتصفح ده</div></div></div>' +
       '<div class="wrow danger" id="setDelAcc"><div class="txt"><div class="t">حذف الحساب</div><div class="s">طلب بيتشاف من الإدارة</div></div></div>';
     var logout = document.getElementById("doLogout");
     if (logout && logout.parentNode) logout.parentNode.parentNode.insertBefore(grp, logout.parentNode);
