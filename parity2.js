@@ -505,6 +505,8 @@
           return W.jput(dmUrl(mid, "editedAt"), Date.now());
         }).then(function(){
           m.text = nv; m.editedAt = Date.now();
+          /* repaint the whole thread, otherwise the editor keeps seeing the old text */
+          try { if (ST.thread && W.openChat) W.openChat(ST.thread.key); } catch(e){}
           setTimeout(decorate, 60);
           W.toast("اتعدلت ✅");
         }).catch(function(){ W.toast("مقدرتش أعدل"); });
@@ -527,6 +529,7 @@
       W.askConfirm("تحذف الرسالة للجميع؟ مش هتقدر ترجعها.", function(){
         W.jput(dmUrl(mid, "gone"), {by:me(), at:Date.now()}).then(function(){
           m.gone = {by:me(), at:Date.now()};
+          try { if (ST.thread && W.openChat) W.openChat(ST.thread.key); } catch(e){}
           setTimeout(decorate, 60);
           W.toast("اتحذفت للجميع");
         }).catch(function(){ W.toast("مقدرتش أحذف"); });
