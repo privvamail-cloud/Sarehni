@@ -2570,19 +2570,40 @@
       });
       arr.sort(function(a,b){ return b.ts - a.ts; });
       ST.statuses = arr;
+      /* one row per person, newest first, own row on top — like WhatsApp */
+      var byUser = {}, order = [];
+      arr.forEach(function(st){
+        if (!byUser[st.user]){ byUser[st.user] = []; order.push(st.user); }
+        byUser[st.user].push(st);
+      });
+      order.sort(function(a,b){
+        if (a === ST.user) return -1;
+        if (b === ST.user) return 1;
+        return (byUser[b][0].ts || 0) - (byUser[a][0].ts || 0);
+      });
+      ST.statusByUser = byUser;
       if (!arr.length){
         el.innerHTML = '<div style="padding:10px 16px 30px;color:var(--dim);font-size:13.5px;line-height:1.9">لسه محدش نزّل حالة.<br>دوس "إضافة حالة" واكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة.</div>';
       } else {
+        var seen = {};
+        try { seen = JSON.parse(localStorage.getItem("wasi.stseen") || "{}"); } catch(e){ seen = {}; }
         var h = "";
-        arr.slice(0, 30).forEach(function(s, i){
-          h += '<div class="uprow" data-st="' + i + '"><div class="ring"><div class="av" data-stav="' + i + '"></div></div>' +
-            '<div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:600;color:var(--txt)">' + esc(s.name) + '</div>' +
-            '<div style="font-size:13px;color:var(--dim);margin-top:3px">' + esc(ago(s.ts)) + '</div></div></div>';
+        order.forEach(function(u){
+          var list = byUser[u] || []; if (!list.length) return;
+          var newest = list[0];
+          var mine = (u === ST.user);
+          var unseen = list.some(function(x){ return !seen[x.id]; });
+          var nm = mine ? "حالتي" : (newest.name || u);
+          h += '<div class="uprow" data-stuser="' + esc(u) + '"><div class="ring"' + (unseen ? ' style="box-shadow:0 0 0 2px #25d366 inset"' : ' style="opacity:.6"') + '>' +
+            '<div class="av" data-stav="' + esc(u) + '"></div></div>' +
+            '<div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:600;color:var(--txt)">' + esc(nm) + '</div>' +
+            '<div style="font-size:13px;color:var(--dim);margin-top:3px">' +
+            (list.length > 1 ? list.length + " حالات · " : "") + esc(ago(newest.ts)) + '</div></div></div>';
         });
         el.innerHTML = h;
         Array.prototype.forEach.call(el.querySelectorAll("[data-stav]"), function(d){
-          var i = +d.getAttribute("data-stav"), s = arr[i];
-          paintAvatar(d, {name:s.name}, s.user);
+          var u = d.getAttribute("data-stav"), list = byUser[u] || [];
+          paintAvatar(d, {name:(list[0] && list[0].name) || u}, u);
         });
       }
       var dot = $("updDot"); if (dot) dot.classList.toggle("hide", !arr.length);
@@ -3225,15 +3246,18 @@
   $("updSearch").onclick = function(){ openInfo("بحث في الحالات","البحث في الحالات لسه مش مضاف."); };
   $("updMenu").onclick = function(){ openSheet("menuSheet"); };
   $("updList").addEventListener("click", function(ev){
-    var r = ev.target.closest ? ev.target.closest("[data-st]") : null;
+    var r = ev.target.closest ? ev.target.closest("[data-stuser]") : null;
     if (!r) return;
-    var i = +r.getAttribute("data-st");
-    /* one viewer everywhere: the WhatsApp-style one with the progress bar and the viewers list */
-    if (window.__P && window.__P.openStatusViewer && ST.statuses && ST.statuses[i]){
-      window.__P.openStatusViewer(ST.statuses, i, ST.statuses[i].user === ST.user);
-      return;
-    }
-    showStatus(i);
+    var u = r.getAttribute("data-stuser");
+    var list = (ST.statusByUser || {})[u] || [];
+    if (!list.length) return;
+    try {
+      var seen = JSON.parse(localStorage.getItem("wasi.stseen") || "{}");
+      list.forEach(function(x){ seen[x.id] = 1; });
+      localStorage.setItem("wasi.stseen", JSON.stringify(seen));
+    } catch(e){}
+    if (window.__P && window.__P.openStatusViewer){ window.__P.openStatusViewer(list, 0, u === ST.user); return; }
+    showStatus(ST.statuses.indexOf(list[0]));
   });
   $("stClose").onclick = function(){ $("stView").classList.add("hide"); };
   $("stSave").onclick = function(){
