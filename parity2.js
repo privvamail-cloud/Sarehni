@@ -194,6 +194,8 @@
     h += '<button class="sbtn" data-cmute="1">' + (pr.m ? "إلغاء كتم الإشعارات" : "كتم الإشعارات") + '</button>';
     h += '<button class="sbtn" data-carch="1">' + (pr.a ? "إلغاء الأرشفة" : "أرشفة المحادثة") + '</button>';
     h += '<button class="sbtn" data-cinfo="1">معلومات جهة الاتصال</button>';
+    h += '<button class="sbtn" data-cclr="1">مسح المحادثة</button>';
+    h += '<button class="sbtn" data-cexp="1">تصدير المحادثة</button>';
     h += '<button class="sbtn danger" data-cblock="1">حظر وإبلاغ</button>';
     h += '<button class="sbtn danger" data-cdel="1">حذف الدردشة</button>';
     document.getElementById("msgSheetT").textContent = t.name || o;
@@ -210,7 +212,7 @@
 
   var body = document.getElementById("msgSheetBody");
   if (body) body.addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-csearch],[data-cstar],[data-cmute],[data-carch],[data-cinfo],[data-cblock],[data-cdel]") : null;
+    var b = ev.target.closest ? ev.target.closest("[data-csearch],[data-cstar],[data-cmute],[data-carch],[data-cinfo],[data-cclr],[data-cexp],[data-cblock],[data-cdel]") : null;
     if (!b) return;
     var o = P.chatMenuOther; if (!o) return;
     if (b.getAttribute("data-csearch")){ W.closeSheets(); openSearch(); return; }
@@ -230,6 +232,25 @@
       return;
     }
     if (b.getAttribute("data-cinfo")){ W.closeSheets(); W.openContact(o); return; }
+    if (b.getAttribute("data-cclr")){
+      W.closeSheets();
+      W.askConfirm("تمسح المحادثة من عندك بس؟ الرسايل هتفضل موجودة عند " + (ST.thread.name || o) + ".", function(){
+        var now = Date.now();
+        W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", now).catch(function(){});
+        ST.cleared = ST.cleared || {}; ST.cleared[W.pairOf(me(), o)] = now;
+        if (ST.thread && ST.thread.other === o){ ST.thread.msgs = []; }
+        var box = document.getElementById("chMsgs");
+        if (box) box.innerHTML = "";
+        W.toast("اتمسحت من عندك");
+        W.loadInbox();
+      }, true);
+      return;
+    }
+    if (b.getAttribute("data-cexp")){
+      W.closeSheets();
+      exportChat(ST.thread);
+      return;
+    }
     if (b.getAttribute("data-cblock")){
       W.closeSheets();
       W.askConfirm("تحظر " + (ST.thread.name || o) + "؟", function(){
@@ -466,6 +487,31 @@
   if (chBox) chBox.addEventListener("click", function(ev){
     if (lpv){ lpv = false; ev.preventDefault(); ev.stopPropagation(); }
   }, true);
+
+  /* ---------- export the conversation as a text file ---------- */
+  function exportChat(t){
+    if (!t) return;
+    var nm = t.name || t.other || "محادثة";
+    var out = ["محادثة واتساب - وسي", nm, ""];
+    (t.msgs || []).forEach(function(m){
+      var when = "";
+      try { when = new Date(m.ts || 0).toLocaleString("ar-EG"); } catch(e){ when = String(m.ts || ""); }
+      var who = m.from === me() ? "أنا" : nm;
+      var txt = m.text || (m.img ? "[صورة]" : m.audio ? "[رسالة صوتية]" : m.file ? "[ملف]" : m.gone ? "[اتحذفت]" : "");
+      out.push("[" + when + "] " + who + ": " + txt);
+    });
+    out.push("", "عدد الرسايل: " + ((t.msgs || []).length));
+    var blob = new Blob([out.join("\r\n")], {type: "text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "wasi-" + String(nm).replace(/[^\p{L}\p{N}_-]+/gu, "_") + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 1500);
+    W.toast("اتصدّرت المحادثة");
+  }
+  P.exportChat = exportChat;
 
   P.openSearch = openSearch;
   P.decorate = decorate;
