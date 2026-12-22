@@ -565,6 +565,8 @@
     </div>
     <div class="cmprow">
       <div class="field">
+        <button class="cbtn" id="chAttach" aria-label="إرفاق صورة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8.5 12.5 15 6a3.2 3.2 0 0 1 4.5 4.5l-7.6 7.6a5 5 0 0 1-7.1-7.1l7.3-7.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <input type="file" id="chFile" accept="image/*" style="display:none" />
         <button class="cbtn" id="chEmoji" aria-label="ايموجي"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.2" cy="10" r="1.15" fill="currentColor" stroke="none"/><path d="M8.2 14.2c.9 1.3 2.2 2 3.8 2s2.9-.7 3.8-2" stroke-linecap="round"/></svg></button>
         <textarea id="chInput" rows="1" placeholder="مراسلة" maxlength="600"></textarea>
       </div>
@@ -1780,6 +1782,41 @@
     sendReply();
   };
   $("chEmoji").onclick = function(){ openEmojiFor($("chInput")); };
+  /* sending a photo: WhatsApp's paperclip was missing entirely */
+  $("chAttach").onclick = function(){ $("chFile").click(); };
+  $("chFile").onchange = function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    var t = ST.thread;
+    if (!t || !t.dm){ toast("المرفقات في المحادثات العادية بس"); return; }
+    if (f.size > 12 * 1024 * 1024){ toast("الصورة كبيرة أوي"); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var im = new Image();
+      im.onload = function(){
+        var max = 1024, w = im.width, h = im.height;
+        if (w > max || h > max){ var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(im, 0, 0, w, h);
+        var data = cv.toDataURL("image/jpeg", 0.72);
+        var payload = {from: ST.user, text: "", img: data, ts: Date.now()};
+        if (ST.reply) payload.reply = ST.reply;
+        jpost(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json", payload).then(function(){
+          jput(BASE + "/dmIndex/" + ST.user + "/" + t.other + ".json", true).catch(function(){});
+          jput(BASE + "/dmIndex/" + t.other + "/" + ST.user + ".json", true).catch(function(){});
+          clearReply();
+          renderChat();
+          renderList();
+          toast("اتبعتت الصورة");
+        }).catch(function(){ toast("مبعتتش، جرب تاني"); });
+      };
+      im.onerror = function(){ toast("الصورة مش مقروءة"); };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
   if ($("chVideo")) $("chVideo").style.display = "none";
   $("chCall").onclick = function(){ startCall("voice"); };
   $("chMenu").onclick = function(){
