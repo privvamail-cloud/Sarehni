@@ -2919,7 +2919,13 @@
     }).then(function(){
       CALL.poll = setInterval(pollCall, 1200);
     }).catch(function(err){
-      callFail(err && err.name === "NotAllowedError" ? "لازم تسمح للميكروفون" : "مقدرناش نبدأ المكالمة");
+      var n = (err && err.name) || "";
+      var msg = n === "NotAllowedError" ? "لازم تسمح للميكروفون"
+        : n === "NotFoundError" || n === "DevicesNotFoundError" ? "مفيش مايك في الجهاز ده"
+        : n === "NotReadableError" ? "المايك مشغول بتطبيق تاني"
+        : n === "SecurityError" ? "المكالمات لازم على https"
+        : ("مقدرناش نبدأ المكالمة" + (n ? " (" + n + ")" : ""));
+      callFail(msg);
     });
   }
 
