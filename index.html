@@ -830,52 +830,7 @@
 </section>
 
 <!-- ================= SEND (visitor) ================= -->
-<section id="send" class="scr hide">
-  <div class="hdr">
-    <button class="hbtn" id="sdBack" aria-label="رجوع"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="who">
-      <div class="av sm" id="sdAv">؟</div>
-      <div class="txts"><b id="sdName">…</b><span id="sdStatus"></span></div>
-    </div>
-    <button class="hbtn" id="sdQuiz" aria-label="الأسئلة"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg></button>
-  </div>
-  <div class="wall" id="sdScroll">
-    <div class="chipday" id="sdIntro">اكتب اللي في نفسك — هيوصله من غير ما يعرف انت مين</div>
-    <div id="sdPublicWrap" class="hide" style="display:flex;flex-direction:column">
-      <div class="chipday">رسايله العامة</div>
-      <div id="sdPublic" style="display:flex;flex-direction:column"></div>
-    </div>
-  </div>
-  <div class="notice hide" id="sdErr"></div>
-  <div class="cmp" style="flex-direction:column;align-items:stretch;gap:0">
-    <div style="display:flex;align-items:center;gap:10px;padding:0 10px 6px">
-      <div class="sw" style="width:34px;height:20px"><input type="checkbox" id="sdAnon" checked /><span></span></div>
-      <div style="font-size:12.5px;color:var(--dim)">ابعت من غير اسم</div>
-      <div style="flex:1"></div>
-      <button class="linkbtn hide" id="sdSignup" style="width:auto;padding:0;font-size:12.5px">اعمل حسابك</button>
-    </div>
-    <div style="display:flex;align-items:flex-end;gap:6px">
-      <div class="field"><textarea id="sdText" rows="1" placeholder="اكتب رسالتك" maxlength="600"></textarea></div>
-      <button class="send" id="doSend" aria-label="ابعت"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg></button>
-    </div>
-  </div>
-</section>
-
 <!-- ================= SENT ================= -->
-<section id="sent" class="scr hide">
-  <div class="hdr"><h1>تم الإرسال</h1></div>
-  <div class="scroll" style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:40px 22px;background:var(--panel)">
-    <svg width="74" height="74" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#00a884" stroke-width="1.4"/><path d="m7.4 12.3 3.1 3.1 6.1-6.4" stroke="#00a884" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h2 style="font-size:22px;font-weight:600;margin:16px 0 8px">وصلت ✅</h2>
-    <p style="color:var(--dim);font-size:14px;line-height:1.9;margin:0">رسالتك وصلت من غير اسمك.</p>
-    <div id="sentReplies" class="hide" style="width:100%;margin-top:18px;display:flex;flex-direction:column;gap:4px"></div>
-    <div style="width:100%;max-width:320px;margin-top:22px">
-      <button class="btn" id="sendAnother">ابعت رسالة تانية</button>
-      <button class="btn ghost" id="sentSignup">اعمل حسابك انت كمان</button>
-    </div>
-  </div>
-</section>
-
 <!-- ================= QUESTIONS EDIT ================= -->
 <section id="qedit" class="scr hide">
   <div class="hdr">
@@ -1045,7 +1000,7 @@
   var BASE = "https://privv11-default-rtdb.firebaseio.com/sarehni";
   var LS_USER = "sarehni.me", LS_TOK = "sarehni.token", LS_THEME = "sarehni.theme.v2", LS_SEEN = "sarehni.seen";
   var $ = function(id){ return document.getElementById(id); };
-  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","send","sent","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs","contact","support","official"];
+  var SCREENS = ["welcome","signup","login","inbox","chat","settings","profile","qedit","answers","quiz","updates","communities","calls","you","account","privacy","notifs","storage","qs","contact","support","official"];
 
   var ST = {
     user:null, me:{}, token:null, users:{}, msgs:[], threads:[], thread:null,
@@ -1278,7 +1233,7 @@
     var el = emoTarget; if (!el) return;
     el.value = (el.value || "") + e;
     el.focus();
-    if (el.id === "chInput" || el.id === "sdText") autoGrow(el);
+    if (el.id === "chInput") autoGrow(el);
     updateSendBtn();
   }
 
@@ -1763,7 +1718,6 @@
       lpFired = true;
       var t = findThread(key);
       if (t && t.dm){ ST.threadRow = t; openRowMenu(key); }
-      else openThreadSheet(key);
     }, 520);
   }
   function lpEnd(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
@@ -1777,7 +1731,8 @@
     var row = ev.target.closest ? ev.target.closest(".crow") : null;
     if (!row) return;
     ev.preventDefault();
-    openThreadSheet(row.getAttribute("data-thread"));
+    var t = findThread(row.getAttribute("data-thread"));
+    if (t && t.dm){ ST.threadRow = t; openRowMenu(t.key); }
   });
   $("ibList").addEventListener("click", function(ev){
     if (ev.target.closest && ev.target.closest("#rowOfficial")){ openOfficial(); return; }
@@ -1790,40 +1745,6 @@
   });
   function findThread(key){ var t = null; ST.threads.forEach(function(x){ if (x.key === key) t = x; }); return t; }
   function msgById(id){ var m = null; ST.msgs.forEach(function(x){ if (x.id === id) m = x; }); return m; }
-  function openThreadSheet(key){
-    var t = findThread(key); if (!t) return;
-    var last = t.msgs[t.msgs.length - 1]; if (!last) return;
-    $("msgSheetT").textContent = t.name;
-    $("msgSheetBody").innerHTML =
-      '<button class="sbtn" data-open="' + esc(t.key) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/></svg>افتح المحادثة</button>' +
-      '<button class="sbtn" data-pin="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (last.pinned ? "شيل التثبيت" : "ثبّت في الأول") + '</button>' +
-      '<button class="sbtn danger" data-del="' + esc(last.id) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرسالة</button>';
-    openSheet("msgSheet");
-  }
-  $("msgSheetBody").addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-open],[data-pin],[data-del]") : null;
-    if (!b) return;
-    var openKey = b.getAttribute("data-open");
-    if (openKey){ closeSheets(); openChat(openKey); return; }
-    var pin = b.getAttribute("data-pin");
-    if (pin){
-      var m = msgById(pin), was = !!(m && m.pinned);
-      closeSheets();
-      jput(BASE + "/messages/" + ST.user + "/" + pin + "/pinned.json", !was).then(loadInbox).catch(loadInbox);
-      return;
-    }
-    var del = b.getAttribute("data-del");
-    if (del){
-      askConfirm("تحذف الرسالة دي؟", function(){
-        closeSheets();
-        jdel(BASE + "/messages/" + ST.user + "/" + del + ".json")
-          .then(function(){ return jdel(BASE + "/public/" + ST.user + "/" + del + ".json"); })
-          .then(function(){ ST.thread = null; show("inbox"); loadInbox(); })
-          .catch(function(){ loadInbox(); });
-      }, true);
-    }
-  });
-
   /* ---------------- conversation ---------------- */
   var SEND_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>';
   var MIC_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14.5a3.2 3.2 0 0 0 3.2-3.2V6.2a3.2 3.2 0 1 0-6.4 0v5.1a3.2 3.2 0 0 0 3.2 3.2Z"/><path d="M18 11.3a6 6 0 0 1-12 0h-1.6a7.6 7.6 0 0 0 6.8 7.5v2.4h1.6v-2.4a7.6 7.6 0 0 0 6.8-7.5H18Z"/></svg>';
@@ -1880,33 +1801,7 @@
     var t = ST.thread; if (!t) return;
     if (t.group && window.__P && window.__P.renderGroup) return window.__P.renderGroup(t);
     if (t.dm){ renderDMChat(); return; }
-    var box = $("chMsgs");
-    box.innerHTML = '<div class="spin" style="color:#54656f">بنجيب الرسايل…</div>';
-    Promise.all(t.msgs.map(function(m){
-      return jget(BASE + "/messages/" + ST.user + "/" + m.id + "/replies.json")
-        .then(function(v){ return {m:m, r:v || {}}; })
-        .catch(function(){ return {m:m, r:{}}; });
-    })).then(function(list){
-      var items = [];
-      list.forEach(function(x){
-        items.push({ts:x.m.ts || 0, side:"in", html:bubbleIn(x.m)});
-        var r = x.r || {}, keys = Object.keys(r);
-        keys.sort(function(a,b){ return (r[a].ts||0) - (r[b].ts||0); });
-        keys.forEach(function(k){ var o = r[k]; o.id = k; ST.replies[k] = o; items.push({ts:(o.ts || 0) + 0.001, side:"out", html:bubbleOut(o, x.m.id)}); });
-      });
-      items.sort(function(a,b){ return a.ts - b.ts; });
-      var h = "", lastDay = "", prevSide = null;
-      items.forEach(function(it){
-        var day = dayLabel(it.ts);
-        if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
-        h += it.html.replace("%TAIL%", prevSide === it.side ? "" : " tail");
-        prevSide = it.side;
-      });
-      box.innerHTML = h || '<div class="chipday">ابعت أول رسالة</div>';
-      box.scrollTop = box.scrollHeight;
-    }).catch(function(){
-      box.innerHTML = '<div class="chipday">مش قادر أجيب المحادثة</div>';
-    });
+    $("chMsgs").innerHTML = '<div class="chipday">المحادثة مش موجودة</div>';
   }
 
   function openChat(key){
@@ -1981,11 +1876,8 @@
       }).then(done).catch(fail);
       return;
     }
-    var target = t.msgs[t.msgs.length - 1];
-    if (!target){ $("chSend").disabled = false; return; }
-    var body = {text:txt, ts:Date.now()};
-    if (ST.reply) body.reply = ST.reply;
-    jpost(BASE + "/messages/" + ST.user + "/" + target.id + "/replies.json", body).then(done).catch(fail);
+    $("chSend").disabled = false;
+    showNotice("المحادثة مش موجودة");
   }
 
   $("chatBack").onclick = function(){ ST.thread = null; show("inbox"); setTab("msgs"); loadInbox(); };
@@ -2335,128 +2227,6 @@
     });
   })();
 
-  /* ---------------- send page (visitor) ---------------- */
-  function openSend(user){
-    ST.sendTo = user;
-    show("send");
-    $("sdErr").classList.add("hide");
-    $("sdText").value = "";
-    $("sdName").textContent = "…";
-    $("sdStatus").textContent = "";
-    $("sdPublicWrap").classList.add("hide");
-    $("sdPublic").innerHTML = "";
-    $("sdIntro").classList.remove("hide");
-    $("sdIntro").textContent = "اكتب اللي في نفسك — هيوصله من غير ما يعرف انت مين";
-    $("sdSignup").classList.toggle("hide", !!ST.user);
-    $("doSend").disabled = false;
-
-    jget(BASE + "/users/" + user + ".json").then(function(u){
-      if (!u){
-        $("sdName").textContent = "شخص مش موجود";
-        $("doSend").disabled = true;
-        $("sdStatus").textContent = "";
-        return;
-      }
-      $("sdName").textContent = u.name || user;
-      paintAvatar($("sdAv"), u);
-      var online = u.showOnline !== false && u.lastSeen && (Date.now() - u.lastSeen < 180000);
-      $("sdStatus").textContent = online ? "متصل الآن" : ("آخر ظهور " + ago(u.lastSeen));
-      if (ST.user === user) return;
-      var day = new Date().toDateString(), key = "sarehni.v." + user, seen = lsGet(key) || "";
-      if (seen !== day){
-        jget(BASE + "/users/" + user + "/visits.json").then(function(n){
-          return jput(BASE + "/users/" + user + "/visits.json", (n || 0) + 1);
-        }).then(function(){ lsSet(key, day); }).catch(function(){});
-      }
-    }).catch(function(){ $("sdName").textContent = "…"; });
-
-    jget(BASE + "/public/" + user + ".json").then(function(v){
-      v = v || {};
-      var arr = Object.keys(v).map(function(k){ return v[k]; })
-        .filter(function(x){ return x && x.text; })
-        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); })
-        .slice(-6);
-      if (!arr.length) return;
-      var h = "";
-      arr.forEach(function(x){
-        h += '<div class="msg in" style="max-width:100%">' + esc(x.text) +
-             '<div class="mt"><span>' + clockOf(x.ts) + '</span></div></div>';
-      });
-      $("sdPublic").innerHTML = h;
-      $("sdPublicWrap").classList.remove("hide");
-      $("sdIntro").classList.add("hide");
-    }).catch(function(){});
-  }
-
-  var sdTimer = null;
-  function sdCountdown(ms){
-    if (sdTimer) clearInterval(sdTimer);
-    var end = Date.now() + ms;
-    function tick(){
-      var left = Math.ceil((end - Date.now()) / 1000);
-      if (left <= 0){ clearInterval(sdTimer); sdTimer = null; $("sdErr").classList.add("hide"); return; }
-      $("sdErr").textContent = "استنى " + left + " ثانية قبل ما تبعت رسالة تانية";
-      $("sdErr").classList.remove("hide");
-    }
-    tick();
-    sdTimer = setInterval(tick, 300);
-  }
-  $("sdText").addEventListener("input", function(){ autoGrow(this); });
-  $("sdBack").onclick = function(){ location.hash = ""; route(); };
-  $("doSend").onclick = function(){
-    var text = $("sdText").value.trim();
-    $("sdErr").classList.add("hide");
-    if (!text){ $("sdErr").textContent = "اكتب رسالة الأول"; $("sdErr").classList.remove("hide"); return; }
-    var last = parseInt(lsGet("sarehni.last." + ST.sendTo) || "0", 10);
-    var wait = 10000 - (Date.now() - last);
-    if (wait > 0){ sdCountdown(wait); return; }
-    var anon = $("sdAnon").checked;
-    $("doSend").disabled = true;
-    jpost(BASE + "/messages/" + ST.sendTo + ".json", {
-      text: text, ts: Date.now(), anon: anon,
-      fromName: anon ? null : (ST.me.name || ST.user || null),
-      fromUser: ST.user || null
-    }).then(function(res){
-      var id = (res && res.name) ? res.name : null;
-      lsSet("sarehni.last." + ST.sendTo, String(Date.now()));
-      if (id) lsSet("sarehni.lastmsg." + ST.sendTo, id);
-      $("doSend").disabled = false;
-      $("sdText").value = "";
-      autoGrow($("sdText"));
-      show("sent");
-      loadSentReplies(ST.sendTo, id);
-    }).catch(function(){
-      $("doSend").disabled = false;
-      $("sdErr").textContent = "مبعتتش، اتأكد من النت";
-      $("sdErr").classList.remove("hide");
-    });
-  };
-  $("sdQuiz").onclick = function(){ if (ST.sendTo) location.hash = "#/q/" + ST.sendTo; };
-  $("sdSignup").onclick = function(){ location.hash = ""; show("signup"); };
-
-  function loadSentReplies(user, id){
-    var box = $("sentReplies");
-    box.classList.add("hide");
-    box.innerHTML = "";
-    if (!user) return;
-    if (!id) id = lsGet("sarehni.lastmsg." + user) || null;
-    if (!id) return;
-    jget(BASE + "/messages/" + user + "/" + id + "/replies.json").then(function(v){
-      v = v || {};
-      var keys = Object.keys(v);
-      if (!keys.length) return;
-      keys.sort(function(a,b){ return (v[a].ts||0)-(v[b].ts||0); });
-      var h = '<div class="chipday" style="align-self:center">رد ' + esc(user) + '</div>';
-      keys.forEach(function(k){
-        h += '<div class="msg in" style="max-width:100%">' + esc(v[k].text || "") +
-             '<div class="mt"><span>' + clockOf(v[k].ts) + '</span></div></div>';
-      });
-      box.innerHTML = h;
-      box.classList.remove("hide");
-    }).catch(function(){});
-  }
-  $("sendAnother").onclick = function(){ $("sdText").value = ""; show("send"); };
-  $("sentSignup").onclick = function(){ location.hash = ""; show("signup"); };
 
   /* ---------------- questions (owner) ---------------- */
   var IDEAS = [
@@ -3464,20 +3234,7 @@
       return;
     }
     closeSheets();
-    if (em){
-      if (a.rid && a.mid){
-        jput(BASE + "/messages/" + ST.user + "/" + a.mid + "/replies/" + a.rid + "/react.json", em).then(renderChat).catch(function(){});
-      } else if (a.mid){
-        jput(BASE + "/messages/" + ST.user + "/" + a.mid + "/react.json", em).then(renderChat).catch(function(){});
-      }
-      return;
-    }
     if (isReply){ setReply(a.who, a.txt); return; }
-    if (delR && a.rid && a.mid){
-      askConfirm("تحذف الرد ده؟", function(){
-        jdel(BASE + "/messages/" + ST.user + "/" + a.mid + "/replies/" + a.rid + ".json").then(renderChat).catch(function(){});
-      }, true);
-    }
   });
 
   /* ---- shell handlers ---- */
