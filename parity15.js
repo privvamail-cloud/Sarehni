@@ -13,7 +13,7 @@
       dev.setAttribute("data-wired", "1");
       dev.onclick = function(){ if (P.openDevices) P.openDevices(); };
       var s = dev.querySelector(".s");
-      if (s) s.textContent = "الأجهزة اللي داخلة على حسابك";
+      if (s) s.textContent = "الجلسات اللي دخلت Wasi من المتصفح ده";
     }
     var help = $id("setHelp");
     if (help && !help.getAttribute("data-wired")){
