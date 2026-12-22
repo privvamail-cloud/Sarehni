@@ -98,8 +98,9 @@
     var firstNew = null;
     [].slice.call(box.querySelectorAll(".msg")).forEach(function(el){
       if (firstNew) return;
+      if (el.classList.contains("out")) return;          /* my own messages never start the divider */
       var m = msgOf(el.getAttribute("data-msg"));
-      if (m && (m.ts || 0) > cut) firstNew = el;
+      if (m && m.from !== me() && (m.ts || 0) > cut) firstNew = el;
     });
     if (!firstNew) return;
     var d = document.createElement("div");
@@ -112,7 +113,10 @@
     var t = ST.thread; if (!t || !t.dm) return;
     var newest = 0;
     (t.msgs || []).forEach(function(m){ if (m.from !== me() && (m.ts || 0) > newest) newest = m.ts || 0; });
-    if (newest) setLastRead(t.other, newest);
+    if (!newest) return;
+    var had = lastReadOf(t.other);
+    setLastRead(t.other, newest);
+    if (had !== newest) setTimeout(paintDivider, 0);   /* recompute on the write, not only on first paint */
   };
   var chatMo = new MutationObserver(function(){ setTimeout(function(){ paintDivider(); P.markChatRead(); decorate(); }, 30); });
   if (chBox) chatMo.observe(chBox, {childList:true});
