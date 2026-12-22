@@ -2547,17 +2547,24 @@
     var b = ev.target.closest ? ev.target.closest("[data-delq]") : null;
     if (!b) return;
     askConfirm("تحذف السؤال ده؟", function(){
-      jdel(BASE + "/questions/" + ST.user + "/list/" + b.getAttribute("data-delq") + ".json").then(loadMyQuestions);
+      var qid = b.getAttribute("data-delq");
+      jdel(BASE + "/questions/" + ST.user + "/list/" + qid + ".json")
+        .then(function(){ return jdel(BASE + "/quiz/" + ST.user + "/" + qid + ".json"); })
+        .then(loadMyQuestions);
     }, true);
   });
   $("qAdd").onclick = function(){
     var q = $("qNew").value.trim(), a = $("qAns").value.trim();
     if (!q || !a){ toast("اكتب السؤال والإجابة"); return; }
     if (ST.qcache.length >= 20){ toast("وصلت للحد الأقصى ٢٠ سؤال"); return; }
-    jpost(BASE + "/questions/" + ST.user + "/list.json", {q:q, a:a, ts:Date.now()}).then(function(){
-      $("qNew").value = ""; $("qAns").value = "";
-      loadMyQuestions();
-    }).catch(function(){ toast("مبعتش، اتأكد من النت"); });
+    var qid = "q" + Date.now().toString(36) + rndHex(3), now = Date.now();
+    /* the answer stays in questions/ (owner only); quiz/ carries the question text alone */
+    jput(BASE + "/questions/" + ST.user + "/list/" + qid + ".json", {q:q, a:a, ts:now})
+      .then(function(){ return jput(BASE + "/quiz/" + ST.user + "/" + qid + ".json", {q:q, ts:now}); })
+      .then(function(){
+        $("qNew").value = ""; $("qAns").value = "";
+        loadMyQuestions();
+      }).catch(function(){ toast("مبعتش، اتأكد من النت"); });
   };
   $("qeditBack").onclick = function(){ show("inbox"); setTab("qs"); };
 
@@ -2565,10 +2572,23 @@
   function openAnswers(){
     show("answers");
     $("ansList").innerHTML = '<div class="spin">بنجيب…</div>';
-    jget(BASE + "/answers/" + ST.user + ".json").then(function(v){
+    Promise.all([
+      jget(BASE + "/answers/" + ST.user + ".json").catch(function(){ return {}; }),
+      jget(BASE + "/questions/" + ST.user + "/list.json").catch(function(){ return {}; })
+    ]).then(function(rs){
+      var v = rs[0] || {}, qs = rs[1] || {}, key = {};
+      Object.keys(qs).forEach(function(k){ key[k] = norm((qs[k] && qs[k].a) || ""); });
       v = v || {};
       var arr = Object.keys(v).map(function(k){ v[k].id = k; return v[k]; })
         .sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+      arr.forEach(function(x){
+        (x.items || []).forEach(function(i){
+          if (i.ok === undefined){
+            var kk = (i.qid !== undefined) ? key[i.qid] : undefined;
+            i.ok = (kk !== undefined && kk !== "" && norm(i.a || "") === kk);
+          }
+        });
+      });
       if (!arr.length){
         $("ansList").innerHTML = '<div class="empty">لسه محدش جاوب.<br>ابعت لينك الأسئلة للناس 🎯</div>';
         return;
@@ -2612,9 +2632,9 @@
     $("qzCount").textContent = "";
     ST.quiz = {user:user, qs:[]};
     jget(BASE + "/users/" + user + ".json").then(function(u){ if (u) $("qzName").textContent = u.name || user; }).catch(function(){});
-    jget(BASE + "/questions/" + user + "/list.json").then(function(v){
+    jget(BASE + "/quiz/" + user + ".json").then(function(v){
       v = v || {};
-      var arr = Object.keys(v).map(function(k){ return {id:k, q:v[k].q, a:v[k].a}; });
+      var arr = Object.keys(v).map(function(k){ return {id:k, q:v[k].q}; });
       if (!arr.length){
         $("qzForm").innerHTML = '<div class="empty">الشخص ده لسه معملش أسئلة</div>';
         $("qzSend").classList.add("hide");
@@ -2645,18 +2665,18 @@
       ST.quiz.qs.forEach(function(x){ if (x.id === qid) found = x; });
       var val = inp.value.trim();
       if (val) answered++;
-      items.push({q: found ? found.q : "", a: val, ok: found ? (norm(val) === norm(found.a)) : false});
+      /* the answer key never leaves the owner's node, so the visitor is not scored here */
+      items.push({qid: qid, q: found ? found.q : "", a: val});
     });
     if (!answered){ $("qzErr").textContent = "جاوب سؤال واحد على الأقل"; return; }
     var btn = this; btn.disabled = true;
     jpost(BASE + "/answers/" + ST.quiz.user + ".json", {
-      name: $("qzWho").value.trim() || null, items: items, ts: Date.now()
+      name: $("qzWho").value.trim() || null, from: ST.user, items: items, ts: Date.now()
     }).then(function(){
-      var right = items.filter(function(i){ return i.ok; }).length;
       $("qzForm").innerHTML = '<div class="card" style="padding:26px;text-align:center">' +
         '<div style="font-size:38px;margin-bottom:10px">🎯</div>' +
-        '<div style="font-size:19px;font-weight:600">' + right + ' من ' + items.length + '</div>' +
-        '<div class="qa" style="margin-top:8px">إجاباتك وصلت ✅</div></div>';
+        '<div style="font-size:19px;font-weight:600">إجاباتك وصلت ✅</div>' +
+        '<div class="qa" style="margin-top:8px">صاحب الأسئلة هو اللي بيشوف النتيجة.</div></div>';
       $("qzSend").classList.add("hide");
     }).catch(function(){
       btn.disabled = false;
