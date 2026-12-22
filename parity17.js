@@ -263,7 +263,13 @@
       W.jput(BASE + "/dmIndex/" + me() + "/" + other + ".json", true).catch(function(){}),
       W.jput(BASE + "/dmIndex/" + other + "/" + me() + ".json", true).catch(function(){})
     ]).then(function(){
-      return W.jpost(BASE + "/dm/" + W.pairOf(me(), other) + ".json", {from: me(), sys: 1, text: "اتعرفتوا في محادثة مجهولة", ts: Date.now()}).catch(function(){});
+      /* one centred line for the pair, never one per side: skip if the other side already wrote it */
+      var pair = W.pairOf(me(), other);
+      return W.jget(BASE + "/dm/" + pair + ".json").catch(function(){ return {}; }).then(function(v){
+        var already = Object.keys(v || {}).some(function(k){ return v[k] && v[k].sys; });
+        if (already) return null;
+        return W.jpost(BASE + "/dm/" + pair + ".json", {from: me(), sys: 1, text: "اتعرفتوا في محادثة مجهولة", ts: Date.now()}).catch(function(){});
+      });
     }).then(function(){
       closeAnon();
       A.holdLobby = false; lobbyDel();
