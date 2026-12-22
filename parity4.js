@@ -415,13 +415,19 @@
       }
       if (b.getAttribute("data-gleave")){
         W.askConfirm("تخرج من المجموعة؟", function(){
-          W.jdel(BASE + "/groups/" + gid + "/members/" + me() + ".json").then(function(){
-            return W.jdel(BASE + "/groupIndex/" + me() + "/" + gid + ".json").catch(function(){});
-          }).then(function(){ return sysMsg(gid, "خرج " + nameOf(me()) + " من المجموعة"); })
-            .then(function(){
-              ST.threads = (ST.threads || []).filter(function(t){ return t.key !== "g:" + gid; });
-              ST.thread = null; W.show("inbox"); W.loadInbox(); W.toast("خرجت من المجموعة");
-            });
+          W.jdel(BASE + "/groups/" + gid + "/members/" + me() + ".json").then(function(v){
+            /* the rules only let an owner or an admin change the member list: never claim a leave that did not happen */
+            if (v && v.error){
+              W.toast("مقدرتش أخرج: القواعد بتسمح للمالك أو الأدمن بس يعدّلوا الأعضاء");
+              return;
+            }
+            return W.jdel(BASE + "/groupIndex/" + me() + "/" + gid + ".json").catch(function(){})
+              .then(function(){ return sysMsg(gid, "خرج " + nameOf(me()) + " من المجموعة"); })
+              .then(function(){
+                ST.threads = (ST.threads || []).filter(function(t){ return t.key !== "g:" + gid; });
+                ST.thread = null; W.show("inbox"); W.loadInbox(); W.toast("خرجت من المجموعة");
+              });
+          }).catch(function(){ W.toast("مبعتش، جرب تاني"); });
         }, true);
       }
     });
