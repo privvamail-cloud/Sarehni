@@ -1920,7 +1920,7 @@
   }
   $("chMsgs").addEventListener("touchstart", function(ev){
     var b = bubbleFrom(ev); if (!b) return;
-    bTimer = setTimeout(function(){ showRxBar(ev.target, b.mid, b.rid); openMsgActions(b.mid, b.rid); }, 480);
+    bTimer = setTimeout(function(){ openMessageMenu(b.mid, b.rid); }, 480);
   }, {passive:true});
   ["touchend","touchmove","mouseup","mouseleave"].forEach(function(e){ $("chMsgs").addEventListener(e, function(){ if (bTimer) { clearTimeout(bTimer); bTimer = null; } }); });
   /* swipe a bubble sideways to reply to it */
@@ -1964,7 +1964,7 @@
   $("chMsgs").addEventListener("contextmenu", function(ev){
     var b = bubbleFrom(ev); if (!b) return;
     ev.preventDefault();
-    openMsgActions(b.mid, b.rid);
+    openMessageMenu(b.mid, b.rid);
   });
 
   /* ---------------- settings ---------------- */
@@ -3126,158 +3126,17 @@
       el.appendChild(sp);
     });
   }
-  var RX = {mid:null, rid:null};
-  function hideRxBar(){
-    ["rxBar","rxMore"].forEach(function(id){ var el = $(id); if (el && el.parentNode) el.parentNode.removeChild(el); });
-  }
-  function showRxBar(el, mid, rid){
-    hideRxBar();
-    var b = el && el.closest ? el.closest(".msg") : null;
-    if (!b) return;
-    var r = b.getBoundingClientRect();
-    var bar = document.createElement("div");
-    bar.className = "rxbar"; bar.id = "rxBar";
-    ["👍","❤️","😂","😮","😢","🙏","❓"].forEach(function(e){
-      var btn = document.createElement("button");
-      btn.type = "button"; btn.textContent = e; btn.setAttribute("data-rx", e);
-      bar.appendChild(btn);
-    });
-    var more = document.createElement("button");
-    more.type = "button"; more.textContent = "＋"; more.setAttribute("data-more", "1");
-    bar.appendChild(more);
-    document.body.appendChild(bar);
-    bar.style.top = Math.max(6, r.top - 50) + "px";
-    bar.style.left = Math.min(window.innerWidth - 40, Math.max(40, r.left + r.width / 2)) + "px";
-    RX = {mid:mid, rid:rid};
-    bar.addEventListener("click", function(ev){
-      var btn = ev.target.closest ? ev.target.closest("[data-rx],[data-more]") : null;
-      if (!btn) return;
-      var e = btn.getAttribute("data-rx");
-      if (e){ toggleReaction(mid, rid, e); hideRxBar(); try { closeSheets(); } catch(x){} return; }
-      showRxMore(r);
-    });
-  }
-  function showRxMore(rect){
-    var el = $("rxMore"); if (el && el.parentNode) el.parentNode.removeChild(el);
-    var MORE = ["😀","😃","😄","😁","😆","😅","🤣","😊","😇","🙂","😉","😍","🥰","😘","😗","😙","😚","🙃","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥳","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕"];
-    var box = document.createElement("div");
-    box.className = "rxmore"; box.id = "rxMore";
-    MORE.forEach(function(e){
-      var b = document.createElement("button");
-      b.type = "button"; b.textContent = e; b.setAttribute("data-rx", e);
-      box.appendChild(b);
-    });
-    document.body.appendChild(box);
-    box.style.top = Math.min(window.innerHeight - 260, Math.max(8, rect.top - 20)) + "px";
-    box.style.left = Math.min(window.innerWidth - 40, Math.max(40, rect.left + rect.width / 2)) + "px";
-    box.addEventListener("click", function(ev){
-      var b = ev.target.closest ? ev.target.closest("[data-rx]") : null;
-      if (!b) return;
-      toggleReaction(RX.mid, RX.rid, b.getAttribute("data-rx"));
-      hideRxBar(); try { closeSheets(); } catch(x){}
-    });
-  }
-  document.addEventListener("click", function(ev){
-    if (!ev.target.closest || (!ev.target.closest("#rxBar") && !ev.target.closest("#rxMore"))) hideRxBar();
-  }, true);
 
-  function openMsgActions(mid, rid){
-    /* one message menu: parity2's has reactions, reply, star, forward, edit and delete-for-everyone */
-    if (window.__P && window.__P.openMsgMenu && !rid){
-      var el = document.querySelector('#chMsgs .msg[data-msg="' + mid + '"]');
-      if (el){ window.__P.openMsgMenu(el); return; }
-    }
-    ST.act = {mid:mid, rid:rid};
-    var t = ST.thread; if (!t) return;
-    var src = null;
-    if (rid && ST.replies[rid]) src = ST.replies[rid];
-    if (!src && mid) src = msgById(mid);
-    if (!src) return;
-    var who = rid ? (ST.me.name || ST.user) : (src.anon === false ? (src.fromName || t.name) : t.name);
-    var txt = src.text || (src.audio ? "🎤 رسالة صوتية" : (src.img ? "📷 صورة" : ""));
-    $("msgSheetT").textContent = "خيارات الرسالة";
-    $("msgSheetBody").innerHTML =
-      '<button class="sbtn" data-seccode="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>التحقق من رمز الأمان</button>' +
-      ((mid && src && src.from === ST.user) ? '<button class="sbtn" data-pubmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z" stroke-linejoin="round"/></svg>نشر في بروفايلي</button>' : '') +
-      '<button class="sbtn" data-copy="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" stroke-linecap="round"/></svg>نسخ</button>' +
-      '<button class="sbtn" data-pinmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6Z" stroke-linejoin="round"/><path d="M12 15v5" stroke-linecap="round"/></svg>' + (src && src.pin ? "إلغاء التثبيت" : "تثبيت") + '</button>' +
-      '<button class="sbtn" data-report="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3.5 20h17L12 3Z" stroke-linejoin="round"/><path d="M12 9v5" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>إبلاغ</button>' +
-      (rid ? '<button class="sbtn danger" data-delreply="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف الرد</button>'
-           : '<button class="sbtn danger" data-delmsg="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>حذف</button>');
-    ST.act.who = who; ST.act.txt = txt;
-    openSheet("msgSheet");
+  /* one message menu for everything: parity2 owns it */
+  function openMessageMenu(mid, rid){
+    var t = ST.thread;
+    if (!t) return;
+    var el = document.querySelector('#chMsgs .msg[data-msg="' + mid + '"]');
+    if (window.__P && window.__P.openMsgMenu && el){ window.__P.openMsgMenu(el); return; }
+    if (rid && ST.replies[rid]){ toast("مش لاقي الرسالة"); return; }
+    toast("مش لاقي الرسالة");
   }
-  $("msgSheetBody").addEventListener("click", function(ev){
-    var r = ev.target.closest ? ev.target.closest("[data-react],[data-reply],[data-delreply],[data-report],[data-copy],[data-pinmsg],[data-delmsg],[data-seccode],[data-pubmsg]") : null;
-    if (!r || !ST.act) return;
-    var em = r.getAttribute("data-react");
-    var isReply = r.getAttribute("data-reply");
-    var delR = r.getAttribute("data-delreply");
-    var a = ST.act;
-    if (r.getAttribute("data-copy")){
-      closeSheets();
-      var txt = a.txt || "";
-      if (!txt){ toast("مفيش نص أنسخه"); return; }
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ toast("اتنقلت ✅"); }).catch(function(){ toast("مقدرتش أنسخ"); }); }
-        else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); toast("اتنقلت ✅"); }
-      } catch(e){ toast("مقدرتش أنسخ"); }
-      return;
-    }
-    if (r.getAttribute("data-seccode")){
-      closeSheets();
-      showSecurityCode();
-      return;
-    }
-    if (r.getAttribute("data-pinmsg")){
-      closeSheets();
-      var t0 = ST.thread, m0 = a.rid ? ST.replies[a.rid] : msgById(a.mid);
-      if (!t0 || !m0 || !m0.id){ toast("مش لاقي الرسالة"); return; }
-      var p0 = pairOf(ST.user, t0.other);
-      if (m0.pin){ delete m0.pin; jdel(BASE + "/dm/" + p0 + "/" + m0.id + "/pin.json").catch(function(){}); toast("اتلغى التثبيت"); }
-      else { m0.pin = Date.now(); jput(BASE + "/dm/" + p0 + "/" + m0.id + "/pin.json", m0.pin).catch(function(){}); toast("اتثبتت 📌"); }
-      renderDMChat();
-      return;
-    }
-    if (r.getAttribute("data-delmsg")){
-      closeSheets();
-      var t1 = ST.thread, m1 = a.mid ? msgById(a.mid) : null;
-      if (!t1 || !m1 || !m1.id){ toast("مش لاقي الرسالة"); return; }
-      askConfirm("تحذف الرسالة دي من عندك؟", function(){
-        var p1 = pairOf(ST.user, t1.other);
-        jput(BASE + "/dm/" + p1 + "/" + m1.id + "/del/" + ST.user + ".json", 1).catch(function(){});
-        m1.del = m1.del || {}; m1.del[ST.user] = 1;
-        renderDMChat();
-        toast("اتحذفت من عندك");
-      }, true);
-      return;
-    }
-    if (r.getAttribute("data-pubmsg")){
-      closeSheets();
-      var midP = a.mid;
-      if (!midP){ toast("مش لاقي الرسالة"); return; }
-      var bodyP = {text: a.txt || "", ts: Date.now()};
-      jget(BASE + "/public/" + ST.user + "/" + midP + ".json").then(function(v){
-        if (v && !v.error) return jdel(BASE + "/public/" + ST.user + "/" + midP + ".json")
-          .then(function(){ toast("اتشالت من بروفايلك"); });
-        return jput(BASE + "/public/" + ST.user + "/" + midP + ".json", bodyP)
-          .then(function(){ toast("اتنشرت في بروفايلك"); });
-      }).catch(function(){ toast("مبعتش، جرب تاني"); });
-      return;
-    }
-    if (r.getAttribute("data-report")){
-      closeSheets();
-      var t = ST.thread;
-      var against = t ? (t.other || t.fromUser || null) : null;
-      jpost(BASE + "/reports/" + rndHex(12) + ".json", {
-        ts: Date.now(), target: against, type: "message", reporter: ST.user,
-        reason: "إبلاغ عن رسالة", msgId: a.mid || null, replyId: a.rid || null, status: "new"
-      }).then(function(){ toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ toast("مبعتش، جرب تاني"); });
-      return;
-    }
-    closeSheets();
-    if (isReply){ setReply(a.who, a.txt); return; }
-  });
+
 
   /* ---- shell handlers ---- */
   $("chipsRow").addEventListener("click", function(ev){
@@ -3724,7 +3583,7 @@
     loadInbox:loadInbox, renderList:renderList, displayName:displayName, esc:esc, pairOf:pairOf,
     findThread:findThread, msgById:msgById, paintAvatar:paintAvatar, clockOf:clockOf, listTime:listTime,
     dayLabel:dayLabel, ago:ago, norm:norm, vb:vb, openContact:openContact, isContact:isContact,
-    findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex};
+    findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex, secCode:showSecurityCode};
 
   /* ---------------- init ---------------- */
   (function init(){
@@ -3738,7 +3597,7 @@
 })();
 </script>
 <script src="parity1.js?v=20261222p"></script>
-<script src="parity2.js?v=20261222u2"></script>
+<script src="parity2.js?v=20261222u3"></script>
 <script src="parity3.js?v=20261223a"></script>
 <script src="parity4.js?v=20261222n3"></script>
 <script src="parity5.js?v=20261221b"></script>
