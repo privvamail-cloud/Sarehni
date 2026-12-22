@@ -4,15 +4,31 @@
   var ST = W.ST, BASE = W.BASE, P = window.__P = window.__P || {};
   var me = function(){ return ST.user; };
   function esc(s){ return W.esc(s); }
-  var A = {waiting:false, tid:null, poll:null, offset:0, hearted:false, endsAt:0, other:null, tick:null};
+  var A = {waiting:false, tid:null, poll:null, offset:0, hearted:false, endsAt:0, other:null, tick:null,
+           holdLobby:false, converting:false, pingAt:0};
+
+  /* ---------- helpers ---------- */
+  /* jget/jput resolve with the server's error object on a refused write; treat that as a failure */
+  function ok(v){ return !!v && !(v.error && typeof v.error === "string"); }
+  function rget(u){ return W.jget(u).then(function(v){ return ok(v) ? v : null; }).catch(function(){ return null; }); }
+  function now(){ return Date.now() + A.offset; }
+  function newTid(){ return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pairKey(other){ return [me(), other].sort().join("__"); }
+  function myName(){ return (ST.me && ST.me.name) || me(); }
+  function lobbyPut(extra){
+    var o = {at: now(), name: myName()};
+    if (extra) for (var k in extra) o[k] = extra[k];
+    return W.jput(BASE + "/anonLobby/" + me() + ".json", o);
+  }
+  function lobbyDel(){ return W.jdel(BASE + "/anonLobby/" + me() + ".json").catch(function(){}); }
 
   /* ---------- server time ---------- */
   function serverNow(){
     return W.jput(BASE + "/anonLobby/" + me() + "/at.json", {".sv":"timestamp"}).then(function(v){
       var t = (typeof v === "number") ? v : (v && v.at) || 0;
       if (t){ A.offset = t - Date.now(); }
-      return Date.now() + A.offset;
-    }).catch(function(){ return Date.now() + A.offset; });
+      return now();
+    }).catch(function(){ return now(); });
   }
 
   /* ---------- nav control next to the calls tab ---------- */
@@ -53,52 +69,84 @@
     if (!me()) return;
     A.waiting = true;
     waitingScreen();
-    serverNow().then(function(){
-      return W.jput(BASE + "/anonLobby/" + me() + ".json", {at: Date.now() + A.offset, name: (ST.me && ST.me.name) || me()});
-    }).catch(function(){});
+    serverNow().then(function(){ return lobbyPut().catch(function(){}); }).catch(function(){});
     if (A.poll) clearInterval(A.poll);
-    A.poll = setInterval(scan, 2200);
+    A.poll = setInterval(scan, 2000);
     scan();
   }
   function stopWaiting(){
     A.waiting = false;
     if (A.poll){ clearInterval(A.poll); A.poll = null; }
     hideWaiting();
-    W.jdel(BASE + "/anonLobby/" + me() + ".json").catch(function(){});
+    lobbyDel();
   }
+
   function scan(){
     if (!A.waiting) return;
-    W.jget(BASE + "/anonLobby.json").catch(function(){ return null; }).then(function(lobby){
-      if (!lobby || !A.waiting) return;
-      var others = Object.keys(lobby).filter(function(u){ return u !== me(); });
+    /* keep my own lobby row fresh so others do not treat it as abandoned */
+    if (now() - A.pingAt > 60000){ A.pingAt = now(); lobbyPut().catch(function(){}); }
+    rget(BASE + "/anonLobby.json").then(function(lobby){
+      if (!A.waiting || !lobby) return;
+      var t = now();
+      var others = Object.keys(lobby).filter(function(u){
+        if (u === me()) return false;
+        var e = lobby[u] || {};
+        return typeof e === "object" && (t - (e.at || 0)) < 180000;
+      });
       if (!others.length) return;
-      others.sort(function(a, b){ return ((lobby[a] && lobby[a].at) || 0) - ((lobby[b] && lobby[b].at) || 0); });
-      var other = others[0];
-      var key = [me(), other].sort().join("__");
-      /* atomic claim: the rules only allow a create, so a second racer is refused */
-      W.jput(BASE + "/anonPair/" + key + ".json", {a: me(), b: other, at: Date.now() + A.offset}).then(function(){
-        return makeThread(key, other);
-      }).catch(function(){
-        /* lost the race: look for the winner's thread */
-        W.jget(BASE + "/anonPair/" + key + ".json").catch(function(){ return null; }).then(function(pair){
-          if (pair && pair.tid) enterThread(pair.tid, other);
+      others.sort(function(a, b){ return ((lobby[a] || {}).at || 0) - ((lobby[b] || {}).at || 0); });
+      step(0);
+      function step(i){
+        if (!A.waiting || i >= others.length) return;
+        var other = others[i], e = lobby[other] || {};
+        /* 1) already matched: the pair record carries the thread id */
+        joinIfPaired(other, function(joined){
+          if (joined || !A.waiting) return;
+          /* 2) their match is in flight with someone else: leave them alone */
+          if (e.busy) return step(i + 1);
+          /* 3) claim them */
+          claim(other, function(){ step(i + 1); });
         });
+      }
+    });
+  }
+
+  function joinIfPaired(other, cb){
+    rget(BASE + "/anonPair/" + pairKey(other) + ".json").then(function(p){
+      if (!p || !p.tid) return cb(false);
+      rget(BASE + "/anonThread/" + p.tid + ".json").then(function(t){
+        if (!t || t.gone) return cb(false);
+        enterThread(p.tid, other, false);
+        cb(true);
       });
     });
   }
-  function makeThread(key, other){
-    var tid = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var ends = Date.now() + A.offset + 180000;
-    return W.jput(BASE + "/anonThread/" + tid + ".json", {a: me(), b: other, at: Date.now() + A.offset, endsAt: ends})
-      .then(function(){ return W.jput(BASE + "/anonPair/" + key + "/tid.json", tid).catch(function(){}); })
-      .then(function(){
-        return Promise.all([
-          W.jput(BASE + "/anonIndex/" + me() + "/" + tid + ".json", 1).catch(function(){}),
-          W.jput(BASE + "/anonIndex/" + other + "/" + tid + ".json", 1).catch(function(){})
-        ]);
+
+  function claim(other, done){
+    var key = pairKey(other), tid = newTid(), at = now();
+    /* one create carries the thread id, so the other side can find the thread from the pair record */
+    W.jput(BASE + "/anonPair/" + key + ".json", {a: me(), b: other, at: at, tid: tid}).then(function(v){
+      if (!ok(v)) throw new Error("taken");
+      A.holdLobby = true;
+      A.pingAt = now();
+      /* my lobby row now points at the pair, so the other side can find it even if it missed me */
+      return lobbyPut({busy: key}).catch(function(){});
+    }).then(function(){
+      return makeThread(tid, other);
+    }).catch(function(){
+      joinIfPaired(other, function(joined){ if (!joined) done(); });
+    });
+  }
+
+  function makeThread(tid, other){
+    var at = now();
+    return W.jput(BASE + "/anonThread/" + tid + ".json", {a: me(), b: other, at: at, endsAt: at + 180000})
+      .then(function(v){
+        if (!ok(v)) throw new Error("thread refused");
+        return W.jput(BASE + "/anonIndex/" + me() + "/" + tid + ".json", 1).catch(function(){});
       })
-      .then(function(){ return W.jdel(BASE + "/anonLobby/" + me() + ".json").catch(function(){}); })
-      .then(function(){ enterThread(tid, other, true); });
+      .then(function(){ enterThread(tid, other, true); })
+      .catch(function(){ A.holdLobby = false; lobbyDel(); });
   }
 
   /* ---------- the anonymous conversation ---------- */
@@ -107,9 +155,17 @@
     if (A.poll){ clearInterval(A.poll); A.poll = null; }
     hideWaiting();
     A.tid = tid; A.other = other; A.hearted = false;
-    W.jget(BASE + "/anonThread/" + tid + ".json").catch(function(){ return null; }).then(function(t){
-      if (!t){ W.toast("المحادثة خلصت"); return; }
-      A.endsAt = t.endsAt || (Date.now() + 180000);
+    rget(BASE + "/anonThread/" + tid + ".json").then(function(t){
+      if (!t || t.gone){
+        A.tid = null;
+        W.toast("المحادثة خلصت");
+        if (!mine) joinQueue();
+        return;
+      }
+      A.endsAt = t.endsAt || (now() + 180000);
+      /* tell the other side I am in, so it can drop its lobby row */
+      W.jput(BASE + "/anonThread/" + tid + "/joined/" + me() + ".json", true).catch(function(){});
+      if (!mine){ A.holdLobby = false; lobbyDel(); }
       openAnonChat();
     });
   }
@@ -143,7 +199,7 @@
     if (A.tick) clearInterval(A.tick);
     A.tick = setInterval(function(){
       loadAnon();
-      var left = Math.max(0, A.endsAt - (Date.now() + A.offset));
+      var left = Math.max(0, A.endsAt - now());
       var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
       var el = document.getElementById("anonTimer");
       if (el) el.textContent = m + ":" + (s < 10 ? "0" : "") + s;
@@ -153,17 +209,17 @@
 
   function loadAnon(){
     if (!A.tid) return;
-    W.jget(BASE + "/anonThread/" + A.tid + ".json").catch(function(){ return null; }).then(function(t){
+    var tid = A.tid;
+    rget(BASE + "/anonThread/" + tid + ".json").then(function(t){
+      if (A.tid !== tid) return;
       if (!t){ endAnon("المحادثة انتهت"); return; }
       if (t.gone){ endAnon("المحادثة اتمسحت"); return; }
       if (t.endsAt) A.endsAt = t.endsAt;
       var hearts = t.hearts || {};
       var hb = document.getElementById("anonHeart");
       if (hb) hb.textContent = hearts[me()] ? "❤️" : "🤍";
-      if (hearts[me()] && hearts[A.other] && !t.converted){
-        convert(t);
-        return;
-      }
+      if (A.holdLobby && t.joined && t.joined[A.other]){ A.holdLobby = false; lobbyDel(); }
+      if (t.converted || (hearts[me()] && hearts[A.other])){ convert(t); return; }
       var msgs = t.msgs || {};
       var arr = Object.keys(msgs).map(function(k){ var m = msgs[k] || {}; m.id = k; return m; })
         .sort(function(x, y){ return (x.ts || 0) - (y.ts || 0); });
@@ -182,13 +238,15 @@
     var txt = (inp && inp.value || "").trim();
     if (!txt || !A.tid) return;
     inp.value = "";
-    W.jpost(BASE + "/anonThread/" + A.tid + "/msgs.json", {from: me(), text: txt, ts: Date.now() + A.offset})
-      .then(loadAnon).catch(function(){ W.toast("مبعتتش، جرب تاني"); });
+    W.jpost(BASE + "/anonThread/" + A.tid + "/msgs.json", {from: me(), text: txt, ts: now()})
+      .then(function(v){ if (!ok(v)) W.toast("مبعتتش، جرب تاني"); loadAnon(); })
+      .catch(function(){ W.toast("مبعتتش، جرب تاني"); });
   }
 
   function pressHeart(){
     if (!A.tid) return;
-    W.jput(BASE + "/anonThread/" + A.tid + "/hearts/" + me() + ".json", 1).then(function(){
+    W.jput(BASE + "/anonThread/" + A.tid + "/hearts/" + me() + ".json", 1).then(function(v){
+      if (!ok(v)){ W.toast("مقدرتش أسجل الإعجاب"); return; }
       W.toast("لو الطرف التاني داس كمان، المحادثة تبقى عادية");
       loadAnon();
     }).catch(function(){ W.toast("مقدرتش أسجل الإعجاب"); });
@@ -196,19 +254,27 @@
 
   /* both pressed: turn it into a normal chat with the real accounts */
   function convert(t){
-    W.jput(BASE + "/anonThread/" + A.tid + "/converted.json", true).catch(function(){});
+    if (A.converting) return;
+    A.converting = true;
+    var tid = A.tid;
     var other = (t.a === me()) ? t.b : t.a;
+    W.jput(BASE + "/anonThread/" + tid + "/converted.json", true).catch(function(){});
     Promise.all([
       W.jput(BASE + "/dmIndex/" + me() + "/" + other + ".json", true).catch(function(){}),
       W.jput(BASE + "/dmIndex/" + other + "/" + me() + ".json", true).catch(function(){})
     ]).then(function(){
       return W.jpost(BASE + "/dm/" + W.pairOf(me(), other) + ".json", {from: me(), sys: 1, text: "اتعرفتوا في محادثة مجهولة", ts: Date.now()}).catch(function(){});
     }).then(function(){
-      cleanupThread();
       closeAnon();
+      A.holdLobby = false; lobbyDel();
       W.toast("بقت محادثة عادية ❤️");
       try { W.loadInbox(); } catch(e){}
       setTimeout(function(){ W.openDM(other); }, 600);
+      /* leave the thread long enough for the other side to see converted and keep the chat too */
+      setTimeout(function(){
+        W.jdel(BASE + "/anonThread/" + tid + ".json").catch(function(){});
+        W.jdel(BASE + "/anonIndex/" + me() + "/" + tid + ".json").catch(function(){});
+      }, 6000);
     });
   }
 
@@ -223,6 +289,7 @@
     if (A.tick){ clearInterval(A.tick); A.tick = null; }
     cleanupThread();
     closeAnon();
+    A.holdLobby = false; lobbyDel();
     if (msg) W.toast(msg);
   }
   function leaveAnon(){
@@ -231,12 +298,14 @@
       cleanupThread();
     }
     closeAnon();
+    A.holdLobby = false; lobbyDel();
   }
   function closeAnon(){
     if (A.tick){ clearInterval(A.tick); A.tick = null; }
     var host = document.getElementById("anonChat");
     if (host) host.style.display = "none";
     A.tid = null;
+    A.converting = false;
   }
 
   P.openAnon = function(){
