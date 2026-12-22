@@ -253,6 +253,7 @@
       "statusViews": {
         "$owner": {
           "$sid": {
+            ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $owner",
             "$uid": {
               ".read": "auth != null",
               ".write": "auth != null"
@@ -264,6 +265,30 @@
         "$pair": {
           ".read": "auth != null && (($pair.beginsWith(root.child('sarehni').child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('sarehni').child('uids').child(auth.uid).val())))",
           ".write": "auth != null && (($pair.beginsWith(root.child('sarehni').child('uids').child(auth.uid).val() + '__')) || ($pair.endsWith('__' + root.child('sarehni').child('uids').child(auth.uid).val())))"
+        }
+      },
+      "anonLobby": {
+        ".read": "auth != null",
+        "$u": {
+          ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+        }
+      },
+      "anonPair": {
+        "$key": {
+          ".read": "auth != null && (data.child('a').val() == root.child('sarehni').child('uids').child(auth.uid).val() || data.child('b').val() == root.child('sarehni').child('uids').child(auth.uid).val())",
+          ".write": "auth != null && !data.exists() && newData.child('a').val() != null && newData.child('b').val() != null"
+        }
+      },
+      "anonThread": {
+        "$tid": {
+          ".read": "auth != null && (data.child('a').val() == root.child('sarehni').child('uids').child(auth.uid).val() || data.child('b').val() == root.child('sarehni').child('uids').child(auth.uid).val())",
+          ".write": "auth != null && (data.child('a').val() == root.child('sarehni').child('uids').child(auth.uid).val() || data.child('b').val() == root.child('sarehni').child('uids').child(auth.uid).val() || (newData.child('a').val() == root.child('sarehni').child('uids').child(auth.uid).val() || newData.child('b').val() == root.child('sarehni').child('uids').child(auth.uid).val()))"
+        }
+      },
+      "anonIndex": {
+        "$u": {
+          ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
+          ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
         }
       }
     }
