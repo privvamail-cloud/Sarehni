@@ -40,6 +40,7 @@
   P.refresh = function(){
     var box = document.getElementById("ibList"); if (!box || painting) return;
     painting = true;
+    lastPaint = Date.now();
     try {
       var rows = [].slice.call(box.querySelectorAll(".crow[data-thread]"));
       var pinnedRows = [], rest = [];
@@ -68,10 +69,11 @@
         }
         if (pr.p) pinnedRows.push(row); else rest.push(row);
       });
-      var list = box.querySelectorAll(".crow[data-thread]");
+      var list = [].slice.call(box.querySelectorAll(".crow[data-thread]"));
       if (list.length){
-        var anchor = list[0];
-        pinnedRows.concat(rest).forEach(function(r){ box.insertBefore(r, null); });
+        var want = pinnedRows.concat(rest).map(function(r){ return r.getAttribute("data-thread"); }).join("|");
+        var have = list.map(function(r){ return r.getAttribute("data-thread"); }).join("|");
+        if (want !== have) pinnedRows.concat(rest).forEach(function(r){ box.appendChild(r); });
       }
       if (P.arch){
         var any = pinnedRows.concat(rest).some(function(r){ return r.style.display !== "none"; });
@@ -84,7 +86,12 @@
     } catch(e){}
     painting = false;
   };
-  var mo = new MutationObserver(function(){ if (!painting) setTimeout(P.refresh, 0); });
+  var lastPaint = 0;
+  var mo = new MutationObserver(function(){
+    if (painting) return;
+    if (Date.now() - lastPaint < 250) return;   /* our own repaint must not trigger another */
+    setTimeout(P.refresh, 40);
+  });
   var ib = document.getElementById("ibList");
   if (ib) mo.observe(ib, {childList:true});
 
