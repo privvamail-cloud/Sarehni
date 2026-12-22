@@ -592,9 +592,22 @@
     });
     var el = $("view");
     if (!S.stats) { el.innerHTML = '<div class="skeleton">بيحمّل…</div>'; return; }
-    el.innerHTML = SCREENS[name]();
+    try {
+      el.innerHTML = SCREENS[name]();
+    } catch (err) {
+      el.innerHTML = '<div class="card"><h3 style="margin:0 0 8px">تعذّر تحميل الشاشة</h3>' +
+        '<p style="color:#667781;font-size:13px;margin:0 0 12px">حصل خطأ وإحنا بنرسم الشاشة دي. جرّب تحديث البيانات.</p>' +
+        '<button class="btn" id="screenRetry">تحديث البيانات</button></div>';
+      var rb = $("screenRetry");
+      if (rb) rb.onclick = function () { refresh(); };
+      try { console.warn("screen error:", name, err && err.message); } catch (e) {}
+      return;
+    }
     paintChrome();
-    if (typeof SCREENS["_" + name] === "function") SCREENS["_" + name]();
+    if (typeof SCREENS["_" + name] === "function") {
+      try { SCREENS["_" + name](); }
+      catch (err2) { toast("الشاشة اتفتحت بس فيه جزء مش قادر يشتغل", "bad"); try { console.warn("screen hook error:", name, err2 && err2.message); } catch (e) {} }
+    }
     window.scrollTo(0, 0);
   }
 
