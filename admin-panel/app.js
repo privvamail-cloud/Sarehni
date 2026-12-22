@@ -892,8 +892,8 @@
         (r.target ? actBtn("report.ban", r.target + "|" + o.id, "إيقاف الهدف", "danger") : "") +
         "</div></div></div>";
     }).join("") : '<div class="card"><div class="empty"><div class="ic">📭</div>' +
-      "<b>مفيش بلاغات في الفلتر ده.</b><br><br>التطبيق لسه مش بيبعت بلاغات — شاشة الإبلاغ مش مضافة في index.html.<br>" +
-      "اللوحة جاهزة تستقبلها على <span class='mono'>/reports/{id}</span> بالشكل: " +
+      "<b>مفيش بلاغات في الفلتر ده.</b><br><br>التطبيق بيبعت البلاغات فعلاً: من قائمة المحادثة ← «إبلاغ»، ومن قائمة المستخدم. أول ما حد يبلّغ هتلاقيه هنا.<br>" +
+      "البلاغ بيتكتب في <span class='mono'>/reports/{id}</span> بالشكل: " +
       '<span class="mono">{ts, target, type, reason, reporter, status}</span>.' +
       "</div></div>";
 
