@@ -24,8 +24,9 @@
       card.innerHTML = '<div style="font-size:13px;color:#00a884;font-weight:600;direction:ltr;text-align:left">' + esc(host) + '</div>' +
         '<div style="font-size:12px;color:var(--dim);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(url.slice(0, 70)) + '</div>';
       card.onclick = function(ev){ ev.stopPropagation(); window.open(url, "_blank", "noopener"); };
-      var first = el.firstChild;
-      el.insertBefore(card, first);
+      var mt = el.querySelector(".mt");
+      if (mt && mt.parentNode === el) el.insertBefore(card, mt);
+      else el.appendChild(card);
     });
   }
   var box = document.getElementById("chMsgs");
