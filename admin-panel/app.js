@@ -843,7 +843,7 @@
         actBtn("user.suspend7", u, "تعليق ٧ أيام", "danger") : "") +
       (W.can("verify") ? actBtn("user.verify", u, x.verified ? "شيل التوثيق" : "توثيق", "") : "") +
       (W.can("note") ? actBtn("user.saveNote", u, "حفظ", "") : "") +
-      (W.can("delete") ? actBtn("user.delete", u, "حذف الحساب", "danger") : "");
+      '<div class="dim" style="font-size:11.5px;line-height:1.7;margin-top:10px">حذف الحساب متوقف عن قصد: مش قادر يمسح أسئلة وإجابات المستخدم بالقواعد، فالحساب كان بيتشال نصّه. استخدم «إيقاف» — ده الإجراء اللي شغال وبيترجع.</div>';
     $("scrim").classList.add("on");
     $("drawer").classList.add("on");
   }
