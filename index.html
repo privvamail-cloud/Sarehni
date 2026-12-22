@@ -551,6 +551,10 @@
   </div>
   <div class="wall" id="chMsgs"></div>
   <div class="notice hide" id="chErr"></div>
+  <div class="notice hide" id="chBlocked" style="justify-content:space-between;align-items:center;gap:10px">
+    <span id="chBlockedTxt">الحساب ده محظور</span>
+    <button class="linkbtn" id="chUnblock" style="font-weight:600;white-space:nowrap">رفع الحظر</button>
+  </div>
   <div class="cmp">
     <div class="rply hide" id="rplyStrip">
       <div class="rplyin">
@@ -1635,7 +1639,6 @@
       updateBadges(); return;
     }
     var arr = ST.threads.filter(function(t){
-      if (t.other && ST.blocks && ST.blocks[t.other]) return false;
       if (chip === "unread" && !t.unread) return false;
       if (chip === "pin" && !(t.pinned || t.fav)) return false;
       if (!q) return true;
@@ -1829,8 +1832,28 @@
     $("chErr").classList.add("hide");
     renderChat();
     renderList();
+    paintBlocked(t);
     if (t.dm) markRead(t);
   }
+
+  function paintBlocked(t){
+    var blocked = !!(t && t.dm && ST.blocks && ST.blocks[t.other]);
+    var bar = $("chBlocked"), cmp = document.querySelector("#chat .cmp");
+    if (bar) bar.classList.toggle("hide", !blocked);
+    if (cmp) cmp.style.display = blocked ? "none" : "";
+    var tx = $("chBlockedTxt");
+    if (tx && blocked) tx.textContent = "الحساب ده محظور — مش هيوصلك منه حاجة";
+  }
+  $("chUnblock").onclick = function(){
+    var t = ST.thread;
+    if (!t || !t.other) return;
+    jdel(BASE + "/blocks/" + ST.user + "/" + t.other + ".json").then(function(){
+      if (ST.blocks) delete ST.blocks[t.other];
+      toast("اترفع الحظر");
+      paintBlocked(t);
+      renderList();
+    }).catch(function(){ toast("مقدرتش أرفع الحظر"); });
+  };
 
   var cdTimer = null;
   function showNotice(txt){
