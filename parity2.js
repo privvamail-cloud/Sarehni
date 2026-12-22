@@ -363,6 +363,7 @@
     h += '<button class="sbtn" data-pmcopy="1">نسخ</button>';
     h += '<button class="sbtn" data-pmstar="1">' + (starred ? "إزالة النجمة" : "تمييز بنجمة ⭐") + '</button>';
     h += '<button class="sbtn" data-pmfwd="1">تحويل</button>';
+    if (mine) h += '<button class="sbtn" data-pmpub="1">نشر في بروفايلي</button>';
     if (mine) h += '<button class="sbtn" data-pmedit="1">تعديل</button>';
     h += '<button class="sbtn" data-pminfo="1">معلومات الرسالة</button>';
     h += '<button class="sbtn danger" data-pmdelme="1">حذف من عندي</button>';
@@ -386,7 +387,7 @@
   }
 
   if (body) body.addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-pmrx],[data-pmreply],[data-pmcopy],[data-pmstar],[data-pmfwd],[data-pmedit],[data-pminfo],[data-pmdelme],[data-pmdelall]") : null;
+    var b = ev.target.closest ? ev.target.closest("[data-pmrx],[data-pmreply],[data-pmcopy],[data-pmstar],[data-pmfwd],[data-pmedit],[data-pminfo],[data-pmdelme],[data-pmdelall],[data-pmpub]") : null;
     if (!b || !P.act) return;
     var a = P.act, m = a.m, mid = a.mid;
     var rx = b.getAttribute("data-pmrx");
@@ -423,6 +424,20 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ W.toast("اتنقلت ✅"); }).catch(function(){ W.toast("مقدرتش أنسخ"); });
         else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); W.toast("اتنقلت ✅"); }
       } catch(e){ W.toast("مقدرتش أنسخ"); }
+      return;
+    }
+    if (b.getAttribute("data-pmpub")){
+      var mm = (P.act && P.act.m) || {};
+      var midP = (P.act || {}).mid;
+      W.closeSheets();
+      if (!midP){ W.toast("مش لاقي الرسالة"); return; }
+      W.jget(BASE + "/public/" + me() + "/" + midP + ".json").catch(function(){ return null; }).then(function(v){
+        if (v && !v.error){
+          return W.jdel(BASE + "/public/" + me() + "/" + midP + ".json").then(function(){ W.toast("اتشالت من بروفايلك"); });
+        }
+        return W.jput(BASE + "/public/" + me() + "/" + midP + ".json", {text: mm.text || "", ts: Date.now()})
+          .then(function(r){ W.toast(r && r.error ? "مبعتش، جرب تاني" : "اتنشرت في بروفايلك"); });
+      }).catch(function(){ W.toast("مبعتش، جرب تاني"); });
       return;
     }
     if (b.getAttribute("data-pmstar")){
@@ -514,5 +529,6 @@
   P.exportChat = exportChat;
 
   P.openSearch = openSearch;
+  P.openMsgMenu = openMsgMenu;
   P.decorate = decorate;
 })();
