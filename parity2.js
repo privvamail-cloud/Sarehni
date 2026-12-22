@@ -365,6 +365,9 @@
     h += '<button class="sbtn" data-pmfwd="1">تحويل</button>';
     if (mine) h += '<button class="sbtn" data-pmpub="1">نشر في بروفايلي</button>';
     if (mine) h += '<button class="sbtn" data-pmedit="1">تعديل</button>';
+    h += '<button class="sbtn" data-pmpin="1">' + (m.pin ? "إلغاء التثبيت" : "تثبيت") + '</button>';
+    h += '<button class="sbtn" data-pmsec="1">التحقق من رمز الأمان</button>';
+    h += '<button class="sbtn" data-pmreport="1">إبلاغ</button>';
     h += '<button class="sbtn" data-pminfo="1">معلومات الرسالة</button>';
     h += '<button class="sbtn danger" data-pmdelme="1">حذف من عندي</button>';
     if (mine) h += '<button class="sbtn danger" data-pmdelall="1">حذف للجميع</button>';
@@ -387,7 +390,7 @@
   }
 
   if (body) body.addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-pmrx],[data-pmreply],[data-pmcopy],[data-pmstar],[data-pmfwd],[data-pmedit],[data-pminfo],[data-pmdelme],[data-pmdelall],[data-pmpub]") : null;
+    var b = ev.target.closest ? ev.target.closest("[data-pmrx],[data-pmreply],[data-pmcopy],[data-pmstar],[data-pmfwd],[data-pmedit],[data-pminfo],[data-pmdelme],[data-pmdelall],[data-pmpub],[data-pmpin],[data-pmsec],[data-pmreport]") : null;
     if (!b || !P.act) return;
     var a = P.act, m = a.m, mid = a.mid;
     var rx = b.getAttribute("data-pmrx");
@@ -424,6 +427,24 @@
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ W.toast("اتنقلت ✅"); }).catch(function(){ W.toast("مقدرتش أنسخ"); });
         else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); W.toast("اتنقلت ✅"); }
       } catch(e){ W.toast("مقدرتش أنسخ"); }
+      return;
+    }
+    if (b.getAttribute("data-pmsec")){ W.closeSheets(); if (W.secCode) W.secCode(); return; }
+    if (b.getAttribute("data-pmpin")){
+      W.closeSheets();
+      var pairP = W.pairOf(me(), (ST.thread && ST.thread.other) || "");
+      if (!ST.thread || !ST.thread.other){ W.toast("مش لاقي المحادثة"); return; }
+      if (m.pin){ delete m.pin; W.jdel(BASE + "/dm/" + pairP + "/" + mid + "/pin.json").catch(function(){}); W.toast("اتلغى التثبيت"); }
+      else { m.pin = Date.now(); W.jput(BASE + "/dm/" + pairP + "/" + mid + "/pin.json", m.pin).catch(function(){}); W.toast("اتثبتت 📌"); }
+      try { W.loadInbox(true); } catch(e){}
+      return;
+    }
+    if (b.getAttribute("data-pmreport")){
+      W.closeSheets();
+      W.jpost(BASE + "/reports/" + W.rndHex(12) + ".json", {
+        ts: Date.now(), target: (ST.thread && ST.thread.other) || null, type: "message",
+        reporter: me(), reason: "إبلاغ عن رسالة", msgId: mid || null, status: "new"
+      }).then(function(){ W.toast("تم الإبلاغ، هنراجعه"); }).catch(function(){ W.toast("مبعتش، جرب تاني"); });
       return;
     }
     if (b.getAttribute("data-pmpub")){
