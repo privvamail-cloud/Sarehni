@@ -392,13 +392,37 @@
       }
       if (b.getAttribute("data-gadd")){
         var cand = peoplePicker().filter(function(x){ return !membersOf(g).some(function(m){ return m === x.u; }); });
-        if (!cand.length){ W.toast("مفيش حد تضيفه"); return; }
-        var hh = '<div style="max-height:300px;overflow:auto">' + cand.map(function(x){
+        /* always offer adding by username: the picker only knows people you already chat with */
+        var byName = '<div style="padding:0 2px 10px">' +
+          '<input id="gAddUser" placeholder="اسم المستخدم" autocomplete="off" style="width:100%;box-sizing:border-box;border:1px solid #d0d7de;border-radius:10px;padding:9px 10px;font:inherit;direction:ltr;text-align:right" />' +
+          '<button class="sbtn" id="gAddGo" style="margin-top:6px">إضافة بالاسم</button>' +
+          '<div id="gAddErr" style="font-size:12.5px;color:#e53935;margin-top:6px"></div></div>';
+        var hh = byName + '<div style="max-height:300px;overflow:auto">' + cand.map(function(x){
           return '<button class="sbtn" data-gaddone="' + esc(x.u) + '">' + esc(x.n || x.u) + ' <span style="color:var(--dim);font-size:12px">@' + esc(x.u) + '</span></button>';
         }).join("") + '</div>';
         document.getElementById("msgSheetT").textContent = "إضافة أعضاء";
         document.getElementById("msgSheetBody").innerHTML = hh;
         body.removeAttribute("data-gbound");
+        var addByUser = function(){
+          var inp = document.getElementById("gAddUser"), err = document.getElementById("gAddErr");
+          var u = (inp && inp.value || "").trim().toLowerCase().replace(/^@/, "");
+          if (err) err.textContent = "";
+          if (!/^[a-z0-9_]{3,20}$/.test(u)){ if (err) err.textContent = "اسم المستخدم مش صحيح"; return; }
+          if (membersOf(g).indexOf(u) >= 0){ if (err) err.textContent = "العضو ده موجود في المجموعة"; return; }
+          W.jget(BASE + "/users/" + u + ".json").catch(function(){ return null; }).then(function(prof){
+            if (!prof || prof.error){ if (err) err.textContent = "مفيش حساب بالاسم ده"; return; }
+            return W.jput(BASE + "/groups/" + gid + "/members/" + u + ".json", {role:"member", joinedAt:Date.now()}).then(function(v){
+              if (v && v.error){ if (err) err.textContent = "مقدرتش أضيفه"; return; }
+              return W.jput(BASE + "/groupIndex/" + u + "/" + gid + ".json", 1).catch(function(){})
+                .then(function(){ return sysMsg(gid, "ضاف " + nameOf(me()) + " " + nameOf(u) + " للمجموعة").catch(function(){}); })
+                .then(function(){ W.toast("اتضاف " + nameOf(u)); reload(gid, function(){ P.openGroupInfo(gid); }); });
+            });
+          });
+        };
+        var goBtn = document.getElementById("gAddGo");
+        if (goBtn) goBtn.onclick = addByUser;
+        var nameInp = document.getElementById("gAddUser");
+        if (nameInp) nameInp.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); addByUser(); } });
         var addHandler = function(ev2){
           var bb = ev2.target.closest ? ev2.target.closest("[data-gaddone]") : null;
           if (!bb) return;
