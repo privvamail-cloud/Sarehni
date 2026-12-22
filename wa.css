@@ -26,3 +26,22 @@
 .chips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 12px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
 .chip2{flex:0 0 auto}
+
+/* ---------- motion pass ---------- */
+.scr{animation:waScreen .18s ease-out}
+@keyframes waScreen{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nt .ic{transition:transform .16s ease}
+.nt:active .ic{transform:scale(.9)}
+.nt.on .ic{transform:translateY(-1px)}
+.scrim{transition:opacity .2s ease}
+.drawer{transition:transform .24s cubic-bezier(.2,.85,.25,1)}
+.sheet .sbtn{transition:background .12s ease}
+.sheet .sbtn:active{background:var(--panel2)}
+.msg.out{animation:waOut .16s ease-out}
+@keyframes waOut{from{opacity:.5;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.crow .av,.uprow .av{transition:transform .16s ease}
+.crow:active .av{transform:scale(.96)}
+.rxbar{animation:waPop .14s ease-out}
+@keyframes waPop{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+.fab:active{transform:scale(.92)}
+#pinBar{animation:waScreen .16s ease-out}
