@@ -215,7 +215,7 @@
   }
 
   function digestDMs(raw, index) {
-    var d = { byPair: {}, total: 0, day: {}, sent: {}, recv: {}, last: {} };
+    var d = { byPair: {}, total: 0, day: {}, sent: {}, recv: {}, last: {}, recvMsgs: {}, pinned: 0 };
     if (raw && typeof raw === "object") {
       Object.keys(raw).forEach(function (pair) {
         var arr = raw[pair];
@@ -227,6 +227,8 @@
           d.total++;
           d.byPair[pair] = (d.byPair[pair] || 0) + 1;
           if (o.from) d.sent[o.from] = (d.sent[o.from] || 0) + 1;
+          if (o.pin) d.pinned++;
+          pair.split("__").forEach(function (u) { if (u && u !== o.from) d.recvMsgs[u] = (d.recvMsgs[u] || 0) + 1; });
           if (ts) d.day[dayKey(ts)] = (d.day[dayKey(ts)] || 0) + 1;
           if (ts && (!d.last[pair] || ts > d.last[pair])) d.last[pair] = ts;
         });
@@ -268,7 +270,7 @@
   /* ---------------- load ---------------- */
   async function loadAll() {
     var res = await Promise.all([
-      apiOr("/users", {}), apiOr("/sessions", {}), apiOr("/messages", {}),
+      apiOr("/users", {}), apiOr("/sessions", {}),
       apiOr("/dm", {}), apiOr("/dmIndex", {}), apiOr("/status", {}),
       apiOr("/calls", {}), apiOr("/questions", {}), apiOr("/answers", {}),
       apiOr("/reports", {}), apiOr("/adminLog", {}), apiOr("/admins", {}),
@@ -276,25 +278,35 @@
     ]);
     S.users = res[0] || {};
     S.sessions = res[1] || {};
-    S.reports = res[9] || {};
-    S.adminLog = res[10] || {};
-    S.admins = res[11] || {};
-    S.plans = res[12] || {};
-    S.broadcasts = res[13] || {};
-    S.secEvents = res[14] || {};
+    S.reports = res[8] || {};
+    S.adminLog = res[9] || {};
+    S.admins = res[10] || {};
+    S.plans = res[11] || {};
+    S.broadcasts = res[12] || {};
+    S.secEvents = res[13] || {};
 
-    var meta = digestMessages(res[2]);
-    meta.dm = digestDMs(res[3], res[4]);
-    meta.statusByUser = countNode(res[5]);
-    meta.statusDay = countDay(res[5], function (o) { return o && o.ts; });
-    meta.callsByUser = countNode(res[6]);
-    meta.callDay = countDay(res[6], function (o) { return o && o.ts; });
-    meta.qByUser = {};
-    Object.keys(res[7] || {}).forEach(function (uid) {
-      var box = res[7][uid];
-      meta.qByUser[uid] = box && box.list && typeof box.list === "object" ? Object.keys(box.list).length : 0;
+    /* message counters come from /dm; /messages has no rule, so it always read empty */
+    var meta = {
+      threadByUser: {}, replyByUser: {}, msgsByUser: {}, msgDay: {},
+      threadTotal: 0, replyTotal: 0, anonTotal: 0, namedTotal: 0, pinned: 0,
+      outTs: {}, anonTs: {}, lastTs: {}
+    };
+    meta.dm = digestDMs(res[2], res[3]);
+    meta.pinned = meta.dm.pinned || 0;
+    meta.msgDay = meta.dm.day || {};
+    Object.keys(meta.dm.sent).forEach(function (u) {
+      meta.msgsByUser[u] = (meta.msgsByUser[u] || 0) + meta.dm.sent[u];
     });
-    meta.ansByUser = countNode(res[8]);
+    Object.keys(meta.dm.recvMsgs).forEach(function (u) {
+      meta.msgsByUser[u] = (meta.msgsByUser[u] || 0) + meta.dm.recvMsgs[u];
+    });
+    meta.statusByUser = countNode(res[4]);
+    meta.statusDay = countDay(res[4], function (o) { return o && o.ts; });
+    meta.callsByUser = countNode(res[5]);
+    meta.callDay = countDay(res[5], function (o) { return o && o.ts; });
+    /* /questions and /answers are owner-only by rule: an admin can never read them */
+    meta.qByUser = {};
+    meta.ansByUser = {};
     S.meta = meta;
     S.stats = computeStats();
     S.signals = computeSignals();
@@ -1238,18 +1250,28 @@
       W.confirmBox("حذف @" + u + " نهائي؟", "هيتمسح الحساب وكل رسايله وأسئلته وحالاته ومكالماته وجلساته. الحذف مش بيرجع.", "حذف نهائي", true)
         .then(function (ok) {
           if (!ok) return;
+          var report = { done: [], left: [] };
           run(async function () {
+            report.done = []; report.left = [];
+            async function tryDel(path, label) {
+              try { await W.del(path); report.done.push(label); }
+              catch (e) { report.left.push(label); }
+            }
             var tokens = Object.keys(S.sessions).filter(function (t) { return (S.sessions[t] || {}).u === u; });
-            await Promise.all(tokens.map(function (t) { return W.del("/sessions/" + t); }));
-            await W.del("/users/" + u);
-            await W.del("/messages/" + u);
-            await W.del("/questions/" + u);
-            await W.del("/answers/" + u);
-            await W.del("/status/" + u);
-            await W.del("/calls/" + u);
-            await W.del("/dmIndex/" + u);
-            await W.logAction("user.delete", u, "حذف الحساب وكل بياناته");
-          }).then(function () { W.closeDrawer(); W.toast("الحساب اتمسح", "ok"); });
+            for (var i = 0; i < tokens.length; i++) await tryDel("/sessions/" + tokens[i], "جلسة " + tokens[i].slice(0, 6));
+            await tryDel("/users/" + u, "الحساب");
+            await tryDel("/messages/" + u, "الرسايل القديمة");
+            await tryDel("/status/" + u, "الحالات");
+            await tryDel("/calls/" + u, "المكالمات");
+            await tryDel("/dmIndex/" + u, "فهرس المحادثات");
+            /* الأسئلة والإجابات ملك صاحبها بالقواعد، فالأدمن مش قادر يمسحها */
+            report.left.push("الأسئلة والإجابات (القواعد بتمنع الأدمن)");
+            await W.logAction("user.delete", u, "اتمسح: " + report.done.length + " · فاضل: " + report.left.join(" / ")).catch(function () {});
+          }).then(function () {
+            W.closeDrawer();
+            if (report.left.length) W.toast("اتمسح " + report.done.length + " حاجة، بس فاضل: " + report.left.join("، "), "bad");
+            else W.toast("الحساب اتمسح", "ok");
+          });
         });
     },
 
