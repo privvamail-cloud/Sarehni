@@ -196,6 +196,7 @@
     h += '<button class="sbtn" data-cinfo="1">معلومات جهة الاتصال</button>';
     h += '<button class="sbtn" data-cclr="1">مسح المحادثة</button>';
     h += '<button class="sbtn" data-cexp="1">تصدير المحادثة</button>';
+    h += '<button class="sbtn" data-creport="1">إبلاغ</button>';
     h += '<button class="sbtn danger" data-cblock="1">حظر وإبلاغ</button>';
     h += '<button class="sbtn danger" data-cdel="1">حذف الدردشة</button>';
     document.getElementById("msgSheetT").textContent = t.name || o;
@@ -203,6 +204,14 @@
     W.openSheet("msgSheet");
     P.chatMenuOther = o;
   }
+  /* a report the panel can actually read: /reports/{id} is the node the admin panel lists */
+  function sendReport(o, why){
+    var id = (W.rndHex ? W.rndHex(12) : ("r" + Date.now().toString(36)));
+    return W.jpost(BASE + "/reports/" + id + ".json", {ts: Date.now(), target: o, type: "user", reporter: me(), reason: why || "إبلاغ عن حساب", status: "new"})
+      .then(function(v){ if (v && v.error) throw new Error(v.error); W.toast("تم الإبلاغ، هنراجعه"); })
+      .catch(function(){ W.toast("البلاغ مبعتش، جرب تاني"); });
+  }
+
   var chMenuBtn = document.getElementById("chMenu");
   if (chMenuBtn) chMenuBtn.addEventListener("click", function(ev){
     if (!ST.thread || !ST.thread.dm) return;
@@ -212,7 +221,7 @@
 
   var body = document.getElementById("msgSheetBody");
   if (body) body.addEventListener("click", function(ev){
-    var b = ev.target.closest ? ev.target.closest("[data-csearch],[data-cstar],[data-cmute],[data-carch],[data-cinfo],[data-cclr],[data-cexp],[data-cblock],[data-cdel]") : null;
+    var b = ev.target.closest ? ev.target.closest("[data-csearch],[data-cstar],[data-cmute],[data-carch],[data-cinfo],[data-cclr],[data-cexp],[data-creport],[data-cblock],[data-cdel]") : null;
     if (!b) return;
     var o = P.chatMenuOther; if (!o) return;
     if (b.getAttribute("data-csearch")){ W.closeSheets(); openSearch(); return; }
@@ -251,12 +260,18 @@
       exportChat(ST.thread);
       return;
     }
+    if (b.getAttribute("data-creport")){
+      W.closeSheets();
+      sendReport(o, "إبلاغ عن حساب");
+      return;
+    }
     if (b.getAttribute("data-cblock")){
       W.closeSheets();
       W.askConfirm("تحظر " + (ST.thread.name || o) + "؟", function(){
         W.jput(BASE + "/blocks/" + me() + "/" + o + ".json", 1).catch(function(){});
         ST.blocks = ST.blocks || {}; ST.blocks[o] = 1;
-        W.show("inbox"); W.loadInbox(); W.toast("اتحظر");
+        W.show("inbox"); W.loadInbox();
+        sendReport(o, "حظر وإبلاغ من المحادثة");
       }, true);
       return;
     }
