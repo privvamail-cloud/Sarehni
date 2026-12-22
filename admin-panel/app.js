@@ -274,7 +274,7 @@
       apiOr("/dm", {}), apiOr("/dmIndex", {}), apiOr("/status", {}),
       apiOr("/calls", {}), apiOr("/questions", {}), apiOr("/answers", {}),
       apiOr("/reports", {}), apiOr("/adminLog", {}), apiOr("/admins", {}),
-      apiOr("/plans", {}), apiOr("/broadcasts", {}), apiOr("/security/events", {})
+      apiOr("/plans", {}), apiOr("/broadcasts", {})
     ]);
     S.users = res[0] || {};
     S.sessions = res[1] || {};
@@ -283,7 +283,7 @@
     S.admins = res[10] || {};
     S.plans = res[11] || {};
     S.broadcasts = res[12] || {};
-    S.secEvents = res[13] || {};
+    S.secEvents = {};   /* /security/events is not in the published rules */
 
     /* message counters come from /dm; /messages has no rule, so it always read empty */
     var meta = {
@@ -333,8 +333,7 @@
     };
     Object.keys(m.statusByUser).forEach(function (k) { st.status += m.statusByUser[k]; });
     Object.keys(m.callsByUser).forEach(function (k) { st.calls += m.callsByUser[k]; });
-    Object.keys(m.qByUser).forEach(function (k) { st.questions += m.qByUser[k]; });
-    Object.keys(m.ansByUser).forEach(function (k) { st.answers += m.ansByUser[k]; });
+    /* questions/answers are owner-only by rule: nothing to add here */
 
     uids.forEach(function (u) {
       var x = users[u] || {};
@@ -826,8 +825,8 @@
       kpi("محادثات خاصة", num(m.dm.recv[u] || 0)) +
       kpi("حالات", num(m.statusByUser[u] || 0)) +
       kpi("مكالمات", num(m.callsByUser[u] || 0)) +
-      kpi("أسئلة", num(m.qByUser[u] || 0)) +
-      kpi("إجابات", num(m.ansByUser[u] || 0)) +
+      kpi("أسئلة", "—") +
+      kpi("إجابات", "—") +
       "</div>" +
       '<dl class="kv" style="margin-bottom:14px">' +
       "<dt>تاريخ التسجيل</dt><dd>" + esc(W.dt(x.created)) + "</dd>" +
@@ -966,7 +965,7 @@
       W.kpi("محادثات خاصة", num(st.dm), "بين المستخدمين") +
       W.kpi("حالات", num(st.status), "٢٤ ساعة") +
       W.kpi("مكالمات", num(st.calls), "مسجلة") +
-      W.kpi("أسئلة", num(st.questions), num(st.answers) + " إجابة") +
+      W.kpi("أسئلة", "—", "القواعد بتمنع الأدمن يقراها") +
       "</div>" +
       '<div class="split"><div class="stack">' +
       '<div class="card"><div class="hd"><h2>التفصيل لكل مستخدم</h2><div class="right">' + badge("مفيش نص رسايل — عدادات بس", "info") + "</div></div>" +
@@ -976,7 +975,7 @@
           "<td class='num'>" + num(r.inbox) + "</td><td class='num'>" + num(r.replies) + "</td>" +
           "<td class='num'>" + num(r.dm) + "</td><td class='num'>" + num(r.dmSent) + "</td>" +
           "<td class='num'>" + num(r.status) + "</td><td class='num'>" + num(r.calls) + "</td>" +
-          "<td class='num'>" + num(r.q) + "</td><td class='num'>" + num(r.a) + "</td></tr>";
+          "<td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td><td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td></tr>";
       }).join("") +
       "</tbody></table></div></div>" +
       '<div class="card"><div class="hd"><h2>أكتر حسابات بتستقبل</h2></div><div class="bd">' +
@@ -1022,7 +1021,6 @@
           "<td>" + (alive ? badge("نشطة", "ok") : badge("قديمة", "mute")) + "</td></tr>";
       }).join("") || "<tr><td colspan='5'><div class='empty'>مفيش جلسات</div></td></tr>";
 
-    var secEvents = Object.keys(S.secEvents || {}).length;
 
     return '<div class="pagehead"><div><h1>الأمان</h1><p>سبام ومحاولات دخول — من بيانات موجودة، من غير قراءة نص أي رسالة</p></div></div>' +
       '<div class="kpis">' +
@@ -1040,7 +1038,7 @@
       "التطبيق مش بيسجّل محاولات الدخول الفاشلة ولا الـ IP، فمفيش رصد حقيقي لمحاولات كسر كلمة السر. اللوحة بتبني إشارات من المتاح: سرعة الإرسال، حسابات جديدة بتبعت بغزارة، وجلسات متعددة." +
       "<br><br>عشان الرصد يبقى كامل، التطبيق محتاج يكتب على <span class='mono'>/security/events</span>: " +
       "<span class='mono'>{ts, type:'login_fail', user, ip}</span>. اللوحة هتعرضها هنا أوتوماتيك.</div></div>" +
-      '<div class="note" style="margin-top:10px">أحداث أمنية مسجّلة: <b>' + num(secEvents) + "</b></div></div></div>" +
+      '<div class="note" style="margin-top:10px">أحداث أمنية مسجّلة: <b>مش متاح</b> — <span class="mono">/security/events</span> مش منشور في القواعد، فالتطبيق مش بيسجل فيه ومفيش حاجة تتعرض.</div></div></div>' +
       '<div class="card"><div class="hd"><h2>إجراءات سريعة</h2></div><div class="bd btnrow">' +
       actBtn("nav.reports", "", "البلاغات المفتوحة") + actBtn("nav.users", "", "كل المستخدمين") + actBtn("security.reload", "", "تحديث") +
       "</div></div></div></div>";
@@ -1068,10 +1066,10 @@
     var cards = planIds().map(function (id) {
       var p = planOf(id), n = st.byPlan[id] || 0;
       return '<div class="card"><div class="hd"><h2>' + esc(p.name) + '</h2><div class="right">' + badge(num(n) + " حساب", "mute") + "</div></div><div class='bd'>" +
-        '<div class="field"><label>الاسم</label><input type="text" data-plan="' + id + '" data-f="name" value="' + esc(p.name) + '" /></div>' +
-        '<div class="grid2"><div class="field"><label>السعر (ج.م)</label><input type="number" data-plan="' + id + '" data-f="price" value="' + esc(p.price) + '" /></div>' +
-        '<div class="field"><label>المدة</label><input type="text" data-plan="' + id + '" data-f="period" value="' + esc(p.period) + '" /></div></div>' +
-        '<div class="field"><label>المزايا</label><textarea data-plan="' + id + '" data-f="features" style="min-height:70px">' + esc(p.features) + "</textarea></div>" +
+        '<div class="field"><label>الاسم</label><input type="text" data-plan="' + id + '" data-f="name" readonly value="' + esc(p.name) + '" /></div>' +
+        '<div class="grid2"><div class="field"><label>السعر (ج.م)</label><input type="number" data-plan="' + id + '" data-f="price" readonly value="' + esc(p.price) + '" /></div>' +
+        '<div class="field"><label>المدة</label><input type="text" data-plan="' + id + '" data-f="period" readonly value="' + esc(p.period) + '" /></div></div>' +
+        '<div class="field"><label>المزايا</label><textarea data-plan="' + id + '" data-f="features" readonly style="min-height:70px">' + esc(p.features) + "</textarea></div>" +
         '<div class="meter" style="margin-top:4px"><i style="width:' + (st.users ? Math.round((n / st.users) * 100) : 0) + '%"></i></div>' +
         "</div></div>";
     }).join("");
@@ -1079,9 +1077,9 @@
     var assigned = Object.keys(S.users).filter(function (u) { return (S.users[u] || {}).plan; }).length;
 
     return '<div class="pagehead"><div><h1>الاشتراكات والخطط</h1><p>' + num(assigned) + " حساب ليه خطة · " + num(st.users - assigned) + " على الافتراضي</p></div>" +
-      '<div class="right"><button class="btn" data-act="plan.save">حفظ الخطط</button></div></div>' +
+      '<div class="right">' + badge("مش بيتحفظ — /plans مش منشور في القواعد", "warn") + '</div></div>' +
       '<div class="note warn" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6 21 19.4H3L12 3.6Z" stroke-linejoin="round"/></svg>' +
-      "<div>الخطط وربطها بالحسابات بيتخزنوا فعلًا في Firebase (<span class='mono'>/plans</span> و <span class='mono'>users/{id}/plan</span>)، لكن <b>التطبيق لسه مش بيقرا منهم</b> — شاشة الاشتراكات في index.html لسه رسالة ثابتة. عشان تبقى مفعولة محتاج ربط في التطبيق + بوابة دفع.</div></div>" +
+      "<div><b>الشاشة دي عرض بس.</b> القواعد المنشورة مفيهاش <span class='mono'>/plans</span>، فأي حفظ بيترفض واللي بيتعرض هنا هو القيم الافتراضية. ربط الخطة بالحساب (<span class='mono'>users/{id}/plan</span>) شغال وبيتحفظ من صفحة المستخدم. عشان الخطط تبقى قابلة للتعديل محتاجين بند <span class='mono'>/plans</span> في القواعد.</div></div>" +
       '<div class="grid3">' + cards + "</div>" +
       '<div class="card" style="margin-top:14px"><div class="hd"><h2>توزيع الحسابات على الخطط</h2></div><div class="tblwrap"><table class="tbl"><thead><tr><th>الخطة</th><th>عدد الحسابات</th><th>النسبة</th></tr></thead><tbody>' +
       planIds().map(function (id) {
@@ -1154,7 +1152,7 @@
     "user.ban": "إيقاف حساب", "user.unban": "رفع إيقاف", "user.suspend": "تعليق مؤقت",
     "user.verify": "توثيق حساب", "user.unverify": "شيل توثيق", "user.delete": "حذف حساب",
     "user.plan": "تغيير خطة", "user.note": "ملاحظة إدارية", "report.status": "تحديث بلاغ",
-    "report.ban": "إيقاف من بلاغ", "plan.save": "تعديل الخطط", "broadcast.send": "إشعار جماعي",
+    "report.ban": "إيقاف من بلاغ", "broadcast.send": "إشعار جماعي",
     "admin.add": "إضافة إداري", "admin.role": "تغيير دور", "admin.del": "حذف إداري", "admin.pass": "تغيير كود المالك"
   };
   W.setScreen("log", function () {
@@ -1301,19 +1299,6 @@
       });
     },
 
-    "plan.save": function () {
-      if (!need("plans", "تعديل الخطط")) return;
-      var out = {};
-      Array.prototype.forEach.call(document.querySelectorAll("[data-plan]"), function (el) {
-        var id = el.getAttribute("data-plan"), f = el.getAttribute("data-f");
-        out[id] = out[id] || planOf(id);
-        out[id][f] = f === "price" ? Number(el.value || 0) : el.value;
-      });
-      run(async function () {
-        await W.put("/plans", out);
-        await W.logAction("plan.save", "plans", "حفظ " + Object.keys(out).length + " خطة");
-      }).then(function () { W.toast("الخطط اتحفظت", "ok"); });
-    },
 
     "bc.send": function () {
       if (!need("broadcast", "الإشعارات")) return;
