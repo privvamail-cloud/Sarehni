@@ -422,7 +422,7 @@
               return;
             }
             return W.jdel(BASE + "/groupIndex/" + me() + "/" + gid + ".json").catch(function(){})
-              .then(function(){ return sysMsg(gid, "خرج " + nameOf(me()) + " من المجموعة"); })
+              .then(function(){ return sysMsg(gid, "خرج " + nameOf(me()) + " من المجموعة").catch(function(){}); })
               .then(function(){
                 ST.threads = (ST.threads || []).filter(function(t){ return t.key !== "g:" + gid; });
                 ST.thread = null; W.show("inbox"); W.loadInbox(); W.toast("خرجت من المجموعة");
