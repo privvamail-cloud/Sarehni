@@ -713,7 +713,7 @@
       kpi("نشطين النهاردة", num(st.activeToday), st.active7 + " في آخر ٧ أيام") +
       kpi("حسابات جديدة النهاردة", num(st.newToday), st.new30 + " في آخر ٣٠ يوم") +
       kpi("رسايل", num(st.msgs), num(st.msgThreads) + " محادثة · " + num(st.msgReplies) + " رد") +
-      kpi("محادثات خاصة", num(st.dm), "رسايل بين المستخدمين") +
+      kpi("محادثات خاصة", "—", "القواعد بتمنع الأدمن يقراها") +
       kpi("مكالمات", num(st.calls), num(st.status) + " حالة") +
       kpi("بلاغات مفتوحة", num(st.reportsOpen), st.reportsTotal + " إجمالي", st.reportsNew ? "bad" : "") +
       kpi("موقوفين", num(st.banned), num(st.suspended) + " تعليق مؤقت", st.banned ? "warn" : "") +
@@ -756,7 +756,6 @@
         if (f === "verified") return !!o.x.verified;
         if (f === "today") return o.x.lastSeen && o.x.lastSeen >= d1;
         if (f === "new") return o.x.created && o.x.created >= W.startOfDay(6);
-        if (f === "nomessages") return (S.meta.msgsByUser[o.u] || 0) === 0;
         return true;
       })
       .sort(function (a, b) { return (b.x.lastSeen || b.x.created || 0) - (a.x.lastSeen || a.x.created || 0); });
@@ -767,13 +766,12 @@
       "<th>المستخدم</th><th>الانضمام</th><th>آخر ظهور</th><th>رسايل</th><th>محادثات</th><th>الحالة</th><th></th>" +
       "</tr></thead><tbody>" +
       rows.map(function (o) {
-        var msgs = S.meta.msgsByUser[o.u] || 0;
         return "<tr>" +
           '<td><div class="who">' + av(o.u, o.x.name) + '<div><div class="n">' + esc(o.x.name || o.u) + '</div><div class="u">@' + esc(o.u) + "</div></div></div></td>" +
           '<td class="num dim">' + esc(W.dOnly(o.x.created)) + "</td>" +
           '<td class="num dim">' + esc(W.ago(o.x.lastSeen)) + "</td>" +
-          '<td class="num">' + num(msgs) + "</td>" +
-          '<td class="num">' + num(S.meta.dm.recv[o.u] || 0) + "</td>" +
+          '<td class="num" title="القواعد بتمنع الأدمن يقراها">—</td>' +
+          '<td class="num" title="القواعد بتمنع الأدمن يقراها">—</td>' +
           "<td>" + userBadges(o.u) + "</td>" +
           '<td class="acts">' + actBtn("user.open", o.u, "إدارة", "") + "</td>" +
           "</tr>";
@@ -789,7 +787,7 @@
       '<div class="right"><div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg>' +
       '<input type="search" id="userQ" placeholder="اسم المستخدم أو الاسم" value="' + esc(S.ui.userQ) + '" /></div>' +
       actBtn("users.reload", "", "تحديث") + "</div></div>" + denyNote() +
-      '<div class="card"><div class="hd"><div class="tabs">' + tab("all", "الكل") + tab("today", "نشطين النهاردة") + tab("new", "جداد") + tab("banned", "موقوفين") + tab("verified", "موثّقين") + tab("nomessages", "بدون رسايل") + "</div></div>" +
+      '<div class="card"><div class="hd"><div class="tabs">' + tab("all", "الكل") + tab("today", "نشطين النهاردة") + tab("new", "جداد") + tab("banned", "موقوفين") + tab("verified", "موثّقين") + "</div></div>" +
       '<div id="userTableHost">' + userTable(rows) + "</div></div>";
   });
   W.setScreen("_users", function () {
@@ -821,8 +819,8 @@
       '<div><div style="font-size:15px;font-weight:700">' + esc(x.name || u) + '</div><div class="soft mono">@' + esc(u) + "</div></div>" +
       '<div style="margin-inline-start:auto">' + userBadges(u) + "</div></div>" +
       '<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px">' +
-      kpi("رسايل وصلته", num(m.msgsByUser[u] || 0)) +
-      kpi("محادثات خاصة", num(m.dm.recv[u] || 0)) +
+      kpi("رسايل وصلته", "—") +
+      kpi("محادثات خاصة", "—") +
       kpi("حالات", num(m.statusByUser[u] || 0)) +
       kpi("مكالمات", num(m.callsByUser[u] || 0)) +
       kpi("أسئلة", "—") +
@@ -960,9 +958,9 @@
 
     return '<div class="pagehead"><div><h1>الأرقام</h1><p>كل العدادات من قاعدة البيانات مباشرة · ' + esc(W.dt(S.lastLoad)) + "</p></div></div>" +
       '<div class="kpis">' +
-      W.kpi("رسايل واردة", num(st.msgThreads), "محادثة/موضوع") +
+      W.kpi("رسايل واردة", "—", "القواعد بتمنع الأدمن يقراها") +
       W.kpi("ردود", num(st.replyTotal), "على الرسايل") +
-      W.kpi("محادثات خاصة", num(st.dm), "بين المستخدمين") +
+      W.kpi("محادثات خاصة", "—", "القواعد بتمنع الأدمن يقراها") +
       W.kpi("حالات", num(st.status), "٢٤ ساعة") +
       W.kpi("مكالمات", num(st.calls), "مسجلة") +
       W.kpi("أسئلة", "—", "القواعد بتمنع الأدمن يقراها") +
@@ -972,17 +970,14 @@
       '<div class="tblwrap"><table class="tbl"><thead><tr><th>المستخدم</th><th>واردة</th><th>ردود</th><th>محادثات</th><th>بعتها</th><th>حالات</th><th>مكالمات</th><th>أسئلة</th><th>إجابات</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return "<tr><td><div class='who'>" + av(r.u, r.x.name) + "<div><div class='n'>" + esc(r.x.name || r.u) + "</div><div class='u'>@" + esc(r.u) + "</div></div></div></td>" +
-          "<td class='num'>" + num(r.inbox) + "</td><td class='num'>" + num(r.replies) + "</td>" +
-          "<td class='num'>" + num(r.dm) + "</td><td class='num'>" + num(r.dmSent) + "</td>" +
-          "<td class='num'>" + num(r.status) + "</td><td class='num'>" + num(r.calls) + "</td>" +
+          "<td class='num'>—</td><td class='num'>—</td>" +
+          "<td class='num'>—</td><td class='num'>—</td>" +
+          "<td class='num'>" + num(r.status) + "</td><td class='num'>—</td>" +
           "<td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td><td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td></tr>";
       }).join("") +
       "</tbody></table></div></div>" +
       '<div class="card"><div class="hd"><h2>أكتر حسابات بتستقبل</h2></div><div class="bd">' +
-      (top.length ? top.map(function (r) {
-        return '<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>' + esc(r.x.name || r.u) + '</span><b>' + num(r.total) + "</b></div>" +
-          '<div class="meter"><i style="width:' + Math.round((r.total / maxTop) * 100) + '%"></i></div></div>';
-      }).join("") : '<div class="empty">مفيش داتا</div>') +
+      '<div class="note warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6 21 19.4H3L12 3.6Z" stroke-linejoin="round"/></svg><div>مش متاح: الرسايل في <span class="mono">/dm</span> ومقرؤها للمشاركين بس، والقواعد مفيهاش استثناء للأدمن. العدد اللي كان بيتعرض هنا كان دايمًا صفر.</div></div>' +
       "</div></div></div>" +
       '<div class="stack"><div class="card"><div class="hd"><h2>الخطط</h2></div><div class="list">' +
       planRows.map(function (p) {
