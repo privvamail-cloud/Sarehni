@@ -30,6 +30,7 @@
           out.push(x.gid);
         });
         P.myGids = out;
+        setTimeout(function(){ if (P.addGroups) P.addGroups(); }, 0);
         return out;
       });
     }).catch(function(){ return []; });
@@ -67,7 +68,7 @@
       setTimeout(function(){ if (P.refresh) P.refresh(); }, 60);
     });
   };
-  setInterval(function(){ if (me() && ST.screen === "inbox" && !document.hidden) P.mergeGroups(); }, 12000);
+  setInterval(function(){ if (me() && ST.screen === "inbox" && !document.hidden) P.mergeGroups(); }, 6000);
 
   /* synchronous re-add of cached groups after the app rebuilds the thread list */
   P.addGroups = function(){
