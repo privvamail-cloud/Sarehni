@@ -245,5 +245,6 @@
   }).observe(ib, {childList:true});
 
   P.openPrivacy = P.openPrivacy;
+  P.overlay = overlay;
   P.closeOverlay = closeOverlay;
 })();
