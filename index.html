@@ -3182,6 +3182,11 @@
   }, true);
 
   function openMsgActions(mid, rid){
+    /* one message menu: parity2's has reactions, reply, star, forward, edit and delete-for-everyone */
+    if (window.__P && window.__P.openMsgMenu && !rid){
+      var el = document.querySelector('#chMsgs .msg[data-msg="' + mid + '"]');
+      if (el){ window.__P.openMsgMenu(el); return; }
+    }
     ST.act = {mid:mid, rid:rid};
     var t = ST.thread; if (!t) return;
     var src = null;
@@ -3733,7 +3738,7 @@
 })();
 </script>
 <script src="parity1.js?v=20261222p"></script>
-<script src="parity2.js?v=20261222u"></script>
+<script src="parity2.js?v=20261222u2"></script>
 <script src="parity3.js?v=20261223a"></script>
 <script src="parity4.js?v=20261222n3"></script>
 <script src="parity5.js?v=20261221b"></script>
