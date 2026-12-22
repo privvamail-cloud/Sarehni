@@ -955,6 +955,7 @@
   <div class="shT">القائمة</div>
   <button class="sbtn" id="mNew"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>محادثة جديدة</button>
   <button class="sbtn" id="mTheme"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>شكل التطبيق</button>
+  <button class="sbtn" id="mQs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.3" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1" fill="currentColor" stroke="none"/></svg>أسئلتي — تحدي الأسئلة</button>
   <button class="sbtn" id="mSettings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3" stroke-linecap="round"/></svg>الإعدادات</button>
 </div>
 
@@ -2218,6 +2219,7 @@
   $("mNew").onclick = function(){ $("fabNew").onclick(); };
   $("mTheme").onclick = function(){ openSheet("themeSheet"); };
   $("mSettings").onclick = function(){ closeSheets(); show("settings"); };
+  $("mQs").onclick = function(){ closeSheets(); show("qs"); loadMyQuestions(); };
   $("findUser").oninput = function(){ renderFind(this.value); };
   $("findList").addEventListener("click", function(ev){
     var r = ev.target.closest ? ev.target.closest("[data-find]") : null;
@@ -2586,7 +2588,7 @@
         el.innerHTML = '<div style="padding:10px 16px 30px;color:var(--dim);font-size:13.5px;line-height:1.9">لسه محدش نزّل حالة.<br>دوس "إضافة حالة" واكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة.</div>';
       } else {
         var seen = {};
-        try { seen = JSON.parse(localStorage.getItem("wasi.stseen") || "{}"); } catch(e){ seen = {}; }
+        try { seen = JSON.parse(localStorage.getItem("wasi.stseen." + ST.user) || "{}"); } catch(e){ seen = {}; }
         var h = "";
         order.forEach(function(u){
           var list = byUser[u] || []; if (!list.length) return;
@@ -2594,7 +2596,7 @@
           var mine = (u === ST.user);
           var unseen = list.some(function(x){ return !seen[x.id]; });
           var nm = mine ? "حالتي" : (newest.name || u);
-          h += '<div class="uprow" data-stuser="' + esc(u) + '"><div class="ring"' + (unseen ? ' style="box-shadow:0 0 0 2px #25d366 inset"' : ' style="opacity:.6"') + '>' +
+          h += '<div class="uprow" data-stuser="' + esc(u) + '"><div class="ring"' + (unseen ? '' : ' style="background:#8696a0"') + '>' +
             '<div class="av" data-stav="' + esc(u) + '"></div></div>' +
             '<div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:600;color:var(--txt)">' + esc(nm) + '</div>' +
             '<div style="font-size:13px;color:var(--dim);margin-top:3px">' +
@@ -3252,14 +3254,14 @@
     var list = (ST.statusByUser || {})[u] || [];
     if (!list.length) return;
     try {
-      var seen = JSON.parse(localStorage.getItem("wasi.stseen") || "{}");
+      var seen = JSON.parse(localStorage.getItem("wasi.stseen." + ST.user) || "{}");
       list.forEach(function(x){ seen[x.id] = 1; });
-      localStorage.setItem("wasi.stseen", JSON.stringify(seen));
+      localStorage.setItem("wasi.stseen." + ST.user, JSON.stringify(seen));
     } catch(e){}
     if (window.__P && window.__P.openStatusViewer){ window.__P.openStatusViewer(list, 0, u === ST.user); return; }
     showStatus(ST.statuses.indexOf(list[0]));
   });
-  $("stClose").onclick = function(){ $("stView").classList.add("hide"); };
+  $("stClose").onclick = function(){ $("stView").classList.add("hide"); paintUpdates(); };
   $("stSave").onclick = function(){
     var v = $("stText").value.trim();
     if (!v){ $("stErr").textContent = "اكتب حاجة الأول"; return; }
@@ -3356,6 +3358,7 @@
       t.lastTs = msgs.length ? msgs[msgs.length - 1].ts : 0;
     }).catch(function(){});
   }
+  var SYS_TTL = 10 * 60 * 1000; /* the "met in an anonymous chat" line lives 10 minutes, then it is gone */
   function renderDMChat(){
     var t = ST.thread; if (!t) return;
     var box = $("chMsgs");
@@ -3367,6 +3370,11 @@
       var day = dayLabel(m.ts || 0);
       if (day !== lastDay){ h += '<div class="chipday">' + esc(day) + '</div>'; lastDay = day; prevSide = null; }
       if (m.del && m.del[ST.user]) return;
+      if (m.sys){
+        if ((Date.now() - (m.ts || 0)) < SYS_TTL) h += '<div class="chipday">' + esc(m.text) + '</div>';
+        prevSide = null;
+        return;
+      }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
       var tstate = (t.readAt && m.ts && t.readAt >= m.ts) ? "read" : (t.otherOnline ? "deliv" : "sent");
@@ -3425,6 +3433,12 @@
       var msgs = Object.keys(x.v).map(function(k){ var m = x.v[k] || {}; m.id = k; return m; })
         .filter(function(m){ return !(m.del && m.del[ST.user]) && (!cut || (m.ts || 0) > cut); });
       msgs.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+      var stale = msgs.filter(function(m){ return m.sys && (Date.now() - (m.ts || 0)) > SYS_TTL; });
+      if (stale.length){
+        var pr = pairOf(ST.user, x.other);
+        stale.forEach(function(m){ jdel(BASE + "/dm/" + pr + "/" + m.id + ".json").catch(function(){}); });
+        msgs = msgs.filter(function(m){ return stale.indexOf(m) < 0; });
+      }
       var u = (ST.users && ST.users[x.other]) || {};
       out.push({
         key:"d:" + x.other, dm:true, other:x.other, name:u.name || x.other, fromUser:x.other,
@@ -3648,7 +3662,7 @@
 <script src="parity14.js?v=20261222r"></script>
 <script src="parity15.js?v=20261222s2"></script>
 <script src="parity16.js?v=20261222v2"></script>
-<script src="parity17.js?v=20261222x"></script>
+<script src="parity17.js?v=20261222y"></script>
 <script src="parity18.js?v=20261222z"></script>
 </body>
 </html>
