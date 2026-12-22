@@ -1463,6 +1463,8 @@
       btn.disabled = false;
       if (u.banned){ liErr("الحساب ده متوقف"); authClear(); return; }
       startSession(user, u);
+      /* signed in from a shared link: go to what the link pointed at */
+      if (deepLink()){ btn.disabled = false; return; }
       if (u.mustChange){
         setTimeout(function(){
           openSheet("passSheet");
@@ -3569,10 +3571,18 @@
   setTimeout(fitApp, 200);
 
   /* ---------------- router ---------------- */
-  function route(){
+  /* a shared link (#/q/<user> for a quiz, #/u/<user> for a profile) has to actually open it */
+  function deepLink(){
     var h = location.hash || "";
+    var q = h.match(/^#\/q\/([a-z0-9_]{3,20})$/i);
+    if (q && ST.user){ openQuiz(q[1].toLowerCase()); return true; }
+    var u = h.match(/^#\/u\/([a-z0-9_]{3,20})$/i);
+    if (u && ST.user){ openContact(u[1].toLowerCase()); return true; }
+    return false;
+  }
+  function route(){
     closeSheets();
-    if (ST.user){ show("inbox"); loadInbox(); return; }
+    if (ST.user){ if (deepLink()) return; show("inbox"); loadInbox(); return; }
     show("welcome");
   }
   window.addEventListener("hashchange", route);
@@ -3590,9 +3600,11 @@
     var t = lsGet(LS_THEME);
     if (!t){ t = "green"; lsSet(LS_THEME, "green"); }
     applyTheme(t);
-    var h = location.hash || "";
-    if (/^#\/(u|q)\//.test(h)){ route(); return; }
-    restore().then(function(ok){ if (!ok) show("welcome"); }).catch(function(){ show("welcome"); });
+    /* restore the session first: a link opened cold must land on the thing it points at */
+    restore().then(function(ok){
+      if (!ok){ show("welcome"); return; }
+      if (!deepLink()) show("inbox");
+    }).catch(function(){ show("welcome"); });
   })();
 })();
 </script>
