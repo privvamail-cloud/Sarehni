@@ -7,10 +7,23 @@
   var all = [], mine = [], others = [];
 
   /* ---------- load statuses ---------- */
+  function knownUsers(){
+    var set = {};
+    set[me()] = 1;
+    Object.keys(ST.contacts || {}).forEach(function(u){ set[u] = 1; });
+    (ST.threads || []).forEach(function(t){ if (t.other) set[t.other] = 1; });
+    return Object.keys(set).filter(Boolean).slice(0, 40);
+  }
   function load(cb){
     if (!me()) return;
-    W.jget(BASE + "/status.json").catch(function(){ return {}; }).then(function(v){
-      v = v || {};
+    /* the status root is not readable as a whole, so read each person's node */
+    Promise.all(knownUsers().map(function(u){
+      return W.jget(BASE + "/status/" + u + ".json").catch(function(){ return null; }).then(function(box){
+        return box ? {u:u, box:box} : null;
+      });
+    })).then(function(list){
+      var v = {};
+      list.forEach(function(x){ if (x) v[x.u] = x.box; });
       var now = Date.now(), out = [];
       Object.keys(v).forEach(function(u){
         var box = v[u] || {};
