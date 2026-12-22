@@ -62,7 +62,15 @@
   P.botAnswer = function(botU, text, ctx){
     var cfg = P.bots[botU] || {};
     if (cfg.enabled === false) return Promise.resolve(null);
+    var inGroup = !!(ctx && ctx.group);
+    var mentioned = false;
+    if (inGroup){
+      var low = String(text || "").toLowerCase();
+      mentioned = low.indexOf("@" + String(botU).toLowerCase()) >= 0 ||
+                  (cfg.name && low.indexOf(String(cfg.name).toLowerCase()) >= 0);
+    }
     var ans = pick(cfg, text);
+    if (inGroup && !ans && !mentioned) return Promise.resolve(null);
     if (!ans && cfg.menu && cfg.menu.length){
       var t = String(text || "").trim();
       var hit = cfg.menu.filter(function(m){ return String((m && (m.label || m.key)) || "").trim() === t; })[0];
@@ -70,7 +78,12 @@
     }
     if (!ans){
       var isFirst = !!(ctx && ctx.first);
-      ans = (isFirst && cfg.greeting) ? cfg.greeting : (cfg.fallback || cfg.greeting || "");
+      if (inGroup){
+        ans = cfg.greeting || "";
+        if (!mentioned) return Promise.resolve(null);
+      } else {
+        ans = (isFirst && cfg.greeting) ? cfg.greeting : (cfg.fallback || cfg.greeting || "");
+      }
     }
     if (!ans) return Promise.resolve(null);
     if (cfg.menu && cfg.menu.length && !ctx.disableMenu){

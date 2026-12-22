@@ -1,0 +1,106 @@
+/* parity12.js — link cards (no third-party calls), self chat, contact screen details */
+(function(){
+  var W = window.__W; if (!W) return;
+  var ST = W.ST, P = window.__P = window.__P || {};
+  var me = function(){ return ST.user; };
+  function esc(s){ return W.esc(s); }
+
+  /* ---------- link card: built from the URL text alone, nothing is sent anywhere ---------- */
+  var URL_RE = /(https?:\/\/[^\s<]+)/i;
+  function decorateLinks(){
+    var box = document.getElementById("chMsgs"); if (!box) return;
+    [].slice.call(box.querySelectorAll(".msg")).forEach(function(el){
+      if (el.querySelector(".linkcard")) return;
+      var txt = (el.textContent || "");
+      var m = URL_RE.exec(txt);
+      if (!m) return;
+      var url = m[1].replace(/[).,،]+$/, "");
+      var host = "";
+      try { host = new URL(url).hostname.replace(/^www\./, ""); } catch(e){ return; }
+      var card = document.createElement("a");
+      card.className = "linkcard";
+      card.href = url; card.target = "_blank"; card.rel = "noopener";
+      card.style.cssText = "display:block;text-decoration:none;border-inline-start:3px solid #00a884;background:rgba(0,0,0,.045);border-radius:8px;padding:8px 10px;margin:2px 0 6px";
+      card.innerHTML = '<div style="font-size:13px;color:#00a884;font-weight:600;direction:ltr;text-align:left">' + esc(host) + '</div>' +
+        '<div style="font-size:12px;color:var(--dim);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(url.slice(0, 70)) + '</div>';
+      card.onclick = function(ev){ ev.stopPropagation(); };
+      var first = el.firstChild;
+      el.insertBefore(card, first);
+    });
+  }
+  var box = document.getElementById("chMsgs");
+  if (box) new MutationObserver(function(){ setTimeout(decorateLinks, 90); }).observe(box, {childList:true, subtree:true});
+
+  /* ---------- chat with yourself ---------- */
+  P.openSelfChat = function(){
+    if (!me()) return;
+    W.openDM(me());
+  };
+  setInterval(function(){
+    var sheet = document.getElementById("newSheet");
+    if (!sheet || document.getElementById("selfChatBtn")) return;
+    var b = document.createElement("button");
+    b.className = "sbtn"; b.id = "selfChatBtn"; b.textContent = "محادثة نفسك (ملاحظات)";
+    var first = sheet.querySelector(".sbtn, .shT");
+    if (first && first.parentNode) first.parentNode.insertBefore(b, first.nextSibling);
+    b.onclick = function(){ W.closeSheets(); P.openSelfChat(); };
+  }, 2000);
+
+  /* ---------- contact screen: about, last seen, quick actions ---------- */
+  function paintContact(){
+    var scr = document.getElementById("contact");
+    if (!scr || scr.classList.contains("hide")) return;
+    var u = ST.ctUser; if (!u) return;
+    var p = (ST.users && ST.users[u]) || {};
+    var host = scr.querySelector(".scroll") || scr;
+    var old = document.getElementById("ctExtra");
+    if (old && old.getAttribute("data-u") === u) return;
+    if (old) old.parentNode.removeChild(old);
+    var seen = p.lastSeen ? ("آخر ظهور " + W.ago(p.lastSeen)) : "مش متاح";
+    var box = document.createElement("div");
+    box.id = "ctExtra"; box.setAttribute("data-u", u);
+    box.style.cssText = "background:var(--panel);margin-top:8px;padding:12px 16px;box-shadow:0 1px 1px rgba(11,20,26,.06)";
+    box.innerHTML =
+      '<div style="font-size:12px;color:var(--dim);margin-bottom:2px">نبذة</div>' +
+      '<div style="font-size:15px;margin-bottom:10px">' + esc(p.about || "مفيش نبذة") + '</div>' +
+      '<div style="font-size:12px;color:var(--dim);margin-bottom:2px">آخر ظهور</div>' +
+      '<div style="font-size:15px;margin-bottom:10px">' + esc(seen) + '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn sm ghost" id="ctBlockBtn">' + ((ST.blocks && ST.blocks[u]) ? "إلغاء الحظر" : "حظر") + '</button>' +
+        '<button class="btn sm ghost" id="ctMuteBtn">' + (((P.prefs || {})[u] || {}).m ? "إلغاء الكتم" : "كتم") + '</button>' +
+        '<button class="btn sm ghost" id="ctShareBtn">مشاركة</button>' +
+      '</div>';
+    host.appendChild(box);
+    var bl = document.getElementById("ctBlockBtn");
+    if (bl) bl.onclick = function(){
+      var blocked = !!(ST.blocks && ST.blocks[u]);
+      if (blocked){
+        W.jdel(BASE + "/blocks/" + me() + "/" + u + ".json").then(function(){
+          if (ST.blocks) delete ST.blocks[u];
+          W.toast("اتلغى الحظر"); paintContact();
+        });
+      } else {
+        W.askConfirm("تحظر " + (W.displayName(u) || u) + "؟", function(){
+          W.jput(BASE + "/blocks/" + me() + "/" + u + ".json", 1).then(function(){
+            ST.blocks = ST.blocks || {}; ST.blocks[u] = 1;
+            W.toast("اتحظر"); paintContact();
+          });
+        }, true);
+      }
+    };
+    var mu = document.getElementById("ctMuteBtn");
+    if (mu) mu.onclick = function(){
+      var cur = ((P.prefs || {})[u] || {}).m;
+      P.savePref(u, {m: cur ? null : 1});
+      W.toast(cur ? "الإشعارات رجعت" : "اتكتم");
+      var oldB = document.getElementById("ctExtra"); if (oldB) oldB.parentNode.removeChild(oldB);
+      paintContact();
+    };
+    var sh = document.getElementById("ctShareBtn");
+    if (sh) sh.onclick = function(){ if (P.shareContact) P.shareContact(u); };
+  }
+  var BASE = W.BASE;
+  setInterval(paintContact, 1500);
+
+  P.decorateLinks = decorateLinks;
+})();
