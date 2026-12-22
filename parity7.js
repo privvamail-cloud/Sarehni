@@ -5,11 +5,18 @@
   var me = function(){ return ST.user; };
   function pair(){ return ST.thread && ST.thread.dm ? W.pairOf(me(), ST.thread.other) : null; }
   var cache = {};
+  /* user-to-user media is OFF by default (his 10:16 PM decision: admin only for now) */
+  P.MEDIA_ON = (typeof P.MEDIA_ON === "boolean") ? P.MEDIA_ON : false;
 
   /* ---------- attach button in the composer ---------- */
   setInterval(function(){
     var row = document.querySelector("#chat .cmprow");
     if (!row || document.getElementById("chAttach")) return;
+    if (!P.MEDIA_ON){
+      var old = document.getElementById("chAttach"); if (old) old.parentNode.removeChild(old);
+      var oldMic = document.getElementById("chMic"); if (oldMic) oldMic.parentNode.removeChild(oldMic);
+      return;
+    }
     var b = document.createElement("button");
     b.className = "cbtn"; b.id = "chAttach"; b.setAttribute("aria-label", "إرفاق صورة");
     b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>';
@@ -26,6 +33,7 @@
   /* ---------- voice notes ---------- */
   var rec = {mr:null, chunks:[], t0:0, on:false, timer:null};
   function recToggle(){
+    if (!P.MEDIA_ON){ W.toast("الرسايل الصوتية مقفولة دلوقتي"); return; }
     if (!ST.thread || !ST.thread.dm){ W.toast("الصوت في المحادثات الفردية بس دلوقتي"); return; }
     if (rec.on){ stopRec(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder){ W.toast("الجهاز ده مش بيسجل صوت"); return; }
@@ -79,6 +87,7 @@
   }
 
   function pick(){
+    if (!P.MEDIA_ON){ W.toast("المرفقات مقفولة دلوقتي"); return; }
     if (!ST.thread || !ST.thread.dm){ W.toast("المرفقات في المحادثات الفردية بس دلوقتي"); return; }
     var inp = document.createElement("input");
     inp.type = "file"; inp.accept = "image/*";

@@ -108,6 +108,7 @@
   setInterval(function(){
     var row = document.querySelector("#chat .cmprow .field");
     if (!row || document.getElementById("chOnce")) return;
+    if (!P.MEDIA_ON){ var o = document.getElementById("chOnce"); if (o) o.parentNode.removeChild(o); return; }
     var b = document.createElement("button");
     b.className = "cbtn"; b.id = "chOnce"; b.setAttribute("aria-label", "عرض لمرة واحدة");
     b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M2.8 12S6.4 5.8 12 5.8 21.2 12 21.2 12 17.6 18.2 12 18.2 2.8 12 2.8 12Z"/></svg>';
