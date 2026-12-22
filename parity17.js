@@ -99,12 +99,22 @@
       function step(i){
         if (!A.waiting || i >= others.length) return;
         var other = others[i], e = lobby[other] || {};
-        /* 1) already matched: the pair record carries the thread id */
+        var busy = e.busy || "";
+        /* 1) their match is in flight with someone else: leave them alone */
+        if (busy && busy.indexOf("__") >= 0) return step(i + 1);
+        /* 2) they published a thread for me to join (works even when the pair record is old) */
+        if (busy){
+          rget(BASE + "/anonThread/" + busy + ".json").then(function(t){
+            if (!A.waiting) return;
+            if (t && !t.gone && (!t.endsAt || t.endsAt > now()) && (t.a === other || t.b === other)){ enterThread(busy, other, false); return; }
+            step(i + 1);
+          });
+          return;
+        }
+        /* 3) already matched through the pair record */
         joinIfPaired(other, function(joined){
           if (joined || !A.waiting) return;
-          /* 2) their match is in flight with someone else: leave them alone */
-          if (e.busy) return step(i + 1);
-          /* 3) claim them */
+          /* 4) claim them */
           claim(other, function(){ step(i + 1); });
         });
       }
@@ -124,18 +134,13 @@
 
   function claim(other, done){
     var key = pairKey(other), tid = newTid(), at = now();
-    /* one create carries the thread id, so the other side can find the thread from the pair record */
-    W.jput(BASE + "/anonPair/" + key + ".json", {a: me(), b: other, at: at, tid: tid}).then(function(v){
-      if (!ok(v)) throw new Error("taken");
-      A.holdLobby = true;
-      A.pingAt = now();
-      /* my lobby row now points at the pair, so the other side can find it even if it missed me */
-      return lobbyPut({busy: key}).catch(function(){});
-    }).then(function(){
-      return makeThread(tid, other);
-    }).catch(function(){
-      joinIfPaired(other, function(joined){ if (!joined) done(); });
-    });
+    A.holdLobby = true;
+    A.pingAt = now();
+    /* the pair record is a one-shot marker: if it already exists (the two of us met before, or an
+       old match was abandoned) the write is refused by rule, and that must not stop a new match.
+       The thread id also goes into my lobby row, which is always writable by me. */
+    W.jput(BASE + "/anonPair/" + key + ".json", {a: me(), b: other, at: at, tid: tid}).catch(function(){});
+    makeThread(tid, other).then(function(made){ if (!made) done(); });
   }
 
   function makeThread(tid, other){
@@ -145,8 +150,9 @@
         if (!ok(v)) throw new Error("thread refused");
         return W.jput(BASE + "/anonIndex/" + me() + "/" + tid + ".json", 1).catch(function(){});
       })
-      .then(function(){ enterThread(tid, other, true); })
-      .catch(function(){ A.holdLobby = false; lobbyDel(); });
+      .then(function(){ return lobbyPut({busy: tid}).catch(function(){}); })
+      .then(function(){ enterThread(tid, other, true); return true; })
+      .catch(function(){ A.holdLobby = false; lobbyDel(); return false; });
   }
 
   /* ---------- the anonymous conversation ---------- */
@@ -156,8 +162,9 @@
     hideWaiting();
     A.tid = tid; A.other = other; A.hearted = false;
     rget(BASE + "/anonThread/" + tid + ".json").then(function(t){
-      if (!t || t.gone){
+      if (!t || t.gone || (t.endsAt && t.endsAt < now())){
         A.tid = null;
+        W.jdel(BASE + "/anonIndex/" + me() + "/" + tid + ".json").catch(function(){});
         W.toast("المحادثة خلصت");
         if (!mine) joinQueue();
         return;
@@ -314,8 +321,22 @@
     A.converting = false;
   }
 
+  /* housekeeping: an index entry pointing at a thread that is gone or expired is dead weight */
+  function tidy(){
+    if (!me()) return;
+    rget(BASE + "/anonIndex/" + me() + ".json").then(function(ix){
+      if (!ix) return;
+      Object.keys(ix).forEach(function(tid){
+        rget(BASE + "/anonThread/" + tid + ".json").then(function(t){
+          if (!t || t.gone || (t.endsAt && t.endsAt < now())) W.jdel(BASE + "/anonIndex/" + me() + "/" + tid + ".json").catch(function(){});
+        });
+      });
+    });
+  }
+
   P.openAnon = function(){
     if (!me()) return;
+    tidy();
     if (A.tid){ openAnonChat(); return; }
     joinQueue();
   };
