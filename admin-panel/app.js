@@ -594,36 +594,6 @@
 
   /* ---------------- router ---------------- */
   var SCREENS = {};
-  /* screens that exist but were not in the sidebar: give each one a door */
-  var EXTRA_NAV = [
-    { k: "support", l: "الدعم الفني" },
-    { k: "verification", l: "طلبات التوثيق" },
-    { k: "punishments", l: "العقوبات" },
-    { k: "official", l: "الإشعارات الرسمية" },
-    { k: "bots", l: "البوتات" },
-    { k: "groups", l: "المجموعات" },
-    { k: "adminchat", l: "محادثات الإدارة" },
-    { k: "team", l: "الفريق" },
-    { k: "approvals", l: "سجل الموافقات" },
-    { k: "invites", l: "الدعوات" }
-  ];
-  function fillNav() {
-    var nav = document.getElementById("nav");
-    if (!nav || nav.getAttribute("data-filled")) return;
-    nav.setAttribute("data-filled", "1");
-    var grp = document.createElement("div");
-    grp.className = "grp";
-    grp.textContent = "أقسام";
-    nav.appendChild(grp);
-    EXTRA_NAV.forEach(function (x) {
-      var a = document.createElement("a");
-      a.setAttribute("data-nav", x.k);
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 12h6.8M12 8.6v6.8" stroke-linecap="round"/></svg><span>' + x.l + "</span>";
-      nav.appendChild(a);
-    });
-  }
-  fillNav();
-
   function route() {
     var name = (location.hash || "#overview").replace("#", "");
     if (!SCREENS[name]) name = "overview";
@@ -916,8 +886,7 @@
         actBtn("user.verify", o.u, "شيل التوثيق", "danger") + "</div>";
     }).join("") : '<div class="empty"><div class="ic">✓</div>مفيش حسابات موثقة لسه</div>';
 
-    return '<div class="pagehead"><div><h1>الحسابات الموثقة</h1><p>' + num(verified.length) + " حساب موثّق</p></div>" +
-      '<div class="right">' + actBtn("go.verification", "", "طلبات التوثيق") + "</div></div>" +
+    return '<div class="pagehead"><div><h1>الحسابات الموثقة</h1><p>' + num(verified.length) + " حساب موثّق · طلبات التوثيق في القايمة على الشمال</p></div></div>" +
       '<div class="note warn" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6 21 19.4H3L12 3.6Z" stroke-linejoin="round"/></svg>' +
       "<div>التوثيق بيتخزن في <span class='mono'>users/{id}/verified</span> والتطبيق بيرسم العلامة جنب الاسم على طول بعد ما تتوثّق.</div></div>" +
       '<div class="split"><div class="card"><div class="hd"><h2>الموثّقين</h2><div class="right">' + badge("حقيقي في قاعدة البيانات", "ok") + '</div></div><div class="list">' + list + "</div></div>" +
@@ -1188,7 +1157,6 @@
   }
 
   var ACT = {
-    "go.verification": function () { location.hash = "#verification"; },
     "nav.users": function () { location.hash = "#users"; },
     "nav.reports": function () { location.hash = "#reports"; },
     "user.open": function (id) { W.openUser(id); },
