@@ -22,7 +22,7 @@
       card.setAttribute("data-href", url);
       card.style.cssText = "display:block !important;width:100%;box-sizing:border-box;text-decoration:none;border-inline-start:3px solid #00a884;background:rgba(0,0,0,.045);border-radius:8px;padding:8px 10px;margin:2px 0 6px;direction:ltr;text-align:left;cursor:pointer";
       card.innerHTML = '<div style="font-size:13px;color:#00a884;font-weight:600;direction:ltr;text-align:left">' + esc(host) + '</div>' +
-        '<div style="font-size:12px;color:var(--dim);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(url.slice(0, 70)) + '</div>';
+        '<div style="font-size:12px;color:var(--dim);text-align:right;padding-inline-end:46px">افتح الرابط</div>';
       card.onclick = function(ev){ ev.stopPropagation(); window.open(url, "_blank", "noopener"); };
       var mt = el.querySelector(".mt");
       if (mt && mt.parentNode === el) el.insertBefore(card, mt);
