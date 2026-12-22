@@ -2613,11 +2613,10 @@
       var phoneIco = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 3.5c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1 1c-.2.2-.2.5-.1.7.8 1.6 2.1 2.9 3.7 3.7.2.1.5.1.7-.1l1-1c.5-.5 1.3-.5 1.8 0l2.3 2.3c.5.5.5 1.3 0 1.8l-1.2 1.2c-.9.9-2.2 1.2-3.4.8-6-2-9.7-5.7-11.7-11.7-.4-1.2-.1-2.5.8-3.4l1.2-1.2Z"/></svg>';
       var h = "";
       arr.forEach(function(c, i){
-        var what = c.missed ? "فائتة" : (c.dir === "out" ? "صادرة" : "واردة");
-        h += '<div class="callrow' + (c.missed ? " miss" : "") + '"' + (c.other ? ' data-call="' + i + '" style="cursor:pointer"' : "") + '>' +
+        h += '<div class="callrow' + (c.missed ? " miss" : "") + '" data-call="' + i + '">' +
           '<div class="av" data-cav="' + i + '"></div>' +
           '<div class="mid"><div class="nm">' + esc(c.name || "مجهول") + '</div>' +
-          '<div class="sub"><span>' + (c.dir === "out" ? "↗" : "↙") + '</span><span>' + what + '</span><span>' + esc(fmt(c.ts)) + '</span></div></div>' +
+          '<div class="sub"><span>' + (c.dir === "out" ? "↗" : "↙") + '</span><span>' + esc(fmt(c.ts)) + '</span></div></div>' +
           '<div class="kind">' + phoneIco + '</div></div>';
       });
       el.innerHTML = h;
@@ -2629,18 +2628,6 @@
       el.innerHTML = '<div style="padding:12px 16px;color:var(--dim);font-size:13.5px">مش قادر أجيب المكالمات</div>';
     });
   }
-  (function(){
-    var el = $("callList");
-    if (!el) return;
-    el.addEventListener("click", function(ev){
-      var row = ev.target.closest ? ev.target.closest("[data-call]") : null;
-      if (!row) return;
-      var c = (ST.calls || [])[+row.getAttribute("data-call")];
-      if (!c || !c.other) return;
-      openDM(c.other);
-      setTimeout(function(){ if ($("chCall")) $("chCall").click(); }, 400);
-    });
-  })();
   var callTimer = null;
   /* ---- voice calls: WebRTC, signalling through the database ---- */
   var TURN_CRED = null; /* later: {urls:"turn:host:3478", username:"u", credential:"c"} - one value, no redesign */
