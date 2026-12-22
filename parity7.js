@@ -5,8 +5,18 @@
   var me = function(){ return ST.user; };
   function pair(){ return ST.thread && ST.thread.dm ? W.pairOf(me(), ST.thread.other) : null; }
   var cache = {};
-  /* user-to-user media is OFF by default (his 10:16 PM decision: admin only for now) */
+  /* user-to-user media is OFF by default (his 10:16 PM decision: admin only for now).
+     The owner account gets it; everyone else stays text-only until he says otherwise. */
   P.MEDIA_ON = (typeof P.MEDIA_ON === "boolean") ? P.MEDIA_ON : false;
+  function ownerCheck(){
+    if (P.MEDIA_ON || !ST.uid) return;
+    /* /adminUids/$uid is readable by that same account only, so this is a self-check, not a list */
+    W.jget(BASE + "/adminUids/" + ST.uid + ".json").then(function(v){
+      if (v === true){ P.MEDIA_ON = true; }
+    }).catch(function(){});
+  }
+  setInterval(ownerCheck, 5000);
+  ownerCheck();
 
   /* ---------- attach button in the composer ---------- */
   setInterval(function(){
