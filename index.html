@@ -3732,10 +3732,9 @@
     Promise.all([
       jget(BASE + "/dmIndex/" + me + ".json").catch(function(){ return {}; }),
       jget(BASE + "/blocks/" + me + ".json").catch(function(){ return {}; }),
-      jget(BASE + "/fav/" + me + ".json").catch(function(){ return {}; }),
-      jget(BASE + "/dmCleared.json").catch(function(){ return {}; })
+      jget(BASE + "/fav/" + me + ".json").catch(function(){ return {}; })
     ]).then(function(rs){
-      var idx = rs[0] || {}, blocks = rs[1] || {}, favs = rs[2] || {}, clearedAll = rs[3] || {};
+      var idx = rs[0] || {}, blocks = rs[1] || {}, favs = rs[2] || {};
       ST.blocks = blocks || {};
       ST.favs = favs || {};
       ST.cleared = {};
@@ -3743,13 +3742,16 @@
       if (!others.length) return done([]);
       return Promise.all(others.map(function(o){
         var pair = pairOf(me, o);
-        return jget(BASE + "/dm/" + pair + ".json")
-          .then(function(v){
-            var cl = (clearedAll[pair] && clearedAll[pair][me]) || 0;
-            if (cl) ST.cleared[pair] = cl;
-            return {other:o, v:v || {}, clearedAt: cl};
-          })
-          .catch(function(){ return {other:o, v:{}, clearedAt:0}; });
+        /* the whole dmCleared node is private by rule, so read this pair's marker only */
+        return Promise.all([
+          jget(BASE + "/dm/" + pair + ".json").catch(function(){ return {}; }),
+          jget(BASE + "/dmCleared/" + pair + ".json").catch(function(){ return {}; })
+        ]).then(function(rr){
+          var v = rr[0] || {}, own = rr[1] || {};
+          var cl = own[me] || 0;
+          if (cl) ST.cleared[pair] = cl;
+          return {other:o, v:v, clearedAt: cl};
+        }).catch(function(){ return {other:o, v:{}, clearedAt:0}; });
       })).then(done);
     }).catch(function(){ done(null); });
   }
