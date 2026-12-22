@@ -156,7 +156,8 @@
   function showViews(s){
     W.jget(BASE + "/statusViews/" + me() + "/" + s.id + ".json").catch(function(){ return {}; }).then(function(v){
       var n = document.getElementById("stViewN"); if (!n) return;
-      var uids = Object.keys(v || {});
+      /* a refused read comes back as {error:…}: that is not a viewer */
+      var uids = (v && !v.error) ? Object.keys(v) : [];
       n.textContent = uids.length ? (uids.length + " — " + uids.slice(0, 3).map(function(u){ return W.displayName(u) || u; }).join("، ")) : "لسه محدش";
       n.style.cursor = "pointer";
       n.onclick = function(){
