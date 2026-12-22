@@ -520,6 +520,7 @@
       <button class="ctbtn" id="ctVideo"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5v11A1.5 1.5 0 0 1 14.5 19h-9A1.5 1.5 0 0 1 4 17.5v-11Z"/><path d="M17.6 10.3l3-2.2c.5-.4 1.2 0 1.2.6v6.6c0 .6-.7 1-1.2.6l-3-2.2v-3.4Z"/></svg><span>فيديو</span></button>
       <button class="ctbtn" id="ctSave"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.6 20c.7-3.8 3.8-5.9 7.4-5.9s6.7 2.1 7.4 5.9" stroke-linecap="round"/></svg><span id="ctSaveTxt">حفظ</span></button>
     </div>
+    <div id="ctPublic" class="hide" style="width:100%;margin-top:14px"></div>
   </div>
 </section>
 
@@ -3823,6 +3824,23 @@
     $("ctName").innerHTML = esc(displayName(u)) + vb(u, true);
     $("ctUser").textContent = "@" + u;
     $("ctSaveTxt").textContent = isContact(u) ? "تعديل" : "حفظ";
+    var pubBox = $("ctPublic");
+    if (pubBox){ pubBox.innerHTML = ""; pubBox.classList.add("hide"); }
+    jget(BASE + "/public/" + u + ".json").then(function(v){
+      v = v || {};
+      var arr = Object.keys(v).map(function(k){ return v[k]; })
+        .filter(function(x){ return x && typeof x === "object" && x.text; })
+        .sort(function(a,b){ return (a.ts||0)-(b.ts||0); })
+        .slice(-6);
+      if (!arr.length || !pubBox) return;
+      var h = '<div class="hint" style="margin:0 4px 6px">رسايل عامة</div>';
+      arr.forEach(function(x){
+        h += '<div class="card" style="margin-bottom:8px"><div style="font-size:14.5px;line-height:1.7">' + esc(x.text) + '</div>' +
+             '<div style="margin-top:4px;font-size:11px;color:var(--dim)">' + clockOf(x.ts) + '</div></div>';
+      });
+      pubBox.innerHTML = h;
+      pubBox.classList.remove("hide");
+    }).catch(function(){});
     show("contact");
   }
   $("ctBack").onclick = function(){ show("inbox"); setTab("msgs"); loadInbox(); };
