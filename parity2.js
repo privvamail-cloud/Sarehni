@@ -506,7 +506,10 @@
         }).then(function(){
           m.text = nv; m.editedAt = Date.now();
           /* repaint the whole thread, otherwise the editor keeps seeing the old text */
-          try { if (ST.thread && W.openChat) W.openChat(ST.thread.key); } catch(e){}
+          try {
+            if (ST.thread && ST.thread.msgs) ST.thread.msgs.forEach(function(x){ if (x.id === mid){ x.text = nv; x.editedAt = Date.now(); } });
+            if (ST.thread && W.openChat) W.openChat(ST.thread.key);
+          } catch(e){}
           setTimeout(decorate, 60);
           W.toast("اتعدلت ✅");
         }).catch(function(){ W.toast("مقدرتش أعدل"); });
@@ -529,7 +532,10 @@
       W.askConfirm("تحذف الرسالة للجميع؟ مش هتقدر ترجعها.", function(){
         W.jput(dmUrl(mid, "gone"), {by:me(), at:Date.now()}).then(function(){
           m.gone = {by:me(), at:Date.now()};
-          try { if (ST.thread && W.openChat) W.openChat(ST.thread.key); } catch(e){}
+          try {
+            if (ST.thread && ST.thread.msgs) ST.thread.msgs.forEach(function(x){ if (x.id === mid) x.gone = {by:me(), at:Date.now()}; });
+            if (ST.thread && W.openChat) W.openChat(ST.thread.key);
+          } catch(e){}
           setTimeout(decorate, 60);
           W.toast("اتحذفت للجميع");
         }).catch(function(){ W.toast("مقدرتش أحذف"); });
