@@ -3360,7 +3360,14 @@
   $("updMenu").onclick = function(){ openSheet("menuSheet"); };
   $("updList").addEventListener("click", function(ev){
     var r = ev.target.closest ? ev.target.closest("[data-st]") : null;
-    if (r) showStatus(+r.getAttribute("data-st"));
+    if (!r) return;
+    var i = +r.getAttribute("data-st");
+    /* one viewer everywhere: the WhatsApp-style one with the progress bar and the viewers list */
+    if (window.__P && window.__P.openStatusViewer && ST.statuses && ST.statuses[i]){
+      window.__P.openStatusViewer(ST.statuses, i, ST.statuses[i].user === ST.user);
+      return;
+    }
+    showStatus(i);
   });
   $("stClose").onclick = function(){ $("stView").classList.add("hide"); };
   $("stSave").onclick = function(){
