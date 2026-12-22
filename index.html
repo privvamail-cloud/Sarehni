@@ -3258,6 +3258,8 @@
       list.forEach(function(x){ seen[x.id] = 1; });
       localStorage.setItem("wasi.stseen." + ST.user, JSON.stringify(seen));
     } catch(e){}
+    /* the ring turns grey the moment he watches it, even before the viewer is closed */
+    paintUpdates();
     if (window.__P && window.__P.openStatusViewer){ window.__P.openStatusViewer(list, 0, u === ST.user); return; }
     showStatus(ST.statuses.indexOf(list[0]));
   });
