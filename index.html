@@ -2869,8 +2869,15 @@
       if (st === "connected" || st === "completed"){
         if (!CALL.t0){ CALL.t0 = Date.now(); setCallState("00:00"); }
       } else if (st === "failed"){
-        setCallState("مقدرناش نوصل — الشبكة عند حد من الطرفين مانعة الاتصال");
-        setTimeout(function(){ if (CALL.id && !CALL.ended) endCall(false); }, 4000);
+        if (!CALL.retried && CALL.role === "a"){
+          CALL.retried = true;
+          setCallState("بنحاول تاني…");
+          try { pc.restartIce(); } catch(e){}
+          setTimeout(function(){ if (CALL.id && !CALL.ended) endCall(false); }, 12000);
+        } else {
+          setCallState("مقدرناش نوصل — الشبكة عند حد من الطرفين مانعة الاتصال");
+          setTimeout(function(){ if (CALL.id && !CALL.ended) endCall(false); }, 4000);
+        }
       }
     };
     return pc;
@@ -2933,9 +2940,21 @@
     if (!list || !CALL.pc) return;
     Object.keys(list).forEach(function(k){
       if (CALL.added[k]) return;
-      CALL.added[k] = 1;
       var c = list[k];
-      try { CALL.pc.addIceCandidate({candidate:c.c, sdpMid:c.m, sdpMLineIndex:c.i}).catch(function(){}); } catch(e){}
+      var cand = {candidate:c.c, sdpMid:c.m, sdpMLineIndex:c.i};
+      /* candidates that arrive before the remote description are kept, not dropped */
+      if (!CALL.remoteSet){ CALL.q = CALL.q || {}; CALL.q[k] = cand; return; }
+      CALL.added[k] = 1;
+      try { CALL.pc.addIceCandidate(cand).catch(function(){}); } catch(e){}
+    });
+  }
+  function flushIce(){
+    if (!CALL.q || !CALL.pc) return;
+    var q = CALL.q; CALL.q = {};
+    Object.keys(q).forEach(function(k){
+      if (CALL.added[k]) return;
+      CALL.added[k] = 1;
+      try { CALL.pc.addIceCandidate(q[k]).catch(function(){}); } catch(e){}
     });
   }
 
@@ -2946,7 +2965,8 @@
       if (CALL.pc){
         if (CALL.role === "a" && n.answer && !CALL.remoteSet){
           CALL.remoteSet = true;
-          CALL.pc.setRemoteDescription(new RTCSessionDescription(n.answer)).catch(function(){});
+          CALL.pc.setRemoteDescription(new RTCSessionDescription(n.answer))
+            .then(flushIce).catch(function(){ CALL.remoteSet = false; });
         }
         addRemoteIce(n.ice && n.ice[CALL.role === "a" ? "b" : "a"]);
       }
@@ -3015,7 +3035,7 @@
     if (!n || !id) return;
     ringOff(); clearTimeout(CALL.incTimer);
     $("incOv").classList.add("hide");
-    CALL.id = id; CALL.role = "b"; CALL.ended = false; CALL.t0 = 0; CALL.iceN = 0; CALL.added = {}; CALL.remoteSet = true;
+    CALL.id = id; CALL.role = "b"; CALL.ended = false; CALL.t0 = 0; CALL.iceN = 0; CALL.added = {}; CALL.q = {}; CALL.remoteSet = false;
     CALL.other = n.from; CALL.incomingId = null;
     $("callName").textContent = CALL.name || n.from;
     $("callAv").innerHTML = ""; paintAvatar($("callAv"), (ST.users && ST.users[n.from]) || {name:CALL.name});
@@ -3027,6 +3047,7 @@
       var pc = rtcSetup();
       stream.getTracks().forEach(function(tr){ pc.addTrack(tr, stream); });
       return pc.setRemoteDescription(new RTCSessionDescription(n.offer))
+        .then(function(){ CALL.remoteSet = true; flushIce(); })
         .then(function(){ return pc.createAnswer(); })
         .then(function(a){ return pc.setLocalDescription(a); });
     }).then(function(){
