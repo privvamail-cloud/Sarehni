@@ -50,7 +50,7 @@
         r.onclick = function(){
           var id = r.getAttribute("data-myst");
           W.jget(BASE + "/statusViews/" + me() + "/" + id + ".json").catch(function(){ return {}; }).then(function(v){
-            var uids = Object.keys(v || {});
+            var uids = (v && !v.error) ? Object.keys(v) : [];
             var hh = uids.length ? uids.map(function(u){
               return '<div class="wrow"><div class="txt"><div class="t">' + esc(W.displayName(u) || u) + '</div>' +
                 '<div class="s" style="direction:ltr;text-align:right">@' + esc(u) + ' · ' + esc(W.ago(v[u])) + '</div></div></div>';
