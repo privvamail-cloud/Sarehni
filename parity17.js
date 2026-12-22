@@ -151,8 +151,28 @@
         return W.jput(BASE + "/anonIndex/" + me() + "/" + tid + ".json", 1).catch(function(){});
       })
       .then(function(){ return lobbyPut({busy: tid}).catch(function(){}); })
-      .then(function(){ enterThread(tid, other, true); return true; })
+      .then(function(){ enterThread(tid, other, true); reconcile(tid, other); return true; })
       .catch(function(){ A.holdLobby = false; lobbyDel(); return false; });
+  }
+
+  /* both sides can create a thread at the same instant. Both publish their thread id in the lobby
+     row, so whoever published the larger id drops its duplicate and joins the smaller one. */
+  function reconcile(tid, other){
+    setTimeout(function(){
+      rget(BASE + "/anonLobby/" + other + ".json").then(function(e){
+        var busy = e && e.busy;
+        if (!busy || busy === tid || busy.indexOf("__") >= 0) return;
+        if (!(busy < tid)) return;
+        rget(BASE + "/anonThread/" + busy + ".json").then(function(t){
+          if (!t || t.gone) return;
+          W.jdel(BASE + "/anonThread/" + tid + ".json").catch(function(){});
+          W.jdel(BASE + "/anonIndex/" + me() + "/" + tid + ".json").catch(function(){});
+          lobbyDel();
+          A.holdLobby = false;
+          enterThread(busy, other, false);
+        });
+      });
+    }, 1600);
   }
 
   /* ---------- the anonymous conversation ---------- */
