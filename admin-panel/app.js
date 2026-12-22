@@ -821,7 +821,7 @@
       '<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px">' +
       kpi("رسايل وصلته", "—") +
       kpi("محادثات خاصة", "—") +
-      kpi("حالات", num(m.statusByUser[u] || 0)) +
+      kpi("حالات", "—") +
       kpi("مكالمات", num(m.callsByUser[u] || 0)) +
       kpi("أسئلة", "—") +
       kpi("إجابات", "—") +
@@ -961,7 +961,7 @@
       W.kpi("رسايل واردة", "—", "القواعد بتمنع الأدمن يقراها") +
       W.kpi("ردود", num(st.replyTotal), "على الرسايل") +
       W.kpi("محادثات خاصة", "—", "القواعد بتمنع الأدمن يقراها") +
-      W.kpi("حالات", num(st.status), "٢٤ ساعة") +
+      W.kpi("حالات", "—", "القواعد بتقراها شخص بشخص") +
       W.kpi("مكالمات", num(st.calls), "مسجلة") +
       W.kpi("أسئلة", "—", "القواعد بتمنع الأدمن يقراها") +
       "</div>" +
@@ -972,7 +972,7 @@
         return "<tr><td><div class='who'>" + av(r.u, r.x.name) + "<div><div class='n'>" + esc(r.x.name || r.u) + "</div><div class='u'>@" + esc(r.u) + "</div></div></div></td>" +
           "<td class='num'>—</td><td class='num'>—</td>" +
           "<td class='num'>—</td><td class='num'>—</td>" +
-          "<td class='num'>" + num(r.status) + "</td><td class='num'>—</td>" +
+          "<td class='num'>—</td><td class='num'>—</td>" +
           "<td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td><td class='num' title='القواعد بتمنع الأدمن يقراها'>—</td></tr>";
       }).join("") +
       "</tbody></table></div></div>" +
