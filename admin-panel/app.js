@@ -1097,7 +1097,7 @@
 
     return '<div class="pagehead"><div><h1>الإشعارات الجماعية</h1><p>بتبني الرسالة وتتحفظ في قاعدة البيانات — الإرسال الفعلي محتاج شغل Phase 5</p></div></div>' +
       '<div class="note warn" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6 21 19.4H3L12 3.6Z" stroke-linejoin="round"/></svg>' +
-      "<div><b>الإرسال مش متوصل لسه.</b> مفيش Service Worker ولا جدولة push في التطبيق. اللوحة بتكتب الإشعار في <span class='mono'>/broadcasts</span> بحالة «منتظر التنفيذ» وبتجهزه كامل، ولما Phase 5 (push) يخلص هيتبعت من نفس المكان.</div></div>" +
+      "<div><b>الإرسال متوصل.</b> الإشعار بيتكتب في <span class='mono'>/official</span> — اللي التطبيق بيقراه فعلاً وبيظهر في صف «WASI Administration» وفي شاشة الإشعارات الرسمية — وللي بيختاره من الجمهور. السجل بيفضل في <span class='mono'>/broadcasts</span>. مفيش push لسه: الإشعار بيوصل لما المستخدم يفتح التطبيق.</div></div>" +
       '<div class="split"><div class="card"><div class="hd"><h2>إشعار جديد</h2></div><div class="bd">' +
       '<div class="field"><label>العنوان</label><input type="text" id="bcTitle" placeholder="مثال: ميزة جديدة في Wasi" /></div>' +
       '<div class="field"><label>النص</label><textarea id="bcBody" placeholder="اكتب الرسالة اللي هتوصل للمستخدمين…"></textarea></div>' +
@@ -1299,16 +1299,27 @@
       if (!need("broadcast", "الإشعارات")) return;
       var t = ($("bcTitle") || {}).value || "", b = ($("bcBody") || {}).value || "", a = ($("bcAud") || {}).value || "all";
       if (!t.trim() || !b.trim()) { W.toast("اكتب العنوان والنص", "bad"); return; }
-      var count = Object.keys(S.users).filter(function (u) {
+      var who = Object.keys(S.users).filter(function (u) {
         var x = S.users[u] || {};
         if (a === "all") return true;
         if (a === "verified") return !!x.verified;
         return (x.plan || "free") === a;
-      }).length;
+      });
+      var count = who.length;
+      /* the app reads announcements from /official - that is the node that actually reaches people.
+         /broadcasts stays as the panel's own history of what was sent. */
+      var target = (a === "all") ? { kind: "all", value: "" } : { kind: "list", value: who.join(",") };
       run(async function () {
-        await W.post("/broadcasts", { title: t.trim(), body: b.trim(), audience: a, audienceCount: count, ts: Date.now(), by: S.admin.name, status: "queued" });
+        var id = "bc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        await W.put("/official/" + id, { title: t.trim(), body: b.trim(), target: target, status: "sent",
+          at: Date.now(), by: S.admin.name, reached: count });
+        var back = await W.apiOr("/official/" + id, null);
+        if (!back || back.status !== "sent") throw new Error("الإشعار مش اتحفظ — اتأكد من صلاحية الإشعارات");
+        await W.post("/broadcasts", { title: t.trim(), body: b.trim(), audience: a, audienceCount: count,
+          ts: Date.now(), by: S.admin.name, status: "sent", officialId: id });
         await W.logAction("broadcast.send", a, t.trim().slice(0, 60) + " · " + count + " حساب");
-      }).then(function () { W.toast("الإشعار اتجهز (" + count + " حساب) — مش اتبعت لسه", "ok"); });
+      }).then(function () { W.toast("الإشعار اتبعت لـ " + count + " حساب", "ok"); })
+        .catch(function (e) { W.toast((e && e.message) || "الإرسال فشل", "bad"); });
     },
 
     "admin.add": function () {
