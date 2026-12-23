@@ -244,13 +244,9 @@
     if (b.getAttribute("data-cclr")){
       W.closeSheets();
       W.askConfirm("تمسح المحادثة من عندك بس؟ الرسايل هتفضل موجودة عند " + (ST.thread.name || o) + ".", function(){
-        var now = Date.now();
-        W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", now).catch(function(){});
-        ST.cleared = ST.cleared || {}; ST.cleared[W.pairOf(me(), o)] = now;
-        if (ST.thread && ST.thread.other === o){ ST.thread.msgs = []; }
-        var box = document.getElementById("chMsgs");
-        if (box) box.innerHTML = "";
-        W.toast("اتمسحت من عندك");
+        /* one implementation of "clear my copy": index.html's clearChat */
+        if (ST.thread && ST.thread.other === o) ST.thread.msgs = [];
+        W.clearChat(o);
         W.loadInbox();
       }, true);
       return;
