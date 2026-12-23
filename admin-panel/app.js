@@ -723,7 +723,7 @@
       '<div class="card"><div class="hd"><h2>حركة آخر ١٤ يوم</h2><span class="s">رسايل + حسابات جديدة</span>' +
       '<div class="right"><div class="legend"><span><i style="background:linear-gradient(180deg,#00c39a,#00a884)"></i>رسايل</span><span><i style="background:#cdeee4"></i>حسابات جديدة</span></div></div></div>' +
       '<div class="bd"><div class="chart">' + bars + "</div></div></div>" +
-      '<div class="card"><div class="hd"><h2>أحدث الحسابات</h2><div class="right">' + actBtn("nav.users", "", "كل المستخدمين") + "</div></div>" +
+      '<div class="card"><div class="hd"><h2>أحدث الحسابات</h2><div class="right">' + actBtn("nav.users", "", "بحث عن مستخدم") + "</div></div>" +
       '<div class="list">' + recent + "</div></div>" +
       "</div>" +
       '<div class="stack">' +
