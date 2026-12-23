@@ -221,11 +221,7 @@
     }
     if (b.getAttribute("data-pclear")){
       W.closeSheets();
-      W.askConfirm("تمسح محتوى الدردشة من عندك؟", function(){
-        W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", Date.now()).catch(function(){});
-        ST.cleared = ST.cleared || {}; ST.cleared[W.pairOf(me(), o)] = Date.now();
-        W.loadInbox(); W.toast("اتمسح المحتوى من عندك");
-      }, true);
+      W.askConfirm("تمسح محتوى الدردشة من عندك؟", function(){ W.clearChat(o); }, true);
       return;
     }
     if (b.getAttribute("data-pdel")){
