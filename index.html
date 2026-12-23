@@ -1912,7 +1912,12 @@
   }
 
   $("chatBack").onclick = function(){ ST.thread = null; show("inbox"); setTab("msgs"); loadInbox(); };
-  $("chWho").onclick = function(){ if (ST.thread && ST.thread.dm) openContact(ST.thread.other); };
+  $("chWho").onclick = function(){
+    var t = ST.thread; if (!t) return;
+    if (t.dm){ openContact(t.other); return; }
+    /* tapping the group name opens its info, the way WhatsApp does */
+    if (t.gid && window.__P && window.__P.openGroupInfo){ window.__P.openGroupInfo(t.gid); return; }
+  };
 
   /* long press a bubble */
   var bTimer = null;
