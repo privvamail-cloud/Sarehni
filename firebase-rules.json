@@ -220,7 +220,10 @@
       "groupIndex": {
         "$u": {
           ".read": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
-          ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u"
+          ".write": "auth != null && root.child('sarehni').child('uids').child(auth.uid).val() == $u",
+          "$gid": {
+            ".write": "auth != null && (root.child('sarehni').child('uids').child(auth.uid).val() == $u || root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'owner' || root.child('sarehni').child('groups').child($gid).child('members').child(root.child('sarehni').child('uids').child(auth.uid).val()).child('role').val() == 'admin')"
+          }
         }
       },
       "groups": {
