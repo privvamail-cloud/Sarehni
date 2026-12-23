@@ -1976,6 +1976,9 @@
     t.msgs = t.msgs || [];
     t.msgs.push(local);
     t.lastTs = ts;
+    var pairKey = pairOf(ST.user, t.other);
+    ST.outbox = ST.outbox || {};
+    (ST.outbox[pairKey] = ST.outbox[pairKey] || []).push(local);
     renderChat();
     renderList();
     var settled = false, timer = null;
@@ -1987,6 +1990,8 @@
       (t.msgs || []).forEach(function(m, k){ if (m.id === localId) i = k; });
       if (ok){
         if (i > -1) t.msgs.splice(i, 1);
+        var ob = (ST.outbox && ST.outbox[pairKey]) || [];
+        ST.outbox[pairKey] = ob.filter(function(m){ return m.id !== localId; });
         return refreshDM(t).then(function(){ renderChat(); renderList(); }).catch(function(){ renderChat(); });
       }
       if (i > -1){ t.msgs[i].pending = false; t.msgs[i].failed = true; }
@@ -3585,12 +3590,20 @@
     });
   }
   function refreshDM(t){
-    return jget(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json").then(function(v){
+    var pair = pairOf(ST.user, t.other);
+    return jget(BASE + "/dm/" + pair + ".json").then(function(v){
       v = v || {};
       var msgs = Object.keys(v).map(function(k){ var m = v[k] || {}; m.id = k; return m; });
       msgs.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-      t.msgs = msgs;
-      t.lastTs = msgs.length ? msgs[msgs.length - 1].ts : 0;
+      /* a message still on its way (or one that failed) is not on the server yet, so a
+         background refresh must not wipe it off the screen: put it back after the server copy */
+      var have = {};
+      msgs.forEach(function(m){ have[m.ts] = 1; });
+      var out = (ST.outbox && ST.outbox[pair]) || [];
+      out = out.filter(function(m){ return !have[m.ts]; });
+      if (ST.outbox) ST.outbox[pair] = out;
+      t.msgs = msgs.concat(out).sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
+      t.lastTs = t.msgs.length ? t.msgs[t.msgs.length - 1].ts : 0;
     }).catch(function(){});
   }
   var SYS_TTL = 10 * 60 * 1000; /* the "met in an anonymous chat" line lives 10 minutes, then it is gone */
@@ -3631,6 +3644,8 @@
         if (i < 0) return;
         var m = t.msgs[i];
         t.msgs.splice(i, 1);
+        var pk = pairOf(ST.user, t.other);
+        if (ST.outbox && ST.outbox[pk]) ST.outbox[pk] = ST.outbox[pk].filter(function(x){ return x.id !== m.id; });
         sendDMText(t, m.text || "", m.reply || null);
       };
     });
