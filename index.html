@@ -2233,6 +2233,12 @@
     ];
     Promise.all(jobs).then(function(){
       ST.me.name = nm; ST.me.avatar = ST.draftAv;
+      /* keep the shared user cache in step: screens that read users[me] would otherwise
+         keep showing the old name and picture until the app was reloaded */
+      if (ST.users && ST.users[ST.user]){
+        ST.users[ST.user].name = nm;
+        ST.users[ST.user].avatar = ST.draftAv;
+      }
       $("pName").textContent = nm;
       toast("اتحفظ ✅");
       show("settings");
