@@ -155,11 +155,13 @@
          the read marks. */
       var gone = 0;
       try {
-        var keep = /^(sarehni\.idt|sarehni\.rt|wasi_theme|wasi\.stseen\.|wasi_2fa_)/;
+        /* only the throwaway keys: cached sizes, per-chat read marks, device snapshots.
+           The session, the theme, the seen list and the two-step device marks stay. */
+        var drop = /^(wasi_size_|wasi_device_|wasi_.+_lr_)/;
         var kill = [];
         for (var i = 0; i < localStorage.length; i++){
           var k = localStorage.key(i);
-          if (!k || keep.test(k)) continue;
+          if (!k || !drop.test(k)) continue;
           kill.push(k);
         }
         kill.forEach(function(k){ try { localStorage.removeItem(k); gone++; } catch(e){} });
