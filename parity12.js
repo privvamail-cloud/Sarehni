@@ -48,16 +48,17 @@
   }, 2000);
 
   /* ---------- contact screen: about, last seen, quick actions ---------- */
-  function paintContact(){
+  function paintContact(force){
     var scr = document.getElementById("contact");
     if (!scr || scr.classList.contains("hide")) return;
     var u = ST.ctUser; if (!u) return;
     var p = (ST.users && ST.users[u]) || {};
     var host = scr.querySelector(".scroll") || scr;
     var old = document.getElementById("ctExtra");
-    if (old && old.getAttribute("data-u") === u) return;
+    /* force=true after a block or unblock: the button has to change to the other state */
+    if (!force && old && old.getAttribute("data-u") === u) return;
     if (old) old.parentNode.removeChild(old);
-    var seen = p.lastSeen ? ("آخر ظهور " + W.ago(p.lastSeen)) : "مش متاح";
+    var seen = p.lastSeen ? ("آخر ظهور " + String(W.ago(p.lastSeen)).replace(/^من /, "قبل ")) : "مش متاح";
     var box = document.createElement("div");
     box.id = "ctExtra"; box.setAttribute("data-u", u);
     box.style.cssText = "background:var(--panel);margin-top:8px;padding:12px 16px;box-shadow:0 1px 1px rgba(11,20,26,.06)";
@@ -78,13 +79,13 @@
       if (blocked){
         W.jdel(BASE + "/blocks/" + me() + "/" + u + ".json").then(function(){
           if (ST.blocks) delete ST.blocks[u];
-          W.toast("اتلغى الحظر"); paintContact();
+          W.toast("اتلغى الحظر"); paintContact(true);
         });
       } else {
         W.askConfirm("تحظر " + (W.displayName(u) || u) + "؟", function(){
           W.jput(BASE + "/blocks/" + me() + "/" + u + ".json", 1).then(function(){
             ST.blocks = ST.blocks || {}; ST.blocks[u] = 1;
-            W.toast("اتحظر"); paintContact();
+            W.toast("اتحظر"); paintContact(true);
           });
         }, true);
       }
