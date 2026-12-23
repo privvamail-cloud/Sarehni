@@ -61,6 +61,9 @@
         if (!el) return;
         el.onchange = function(){
           pr[pair[1]] = this.checked;
+          /* keep the in-memory profile in step: the rest of the app reads privacy from
+             there, so a stale copy means the choice only takes effect after a reload */
+          if (ST.users && ST.users[me()]) ST.users[me()].privacy = pr;
           saveField("privacy", pr).then(function(){ W.toast("اتحفظ"); });
         };
       });
@@ -132,7 +135,11 @@
       [["ntMsg","msg"],["ntGrp","grp"],["ntCall","call"],["ntPrev","preview"]].forEach(function(pair){
         var el = document.getElementById(pair[0]);
         if (!el) return;
-        el.onchange = function(){ n[pair[1]] = this.checked; saveField("notif", n).then(function(){ W.toast("اتحفظ"); }); };
+        el.onchange = function(){
+          n[pair[1]] = this.checked;
+          if (ST.users && ST.users[me()]) ST.users[me()].notif = n;
+          saveField("notif", n).then(function(){ W.toast("اتحفظ"); });
+        };
       });
     });
   };
