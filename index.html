@@ -1084,6 +1084,15 @@
   function jpost(url,val){ return fetch(withAuth(url),{method:"POST",body:JSON.stringify(val)}).then(function(r){ return r.json(); }); }
   function jdel(url){ return fetch(withAuth(url),{method:"DELETE"}).then(function(r){ return r.json(); }); }
 
+  /* anything that breaks a screen is kept so the screen can say what happened
+     instead of spinning or going blank with nothing to go on */
+  window.addEventListener("error", function(e){
+    try { ST.lastErr = (e.message || "error") + (e.filename ? " @" + String(e.filename).split("/").pop() + ":" + e.lineno : ""); } catch(_){}
+  });
+  window.addEventListener("unhandledrejection", function(e){
+    try { var r = e && e.reason; ST.lastErr = (r && (r.message || String(r))) || "promise error"; } catch(_){}
+  });
+
   /* ---------------- text / time helpers ---------------- */
   function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function clockOf(ts){
@@ -1574,10 +1583,26 @@
 
   /* ---------------- inbox ---------------- */
   var inboxSeq = 0;
+  /* a load that never finishes used to leave «بنجيب الرسايل…» on screen for ever.
+     After ten seconds with nothing rendered the list says what happened and offers a retry. */
+  var inboxWatch = null;
+  function armInboxWatch(){
+    if (inboxWatch) clearTimeout(inboxWatch);
+    inboxWatch = setTimeout(function(){
+      var box = $("ibList");
+      if (!box || !box.querySelector(".spin")) return;
+      box.innerHTML = '<div class="empty">مش قادر أجيب الرسايل.' +
+        (ST.lastErr ? '<br><span style="font-size:11px;opacity:.6;direction:ltr;display:block;margin-top:8px">' + esc(String(ST.lastErr).slice(0,160)) + '</span>' : '') +
+        '<br><button class="linkbtn" id="ibRetry" style="margin-top:12px;font-weight:600">جرب تاني</button></div>';
+      var b = $("ibRetry");
+      if (b) b.onclick = function(){ ST.lastErr = null; loadInbox(); };
+    }, 10000);
+  }
+  function clearInboxWatch(){ if (inboxWatch){ clearTimeout(inboxWatch); inboxWatch = null; } }
   function loadInbox(quiet){
     var me = ST.user;
     if (!me) return;
-    if (!quiet) $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>';
+    if (!quiet){ $("ibList").innerHTML = '<div class="spin">بنجيب الرسايل…</div>'; armInboxWatch(); }
     jget(BASE + "/users/" + me + ".json").then(function(u){
       if (!u) return;
       if (u.banned){ clearSession(); show("welcome"); return; }
@@ -1611,19 +1636,21 @@
       if (ST.threads.length || !(ST.threadsCache && ST.threadsCache.length)) renderList();
       else ST.threads = ST.threadsCache.slice();
       loadDMThreads(me, function(list){
-        if (seq !== inboxSeq) return;                 /* a newer load already answered */
-        if (!list) return;                            /* read failed: keep what we have */
-        if (!list.length){ renderList(); return; }
-        /* fresh direct chats replace the cached copy, never the other way round */
-        var map = {};
-        ST.threads.forEach(function(t){ map[t.key] = t; });
-        dmThreads(list).forEach(function(t){ map[t.key] = t; });
-        ST.threads = Object.keys(map).map(function(k){ return map[k]; })
-          .sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
-        if (window.__P && window.__P.addGroups) { try { window.__P.addGroups(); } catch(e){} }
-        ST.threadsCache = ST.threads.slice();
-        renderList();
-        if (ST.thread && ST.thread.dm){ var tt = findThread(ST.thread.key); if (tt) ST.thread = tt; }
+        try {
+          if (seq !== inboxSeq) return;                 /* a newer load already answered */
+          if (!list){ renderList(); return; }            /* read failed: show what we already have, never a spinner */
+          if (!list.length){ renderList(); return; }
+          /* fresh direct chats replace the cached copy, never the other way round */
+          var map = {};
+          ST.threads.forEach(function(t){ map[t.key] = t; });
+          dmThreads(list).forEach(function(t){ map[t.key] = t; });
+          ST.threads = Object.keys(map).map(function(k){ return map[k]; })
+            .sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || (b.lastTs-a.lastTs); });
+          if (window.__P && window.__P.addGroups) { try { window.__P.addGroups(); } catch(e){} }
+          ST.threadsCache = ST.threads.slice();
+          renderList();
+          if (ST.thread && ST.thread.dm){ var tt = findThread(ST.thread.key); if (tt) ST.thread = tt; }
+        } catch(err){ noteErr(err); armInboxWatch(); }
       });
     }).catch(function(){
       $("ibList").innerHTML = '<div class="empty">مش قادر أجيب الرسايل.<br>اتأكد من النت وجرب تاني.</div>';
@@ -1659,6 +1686,7 @@
   }
 
   function renderList(){
+    clearInboxWatch();
     var q = norm($("qSearch") ? $("qSearch").value : "");
     var chip = ST.chip || "all";
     if (chip === "grp"){
@@ -1835,7 +1863,26 @@
       '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
   }
 
+  /* a render that throws must never leave the chat screen blank or the list spinning:
+     keep what went wrong, show it, and offer a retry */
+  function noteErr(e){
+    var m = (e && (e.message || e.reason && e.reason.message)) || String(e || "error");
+    ST.lastErr = m;
+  }
+  function showChatErr(){
+    var n = $("chErr"); if (!n) return;
+    n.classList.remove("hide");
+    n.innerHTML = '<span>مش قادر أعرض الرسايل</span>' +
+      (ST.lastErr ? '<span style="font-size:11px;opacity:.65;direction:ltr;margin-inline-start:6px">' + esc(String(ST.lastErr).slice(0,120)) + '</span>' : '') +
+      '<button class="linkbtn" id="chRetry" style="font-weight:600;white-space:nowrap">جرب تاني</button>';
+    var b = $("chRetry");
+    if (b) b.onclick = function(){ n.classList.add("hide"); ST.lastErr = null; try { renderChat(); } catch(e){ noteErr(e); showChatErr(); } };
+  }
   function renderChat(){
+    try { return renderChatInner(); }
+    catch(e){ noteErr(e); showChatErr(); }
+  }
+  function renderChatInner(){
     var t = ST.thread; if (!t) return;
     if (t.group && window.__P && window.__P.renderGroup) return window.__P.renderGroup(t);
     if (t.dm){ renderDMChat(); return; }
@@ -3760,7 +3807,7 @@
     findThread:findThread, msgById:msgById, paintAvatar:paintAvatar, clockOf:clockOf, listTime:listTime,
     dayLabel:dayLabel, ago:ago, norm:norm, vb:vb, openContact:openContact, isContact:isContact,
     findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex, secCode:showSecurityCode,
-    privOf:privOf, myPriv:myPriv, clearChat:clearChat};
+    privOf:privOf, myPriv:myPriv, clearChat:clearChat, noteErr:noteErr};
 
   /* ---------------- init ---------------- */
   (function init(){
@@ -3775,23 +3822,23 @@
   })();
 })();
 </script>
-<script src="parity1.js?v=20261223c3"></script>
-<script src="parity2.js?v=20261223u9"></script>
-<script src="parity3.js?v=20261223d7"></script>
-<script src="parity4.js?v=20261223e4"></script>
-<script src="parity5.js?v=20261221b"></script>
-<script src="parity6.js?v=20261223b6"></script>
-<script src="parity7.js?v=20261223b1"></script>
-<script src="parity8.js?v=20261222c"></script>
-<script src="parity9.js?v=20261222k"></script>
-<script src="parity10.js?v=20261222e"></script>
-<script src="parity11.js?v=20261222f2"></script>
-<script src="parity12.js?v=20261223k2"></script>
-<script src="parity13.js?v=20261222q"></script>
-<script src="parity14.js?v=20261222r"></script>
-<script src="parity15.js?v=20261223s4"></script>
-<script src="parity16.js?v=20261222v2"></script>
-<script src="parity17.js?v=20261222z2"></script>
-<script src="parity18.js?v=20261222z"></script>
+<script src="parity1.js?v=20261223q4"></script>
+<script src="parity2.js?v=20261223q4"></script>
+<script src="parity3.js?v=20261223q4"></script>
+<script src="parity4.js?v=20261223q4"></script>
+<script src="parity5.js?v=20261223q4"></script>
+<script src="parity6.js?v=20261223q4"></script>
+<script src="parity7.js?v=20261223q4"></script>
+<script src="parity8.js?v=20261223q4"></script>
+<script src="parity9.js?v=20261223q4"></script>
+<script src="parity10.js?v=20261223q4"></script>
+<script src="parity11.js?v=20261223q4"></script>
+<script src="parity12.js?v=20261223q4"></script>
+<script src="parity13.js?v=20261223q4"></script>
+<script src="parity14.js?v=20261223q4"></script>
+<script src="parity15.js?v=20261223q4"></script>
+<script src="parity16.js?v=20261223q4"></script>
+<script src="parity17.js?v=20261223q4"></script>
+<script src="parity18.js?v=20261223q4"></script>
 </body>
 </html>
