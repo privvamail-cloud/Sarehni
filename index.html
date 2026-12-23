@@ -3224,7 +3224,8 @@
     bar.style.cssText = "padding:8px 12px";
     bar.innerHTML = '<input id="setQ" type="search" placeholder="دوّر في الإعدادات" autocomplete="off" ' +
       'style="width:100%;box-sizing:border-box;border:1px solid #d7dde3;border-radius:10px;padding:9px 12px;font:inherit" />';
-    var host = scr.querySelector(".scroll") || scr;
+    /* the bar belongs under the header, at the top of the list itself */
+    var host = scr.querySelector(".pagebg") || scr.querySelector(".scroll") || scr;
     host.insertBefore(bar, host.firstChild);
     var inp = document.getElementById("setQ");
     inp.addEventListener("input", function(){
@@ -3322,7 +3323,7 @@
     bar.style.cssText = "padding:8px 12px";
     bar.innerHTML = '<input id="updQ" type="search" placeholder="دوّر على حد بالاسم" autocomplete="off" ' +
       'style="width:100%;box-sizing:border-box;border:1px solid #d7dde3;border-radius:10px;padding:9px 12px;font:inherit" />';
-    var host = scr.querySelector(".scroll") || scr;
+    var host = scr.querySelector(".pagebg") || scr.querySelector(".scroll") || scr;
     host.insertBefore(bar, host.firstChild);
     var inp = document.getElementById("updQ");
     inp.addEventListener("input", function(){
