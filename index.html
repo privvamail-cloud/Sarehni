@@ -1853,14 +1853,22 @@
   }
   function bubbleOut(r, parentId, tick){
     var tstate = tick || "read";
+    /* a message on its way shows a clock, a message that did not go shows a warning
+       with a way to send it again — it never sits in limbo */
     var tmark = tstate === "sent" ? "✓" : "✓✓";
+    if (tstate === "pending") tmark = "🕐";
+    if (tstate === "failed") tmark = "⚠";
     var tcls = tstate === "read" ? "tick" : "tick off";
+    if (tstate === "pending") tcls = "tick off pend";
+    if (tstate === "failed") tcls = "tick off fail";
     var q = r.reply ? '<div class="qrep"><b>' + esc(r.reply.name || "") + '</b><span>' + esc(r.reply.text || "") + '</span></div>' : '';
     var media = r.img ? '<img class="mimg" src="' + r.img + '" />' : (r.audio ? '<audio controls preload="none" src="' + r.audio + '"></audio>' : "");
     var react = r.react ? '<span class="ract">' + esc(r.react) + '</span>' : '';
     return '<div class="msg out' + (r.react ? " hasreact" : "") + '%TAIL%" data-msg="' + esc(parentId || "") + '" data-reply="' + esc(r.id || "") + '">' + q + media +
       (r.text ? esc(r.text) : "") +
-      '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
+      '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span>' +
+      (tstate === "failed" ? '<span class="mretry" data-retry="' + esc(r.id || "") + '" style="margin-inline-start:6px;color:#e57;cursor:pointer;font-weight:600">إعادة</span>' : '') +
+      '</div>' + react + '</div>';
   }
 
   /* a render that throws must never leave the chat screen blank or the list spinning:
@@ -1954,31 +1962,60 @@
     cdTimer = setInterval(tick, 300);
   }
 
+  /* one send path for a direct chat, used by the send button and by retry.
+     The message shows up immediately with a clock, and it always ends in one of two
+     states: it goes, or it says it did not and offers to try again. A stalled radio
+     used to leave the button disabled and nothing on screen for ever. */
+  var SEND_TIMEOUT = 15000;
+  function sendDMText(t, txt, reply){
+    if (!t || !t.dm || !ST.user || !txt) return;
+    var ts = Date.now();
+    var localId = "loc" + ts.toString(36) + Math.random().toString(36).slice(2, 6);
+    var local = {id: localId, from: ST.user, text: txt, ts: ts, pending: true};
+    if (reply) local.reply = reply;
+    t.msgs = t.msgs || [];
+    t.msgs.push(local);
+    t.lastTs = ts;
+    renderChat();
+    renderList();
+    var settled = false, timer = null;
+    var settle = function(ok){
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      var i = -1;
+      (t.msgs || []).forEach(function(m, k){ if (m.id === localId) i = k; });
+      if (ok){
+        if (i > -1) t.msgs.splice(i, 1);
+        return refreshDM(t).then(function(){ renderChat(); renderList(); }).catch(function(){ renderChat(); });
+      }
+      if (i > -1){ t.msgs[i].pending = false; t.msgs[i].failed = true; }
+      renderChat();
+      showNotice("الرسالة دي مبعتتش — دوس إعادة");
+    };
+    timer = setTimeout(function(){ settle(false); }, SEND_TIMEOUT);
+    var payload = {from: ST.user, text: txt, ts: ts};
+    if (reply) payload.reply = reply;
+    jpost(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json", payload).then(function(){
+      jput(BASE + "/dmIndex/" + ST.user + "/" + t.other + ".json", true).catch(function(){});
+      jput(BASE + "/dmIndex/" + t.other + "/" + ST.user + ".json", true).catch(function(){});
+      settle(true);
+    }).catch(function(){ settle(false); });
+  }
+
   function sendReply(){
     var t = ST.thread;
     if (!t || !ST.user) return;
     if (t.group && window.__P && window.__P.sendGroup) return window.__P.sendGroup(t);
     var txt = $("chInput").value.trim();
     if (!txt) return;
-    $("chSend").disabled = true;
-    var done = function(){
+    if (t.dm){
+      sendDMText(t, txt, ST.reply);
       $("chSend").disabled = false;
       $("chInput").value = "";
       autoGrow($("chInput"));
       updateSendBtn();
       clearReply();
-      renderChat();
-      renderList();
-    };
-    var fail = function(){ $("chSend").disabled = false; showNotice("مبعتش، اتأكد من النت"); };
-    if (t.dm){
-      var payload = {from:ST.user, text:txt, ts:Date.now()};
-      if (ST.reply) payload.reply = ST.reply;
-      jpost(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json", payload).then(function(){
-        jput(BASE + "/dmIndex/" + ST.user + "/" + t.other + ".json", true).catch(function(){});
-        jput(BASE + "/dmIndex/" + t.other + "/" + ST.user + ".json", true).catch(function(){});
-        return refreshDM(t);
-      }).then(done).catch(fail);
       return;
     }
     $("chSend").disabled = false;
@@ -3575,7 +3612,8 @@
       }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
-      var tstate = (t.readAt && m.ts && t.readAt >= m.ts && myPriv().receipts) ? "read" : (t.otherOnline ? "deliv" : "sent");
+      var tstate = m.pending ? "pending" : (m.failed ? "failed"
+        : ((t.readAt && m.ts && t.readAt >= m.ts && myPriv().receipts) ? "read" : (t.otherOnline ? "deliv" : "sent")));
       var html = mine ? bubbleOut(m, m.id, tstate) : bubbleIn(m);
       h += html.replace("%TAIL%", prevSide === side ? "" : " tail");
       prevSide = side;
@@ -3584,6 +3622,18 @@
     box.innerHTML = h;
     box.scrollTop = box.scrollHeight;
     paintRxBadges();
+    Array.prototype.forEach.call(box.querySelectorAll("[data-retry]"), function(el){
+      el.onclick = function(ev){
+        ev.stopPropagation();
+        var id = el.getAttribute("data-retry");
+        var i = -1;
+        (t.msgs || []).forEach(function(m, k){ if (m.id === id) i = k; });
+        if (i < 0) return;
+        var m = t.msgs[i];
+        t.msgs.splice(i, 1);
+        sendDMText(t, m.text || "", m.reply || null);
+      };
+    });
   }
   function openDM(other){
     if (!ST.user || !other) return;
