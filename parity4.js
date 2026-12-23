@@ -449,6 +449,8 @@
           if (membersOf(g).indexOf(u) >= 0){ if (err) err.textContent = "العضو ده موجود في المجموعة"; return; }
           W.jget(BASE + "/users/" + u + ".json").catch(function(){ return null; }).then(function(prof){
             if (!prof || prof.error){ if (err) err.textContent = "مفيش حساب بالاسم ده"; return; }
+            /* their privacy choice is a real no, not a hint */
+            if (prof.privacy && prof.privacy.groups === false){ if (err) err.textContent = "الحساب ده مش بيقبل إضافة للمجموعات"; return; }
             return W.jput(BASE + "/groups/" + gid + "/members/" + u + ".json", {role:"member", joinedAt:Date.now()}).then(function(v){
               if (v && v.error){ if (err) err.textContent = "مقدرتش أضيفه"; return; }
               return W.jput(BASE + "/groupIndex/" + u + "/" + gid + ".json", 1).catch(function(){})
