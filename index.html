@@ -3390,17 +3390,15 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-qk]"), function(b){
     b.onclick = function(){
       var k = b.getAttribute("data-qk");
-      if (k === "call"){
-        if (!ST.threads.length){ toast("مفيش حد تكلمه لسه"); return; }
-        setTab("msgs"); toast("افتح محادثة ودوس أيقونة التليفون");
-        return;
-      }
+      if (k === "call"){ openCallPicker(); return; }
+      /* the contacts list already exists: these two open it instead of a placeholder */
+      if (k === "names"){ if (window.__P && window.__P.openContactsList) window.__P.openContactsList("all"); return; }
+      if (k === "fav"){ if (window.__P && window.__P.openContactsList) window.__P.openContactsList("fav"); return; }
       infoFor(k);
     };
   });
-  $("fabCall").onclick = function(){
-    /* the green call button used to switch to the chats tab and tell you to find a
-       phone icon yourself. It now asks who to call and starts the call. */
+  /* one call picker, used by the green button and by the «مكالمة» quick action */
+  function openCallPicker(){
     var people = [];
     (ST.threads || []).forEach(function(t){ if (t.dm && t.other) people.push({ u: t.other, n: t.name || displayName(t.other) }); });
     Object.keys(ST.contacts || {}).forEach(function(u){
@@ -3421,7 +3419,8 @@
         setTimeout(function(){ if ($("chCall")) $("chCall").click(); }, 450);
       };
     });
-  };
+  }
+  $("fabCall").onclick = openCallPicker;
   $("callsSearch").onclick = function(){ openInfo("بحث في المكالمات","البحث في المكالمات لسه مش مضاف."); };
   $("callsMenu").onclick = function(){ openSheet("menuSheet"); };
   $("callEnd").onclick = endCall;
@@ -3784,7 +3783,7 @@
 <script src="parity12.js?v=20261223k2"></script>
 <script src="parity13.js?v=20261222q"></script>
 <script src="parity14.js?v=20261222r"></script>
-<script src="parity15.js?v=20261223s3"></script>
+<script src="parity15.js?v=20261223s4"></script>
 <script src="parity16.js?v=20261222v2"></script>
 <script src="parity17.js?v=20261222z2"></script>
 <script src="parity18.js?v=20261222z"></script>
