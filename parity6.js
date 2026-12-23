@@ -110,6 +110,46 @@
     });
   };
 
+  /* ---------- two-step enforcement at sign-in ---------- */
+  function tsKey(u){ return "wasi_2fa_" + u; }
+  P.twoStepNeeded = function(user, rec){
+    var ts = rec && rec.twoStep;
+    if (!ts || !ts.hash) return false;
+    var seen = null;
+    try { seen = localStorage.getItem(tsKey(user)); } catch(e){}
+    return seen !== ts.hash;      /* a new PIN invalidates every browser */
+  };
+  P.askTwoStep = function(user, rec, done){
+    var h = '<div style="padding:4px 16px 16px">' +
+      '<div style="font-size:14px;line-height:1.8;margin-bottom:10px">الحساب ده عليه تحقق بخطوتين. اكتب رمز الـ٦ أرقام.</div>' +
+      '<input id="tsGatePin" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #d7dde3;text-align:center;letter-spacing:8px;font-size:22px" />' +
+      '<div id="tsGateErr" style="color:#e53935;font-size:12.5px;margin-top:8px;min-height:16px"></div>' +
+      '<button class="sbtn" id="tsGateGo" style="margin-top:8px">تأكيد</button></div>';
+    overlay("التحقق بخطوتين", h);
+    var tries = 0;
+    var go = function(){
+      var inp = document.getElementById("tsGatePin"), err = document.getElementById("tsGateErr");
+      var pin = ((inp && inp.value) || "").trim();
+      if (!/^\d{6}$/.test(pin)){ if (err) err.textContent = "الرمز ٦ أرقام"; return; }
+      sha(pin).then(function(h2){
+        if (h2 !== rec.twoStep.hash){
+          tries++;
+          if (err) err.textContent = tries >= 3 ? "محاولات كتير — اقفل الصفحة وافتحها تاني" : "الرمز غلط";
+          return;
+        }
+        try { localStorage.setItem(tsKey(user), rec.twoStep.hash); } catch(e){}
+        closeOverlay();
+        done();
+      });
+    };
+    var b = document.getElementById("tsGateGo"); if (b) b.onclick = go;
+    var inp2 = document.getElementById("tsGatePin");
+    if (inp2){
+      inp2.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); go(); } });
+      setTimeout(function(){ try { inp2.focus(); } catch(e){} }, 120);
+    }
+  };
+
   /* ---------- linked devices ---------- */
   P.openDevices = function(){
     var key = "wasi_device_" + me();
@@ -120,12 +160,19 @@
       try { localStorage.setItem(key, JSON.stringify(devs)); } catch(e){}
     }
     var ids = Object.keys(devs);
+    /* a raw user-agent string tells nobody anything: name the browser and the system */
+    function devName(ua){
+      ua = String(ua || "");
+      var os = /Windows/.test(ua) ? "ويندوز" : /Android/.test(ua) ? "أندرويد" : /iPhone|iPad|iPod/.test(ua) ? "آيفون" : /Mac OS X/.test(ua) ? "ماك" : /Linux/.test(ua) ? "لينكس" : "جهاز";
+      var br = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "كروم" : /Firefox\//.test(ua) ? "فايرفوكس" : /Safari\//.test(ua) ? "سفاري" : "متصفح";
+      return br + " على " + os;
+    }
     var h = '<div class="wgroup" style="margin-top:0">' + ids.map(function(id){
       var d = devs[id] || {};
       var cur = id === ids[ids.length - 1];
       return '<div class="wrow"><div class="txt"><div class="t">' + (cur ? "الجهاز ده" : "جهاز تاني") + '</div>' +
-        '<div class="s" style="direction:ltr;text-align:right">' + esc((d.ua || "").slice(0, 60)) + '</div>' +
-        '<div class="s">' + esc(W.ago(d.at)) + '</div></div>' +
+        '<div class="s">' + esc(devName(d.ua)) + '</div>' +
+        '<div class="s">' + (cur ? "مفتوح دلوقتي" : esc(W.ago(d.at))) + '</div></div>' +
         '' + '</div>';
     }).join("") + '</div>';
     overlay("الأجهزة على المتصفح ده", h);
