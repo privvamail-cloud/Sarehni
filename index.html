@@ -1804,6 +1804,9 @@
   };
   $("chEmoji").onclick = function(){ openEmojiFor($("chInput")); };
   if ($("chVideo")) $("chVideo").style.display = "none";
+  /* video calls are not built yet: the voice call works, so the video buttons go
+     rather than sitting there doing nothing (same reason as the chat header one) */
+  if ($("ctVideo")) $("ctVideo").style.display = "none";
   $("chCall").onclick = function(){ startCall("voice"); };
   $("chMenu").onclick = function(){
     if (!ST.thread) return;
