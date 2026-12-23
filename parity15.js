@@ -6,6 +6,10 @@
 
   /* rows that only opened a «قريب» placeholder: removed, as ordered */
   var REMOVE = ["setEvents", "setParental", "setAccess", "setLang", "setBroadcast"];
+  /* a whole tab that is only an empty screen and a «لسه مش مضافة» button is the same
+     problem at a bigger size: it sits in the bottom bar and does nothing. Hidden until
+     communities are actually built; delete this line to bring the tab back. */
+  var HIDE_TABS = ["tab_com"];
   /* controls that can be wired to something real */
   function wire(){
     var dev = $id("youDevices");
@@ -35,7 +39,7 @@
     }
   }
   function hide(){
-    REMOVE.forEach(function(id){
+    REMOVE.concat(HIDE_TABS).forEach(function(id){
       var el = $id(id);
       if (el && el.parentNode && el.style.display !== "none") el.style.display = "none";
     });
