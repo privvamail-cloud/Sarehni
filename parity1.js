@@ -212,6 +212,8 @@
       var on = !(ST.favs && ST.favs[o]);
       ST.favs = ST.favs || {};
       if (on) ST.favs[o] = 1; else delete ST.favs[o];
+      /* the thread objects cache this flag, so the «المفضلة» chip would stay empty until a reload */
+      (ST.threads || []).forEach(function(t){ if (t && t.key === "d:" + o) t.fav = !!on; });
       W.jput(BASE + "/fav/" + me() + "/" + o + ".json", on ? 1 : null).catch(function(){});
       W.renderList(); setTimeout(P.refresh, 60);
       W.toast(on ? "اتضافت للمفضلة ⭐" : "اتشالت من المفضلة");
