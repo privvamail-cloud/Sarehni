@@ -3399,8 +3399,28 @@
     };
   });
   $("fabCall").onclick = function(){
-    if (!ST.threads.length){ toast("مفيش حد تكلمه لسه"); return; }
-    setTab("msgs"); toast("افتح محادثة ودوس أيقونة التليفون");
+    /* the green call button used to switch to the chats tab and tell you to find a
+       phone icon yourself. It now asks who to call and starts the call. */
+    var people = [];
+    (ST.threads || []).forEach(function(t){ if (t.dm && t.other) people.push({ u: t.other, n: t.name || displayName(t.other) }); });
+    Object.keys(ST.contacts || {}).forEach(function(u){
+      if (!people.some(function(p){ return p.u === u; })) people.push({ u: u, n: (ST.contacts[u] && ST.contacts[u].name) || displayName(u) });
+    });
+    if (!people.length){ toast("مفيش حد تكلمه لسه — ابدأ محادثة الأول"); return; }
+    $("msgSheetT").textContent = "اتصل بمين؟";
+    $("msgSheetBody").innerHTML = '<div style="max-height:56vh;overflow:auto">' + people.slice(0, 60).map(function(p){
+      return '<button class="sbtn" data-callto="' + esc(p.u) + '">' + esc(p.n || p.u) +
+        ' <span style="color:var(--dim);font-size:12px">@' + esc(p.u) + '</span></button>';
+    }).join("") + '</div>';
+    openSheet("msgSheet");
+    [].slice.call($("msgSheetBody").querySelectorAll("[data-callto]")).forEach(function(b){
+      b.onclick = function(){
+        var u = b.getAttribute("data-callto");
+        closeSheets();
+        openDM(u);
+        setTimeout(function(){ if ($("chCall")) $("chCall").click(); }, 450);
+      };
+    });
   };
   $("callsSearch").onclick = function(){ openInfo("بحث في المكالمات","البحث في المكالمات لسه مش مضاف."); };
   $("callsMenu").onclick = function(){ openSheet("menuSheet"); };
