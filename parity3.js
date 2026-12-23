@@ -150,12 +150,21 @@
       '</div><div class="wgroup">' + row("مسح الكاش", "بيمسح الملفات المؤقتة بس — الرسايل مش هتتمسح", 'id="pClearCache" style="cursor:pointer"') + '</div>';
     overlay("التخزين والبيانات", h);
     document.getElementById("pClearCache").onclick = function(){
+      /* this used to re-write the theme value and call it a day, so the numbers never
+         moved. It now drops the real cache keys and keeps the session, the theme and
+         the read marks. */
+      var gone = 0;
       try {
-        var keep = {};
-        ["wasi_theme"].forEach(function(k){ var v = localStorage.getItem(k); if (v) keep[k] = v; });
-        Object.keys(keep).forEach(function(k){ localStorage.setItem(k, keep[k]); });
+        var keep = /^(sarehni\.idt|sarehni\.rt|wasi_theme|wasi\.stseen\.|wasi_2fa_)/;
+        var kill = [];
+        for (var i = 0; i < localStorage.length; i++){
+          var k = localStorage.key(i);
+          if (!k || keep.test(k)) continue;
+          kill.push(k);
+        }
+        kill.forEach(function(k){ try { localStorage.removeItem(k); gone++; } catch(e){} });
       } catch(e){}
-      W.toast("اتمسح الكاش");
+      W.toast(gone ? "اتمسح الكاش" : "مفيش كاش يتمسح");
       P.openStorage();
     };
   };
