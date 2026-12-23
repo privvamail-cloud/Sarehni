@@ -91,7 +91,7 @@
     plans: {}, broadcasts: {}, secEvents: {},
     meta: null, stats: null, signals: [],
     route: "overview", online: true, lastLoad: 0,
-    ui: { userQ: "", userFilter: "all", reportFilter: "new", logQ: "", verifyQ: "", planEdit: null }
+    ui: { userQ: "", userHit: undefined, userMiss: "", userBusy: false, userFilter: "all", reportFilter: "new", logQ: "", verifyQ: "", planEdit: null }
   };
 
   /* ---------------- net ---------------- */
@@ -785,28 +785,96 @@
   }
   W.userList = userList; W.userTable = userTable;
 
+  /* ==================== users: search first ====================
+     The spec (Dec 21, section عاشرًا) says the section must not dump the
+     whole directory on entry: "لا تعرض قائمة ضخمة بكل المستخدمين بمجرد فتح
+     القسم؛ اجعل البحث هو نقطة البداية." So the screen opens on a username
+     box and reads exactly one account (/users/<name>) when you search. */
+  function lookupUser(raw) {
+    var u = String(raw == null ? "" : raw).trim().toLowerCase().replace(/^@+/, "");
+    S.ui.userQ = raw == null ? "" : String(raw);
+    S.ui.userHit = undefined; S.ui.userBusy = false; S.ui.userMiss = "";
+    if (!u) { W.route(); return; }
+    if (!/^[a-z0-9_]{2,20}$/.test(u)) {
+      S.ui.userHit = null;
+      S.ui.userMiss = "الاسم مش مظبوط — Username بحروف إنجليزي وأرقام و _ بس";
+      W.route(); return;
+    }
+    S.ui.userBusy = true;
+    W.route();
+    W.apiOr("/users/" + u, null).then(function (x) {
+      S.ui.userBusy = false;
+      if (x && !x.error) { S.users[u] = x; S.ui.userHit = { u: u, x: x }; }
+      else { S.ui.userHit = null; S.ui.userMiss = "مفيش حساب بالاسم «" + u + "»"; }
+      W.route();
+      var el = $("userQ");
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }).catch(function () {
+      S.ui.userBusy = false; S.ui.userHit = null;
+      S.ui.userMiss = "مش قادر أوصل لقاعدة البيانات دلوقتي";
+      W.route();
+    });
+  }
+  W.lookupUser = lookupUser;
+
+  function userCard(o) {
+    var x = o.x || {};
+    var rep = Object.keys(S.reports || {}).filter(function (id) { return (S.reports[id] || {}).target === o.u; });
+    var state = x.banned ? badge("موقوف", "bad")
+      : (x.suspendedUntil && x.suspendedUntil > Date.now() ? badge("تعليق مؤقت", "warn") : badge("نشط", "ok"));
+    return '<div class="card"><div class="hd">' +
+      '<div class="who">' + av(o.u, x.name) + '<div><div class="n">' + esc(x.name || o.u) + '</div><div class="u">@' + esc(o.u) + '</div></div></div>' +
+      '<div class="right">' + userBadges(o.u) + '</div></div>' +
+      '<div class="bd"><dl class="kv">' +
+      "<dt>تاريخ التسجيل</dt><dd>" + esc(W.dt(x.created)) + "</dd>" +
+      "<dt>آخر ظهور</dt><dd>" + esc(W.ago(x.lastSeen)) + "</dd>" +
+      "<dt>حالة الحساب</dt><dd>" + state + "</dd>" +
+      "<dt>التوثيق</dt><dd>" + (x.verified ? badge("موثّق", "ok") : badge("مش موثّق", "mute")) + "</dd>" +
+      "<dt>بلاغات عليه</dt><dd>" + num(rep.length) + "</dd>" +
+      "<dt>العقوبات</dt><dd>" + punishCount(o.u) + "</dd>" +
+      "</dl>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      actBtn("user.open", o.u, "إدارة الحساب", "") +
+      (W.can("ban") ? (x.banned ? actBtn("user.unban", o.u, "رفع الإيقاف", "") : actBtn("user.ban", o.u, "إيقاف الحساب", "danger")) : "") +
+      (W.can("verify") ? actBtn("user.verify", o.u, x.verified ? "شيل التوثيق" : "توثيق", "") : "") +
+      "</div>" +
+      '<div class="dim" style="font-size:11.5px;line-height:1.7;margin-top:10px">الخطة والتعليق المؤقت والملاحظة الإدارية جوه «إدارة الحساب».</div>' +
+      "</div></div>";
+  }
+
   W.setScreen("users", function () {
-    var rows = userList();
-    var f = S.ui.userFilter;
-    var tab = function (k, l) { return '<button data-act="user.filter" data-id="' + k + '" class="' + (f === k ? "on" : "") + '">' + l + "</button>"; };
-    return '<div class="pagehead"><div><h1>المستخدمون</h1><p>' + num(Object.keys(S.users).length) + " حساب · " + num(rows.length) + " معروض</p></div>" +
+    var q = S.ui.userQ || "", hit = S.ui.userHit, body;
+    if (S.ui.userBusy) {
+      body = '<div class="skeleton">بيدور على الحساب…</div>';
+    } else if (hit === undefined) {
+      body = '<div class="card"><div class="bd">' +
+        '<div class="empty" style="padding:26px 10px"><div class="ic">🔍</div>' +
+        "اكتب Username في خانة البحث فوق.<br>" +
+        '<span class="dim" style="font-size:12.5px">القسم مش بيعرض كل الحسابات — بتدوّر على الحساب اللي محتاجه، وبيظهر بكل إجراءاته.</span></div>' +
+        "</div></div>";
+    } else if (hit === null) {
+      body = '<div class="card"><div class="bd"><div class="empty">' + esc(S.ui.userMiss || "مفيش نتايج") + "</div></div></div>";
+    } else {
+      body = userCard(hit);
+    }
+    return '<div class="pagehead"><div><h1>المستخدمون</h1><p>البحث بالـ Username هو نقطة البداية.</p></div>' +
       '<div class="right"><div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4" stroke-linecap="round"/></svg>' +
-      '<input type="search" id="userQ" placeholder="اسم المستخدم أو الاسم" value="' + esc(S.ui.userQ) + '" /></div>' +
-      actBtn("users.reload", "", "تحديث") + "</div></div>" + denyNote() +
-      '<div class="card"><div class="hd"><div class="tabs">' + tab("all", "الكل") + tab("today", "نشطين النهاردة") + tab("new", "جداد") + tab("banned", "موقوفين") + tab("verified", "موثّقين") + "</div></div>" +
-      '<div id="userTableHost">' + userTable(rows) + "</div></div>";
+      '<input type="search" id="userQ" placeholder="اسم المستخدم (Username)" value="' + esc(q) + '" /></div>' +
+      actBtn("user.search", "", "بحث") + "</div></div>" + denyNote() + body;
   });
   W.setScreen("_users", function () {
     var el = $("userQ");
-    if (el) {
-      el.addEventListener("input", function () {
-        S.ui.userQ = el.value;
-        var host = $("userTableHost");
-        if (host) host.innerHTML = userTable(userList());
-        el.focus();
-        el.setSelectionRange(el.value.length, el.value.length);
-      });
-    }
+    if (!el) return;
+    var t = null;
+    el.addEventListener("input", function () {
+      S.ui.userQ = el.value;
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { lookupUser(el.value); }, 450);
+    });
+    el.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); if (t) clearTimeout(t); lookupUser(el.value); }
+    });
+    el.focus();
   });
 
   /* ==================== user drawer ==================== */
@@ -1160,6 +1228,7 @@
     "nav.users": function () { location.hash = "#users"; },
     "nav.reports": function () { location.hash = "#reports"; },
     "user.open": function (id) { W.openUser(id); },
+    "user.search": function () { W.lookupUser(S.ui.userQ); },
     "users.reload": function () { W.refresh(); },
     "security.reload": function () { W.refresh(); },
     "broadcast.reload": function () { W.refresh(); },
