@@ -111,6 +111,13 @@
   };
 
   /* ---------- two-step enforcement at sign-in ---------- */
+  function authClearLocal(){
+    try {
+      localStorage.removeItem("sarehni.idt"); localStorage.removeItem("sarehni.rt");
+      localStorage.removeItem("sarehni.token");
+      if (W.ST){ W.ST.idToken = null; W.ST.uid = null; }
+    } catch(e){}
+  }
   function tsKey(u){ return "wasi_2fa_" + u; }
   P.twoStepNeeded = function(user, rec){
     var ts = rec && rec.twoStep;
@@ -121,10 +128,11 @@
   };
   P.askTwoStep = function(user, rec, done){
     var h = '<div style="padding:4px 16px 16px">' +
-      '<div style="font-size:14px;line-height:1.8;margin-bottom:10px">الحساب ده عليه تحقق بخطوتين. اكتب رمز الـ٦ أرقام.</div>' +
-      '<input id="tsGatePin" inputmode="numeric" maxlength="6" placeholder="••••••" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #d7dde3;text-align:center;letter-spacing:8px;font-size:22px" />' +
+      '<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px">الحساب ده عليه تحقق بخطوتين. اكتب رمز الـ٦ أرقام اللي اخترته، وهيتفتح على الجهاز ده من غير ما يسألك تاني.</div>' +
+      '<input id="tsGatePin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #d7dde3;text-align:center;letter-spacing:8px;font-size:22px" />' +
       '<div id="tsGateErr" style="color:#e53935;font-size:12.5px;margin-top:8px;min-height:16px"></div>' +
-      '<button class="sbtn" id="tsGateGo" style="margin-top:8px">تأكيد</button></div>';
+      '<button id="tsGateGo" style="margin-top:10px;width:100%;border:0;border-radius:12px;background:#1DAA61;color:#fff;font:inherit;font-weight:600;padding:13px;cursor:pointer">تأكيد</button>' +
+      '<button id="tsGateCancel" style="margin-top:8px;width:100%;border:0;background:none;color:#667781;font:inherit;padding:10px;cursor:pointer">رجوع</button></div>';
     overlay("التحقق بخطوتين", h);
     var tries = 0;
     var go = function(){
@@ -143,9 +151,16 @@
       });
     };
     var b = document.getElementById("tsGateGo"); if (b) b.onclick = go;
+    var cancel = document.getElementById("tsGateCancel");
+    if (cancel) cancel.onclick = function(){
+      closeOverlay();
+      try { authClearLocal(); } catch(e){}
+    };
     var inp2 = document.getElementById("tsGatePin");
     if (inp2){
       inp2.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); go(); } });
+      /* six digits typed is the whole answer: no need to reach for the button */
+      inp2.addEventListener("input", function(){ if ((inp2.value || "").length === 6) go(); });
       setTimeout(function(){ try { inp2.focus(); } catch(e){} }, 120);
     }
   };
