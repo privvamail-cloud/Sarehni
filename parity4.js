@@ -117,17 +117,26 @@
   }).observe(ib, {childList:true});
 
   /* ---------- render a group thread ---------- */
+  /* one read per group: a group whose node is gone or refused used to re-enter this
+     branch for ever (the loading flag was cleared before the retry), which left the
+     chat spinning and fired a request every round trip */
+  var gTried = {};
   P.renderGroup = function(t){
     var box = document.getElementById("chMsgs"); if (!box) return;
     var g = P.groups[t.gid] || {};
-    if (!g.msgs && !P.gLoading){
+    if (!g.msgs && !gTried[t.gid] && !P.gLoading){
+      gTried[t.gid] = 1;
       P.gLoading = true;
       W.jget(gurl(t.gid)).catch(function(){ return null; }).then(function(v){
         P.gLoading = false;
-        if (v){ P.groups[t.gid] = v; t.msgs = msgsOf(t.gid); }
+        if (v){ P.groups[t.gid] = v; t.msgs = msgsOf(t.gid); delete gTried[t.gid]; }
         P.renderGroup(t);
       });
       box.innerHTML = '<div class="spin" style="color:#54656f">بنجيب الرسايل…</div>';
+      return;
+    }
+    if (!P.groups[t.gid] || !P.groups[t.gid].msgs){
+      box.innerHTML = '<div class="chipday" style="background:#e9edef;color:#54656f">مش قادر أجيب رسايل المجموعة دي دلوقتي — ارجع وجرب تاني</div>';
       return;
     }
     t.msgs = msgsOf(t.gid);
