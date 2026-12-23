@@ -586,10 +586,10 @@
       <button class="hbtn" id="updLock" aria-label="خصوصية الحالة" style="width:36px;height:36px;color:var(--dim)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke-linecap="round"/></svg></button>
     </div>
     <div class="uprow" id="updMine">
-      <div class="upav" id="updMineRing"><div class="av" id="updAv" style="width:56px;height:56px;font-size:20px">؟</div><span class="plus">+</span></div>
+      <div class="upav"><div class="av" id="updAv" style="width:56px;height:56px;font-size:20px">؟</div><span class="plus">+</span></div>
       <div style="flex:1;min-width:0">
-        <div id="updMineT" style="font-size:16.5px;font-weight:600;color:var(--txt)">إضافة حالة</div>
-        <div id="updMineS" style="font-size:13px;color:var(--dim);margin-top:3px">اكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة</div>
+        <div style="font-size:16.5px;font-weight:600;color:var(--txt)">إضافة حالة</div>
+        <div style="font-size:13px;color:var(--dim);margin-top:3px">اكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة</div>
       </div>
     </div>
     <div class="sect" style="padding-top:14px">الحالات الحديثة</div>
@@ -1853,22 +1853,14 @@
   }
   function bubbleOut(r, parentId, tick){
     var tstate = tick || "read";
-    /* a message on its way shows a clock, a message that did not go shows a warning
-       with a way to send it again — it never sits in limbo */
     var tmark = tstate === "sent" ? "✓" : "✓✓";
-    if (tstate === "pending") tmark = "🕐";
-    if (tstate === "failed") tmark = "⚠";
     var tcls = tstate === "read" ? "tick" : "tick off";
-    if (tstate === "pending") tcls = "tick off pend";
-    if (tstate === "failed") tcls = "tick off fail";
     var q = r.reply ? '<div class="qrep"><b>' + esc(r.reply.name || "") + '</b><span>' + esc(r.reply.text || "") + '</span></div>' : '';
     var media = r.img ? '<img class="mimg" src="' + r.img + '" />' : (r.audio ? '<audio controls preload="none" src="' + r.audio + '"></audio>' : "");
     var react = r.react ? '<span class="ract">' + esc(r.react) + '</span>' : '';
     return '<div class="msg out' + (r.react ? " hasreact" : "") + '%TAIL%" data-msg="' + esc(parentId || "") + '" data-reply="' + esc(r.id || "") + '">' + q + media +
       (r.text ? esc(r.text) : "") +
-      '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span>' +
-      (tstate === "failed" ? '<span class="mretry" data-retry="' + esc(r.id || "") + '" style="margin-inline-start:6px;color:#e57;cursor:pointer;font-weight:600">إعادة</span>' : '') +
-      '</div>' + react + '</div>';
+      '<div class="mt"><span class="' + tcls + '">' + tmark + '</span><span>' + clockOf(r.ts) + '</span></div>' + react + '</div>';
   }
 
   /* a render that throws must never leave the chat screen blank or the list spinning:
@@ -1962,65 +1954,31 @@
     cdTimer = setInterval(tick, 300);
   }
 
-  /* one send path for a direct chat, used by the send button and by retry.
-     The message shows up immediately with a clock, and it always ends in one of two
-     states: it goes, or it says it did not and offers to try again. A stalled radio
-     used to leave the button disabled and nothing on screen for ever. */
-  var SEND_TIMEOUT = 15000;
-  function sendDMText(t, txt, reply){
-    if (!t || !t.dm || !ST.user || !txt) return;
-    var ts = Date.now();
-    var localId = "loc" + ts.toString(36) + Math.random().toString(36).slice(2, 6);
-    var local = {id: localId, from: ST.user, text: txt, ts: ts, pending: true};
-    if (reply) local.reply = reply;
-    t.msgs = t.msgs || [];
-    t.msgs.push(local);
-    t.lastTs = ts;
-    var pairKey = pairOf(ST.user, t.other);
-    ST.outbox = ST.outbox || {};
-    (ST.outbox[pairKey] = ST.outbox[pairKey] || []).push(local);
-    renderChat();
-    renderList();
-    var settled = false, timer = null;
-    var settle = function(ok){
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      var i = -1;
-      (t.msgs || []).forEach(function(m, k){ if (m.id === localId) i = k; });
-      if (ok){
-        if (i > -1) t.msgs.splice(i, 1);
-        var ob = (ST.outbox && ST.outbox[pairKey]) || [];
-        ST.outbox[pairKey] = ob.filter(function(m){ return m.id !== localId; });
-        return refreshDM(t).then(function(){ renderChat(); renderList(); }).catch(function(){ renderChat(); });
-      }
-      if (i > -1){ t.msgs[i].pending = false; t.msgs[i].failed = true; }
-      renderChat();
-      showNotice("الرسالة دي مبعتتش — دوس إعادة");
-    };
-    timer = setTimeout(function(){ settle(false); }, SEND_TIMEOUT);
-    var payload = {from: ST.user, text: txt, ts: ts};
-    if (reply) payload.reply = reply;
-    jpost(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json", payload).then(function(){
-      jput(BASE + "/dmIndex/" + ST.user + "/" + t.other + ".json", true).catch(function(){});
-      jput(BASE + "/dmIndex/" + t.other + "/" + ST.user + ".json", true).catch(function(){});
-      settle(true);
-    }).catch(function(){ settle(false); });
-  }
-
   function sendReply(){
     var t = ST.thread;
     if (!t || !ST.user) return;
     if (t.group && window.__P && window.__P.sendGroup) return window.__P.sendGroup(t);
     var txt = $("chInput").value.trim();
     if (!txt) return;
-    if (t.dm){
-      sendDMText(t, txt, ST.reply);
+    $("chSend").disabled = true;
+    var done = function(){
       $("chSend").disabled = false;
       $("chInput").value = "";
       autoGrow($("chInput"));
       updateSendBtn();
       clearReply();
+      renderChat();
+      renderList();
+    };
+    var fail = function(){ $("chSend").disabled = false; showNotice("مبعتش، اتأكد من النت"); };
+    if (t.dm){
+      var payload = {from:ST.user, text:txt, ts:Date.now()};
+      if (ST.reply) payload.reply = ST.reply;
+      jpost(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json", payload).then(function(){
+        jput(BASE + "/dmIndex/" + ST.user + "/" + t.other + ".json", true).catch(function(){});
+        jput(BASE + "/dmIndex/" + t.other + "/" + ST.user + ".json", true).catch(function(){});
+        return refreshDM(t);
+      }).then(done).catch(fail);
       return;
     }
     $("chSend").disabled = false;
@@ -2679,25 +2637,15 @@
     var el = $("updList"); if (!el) return;
     el.innerHTML = '<div class="spin" style="color:var(--dim)">بنجيب الحالات…</div>';
     /* the whole /status node is not readable by rule — a status is readable one person at a time,
-       so read the people you actually know about: contacts, recent chats, and yourself.
-       The direct-chat index is read directly here too: when the chat list is having a bad day
-       it is still the list of people he talks to, and statuses must not depend on the list. */
+       so read the people you actually know about: contacts, recent chats, and yourself */
     var who = [];
-    function addWho(u){ if (u && u !== ST.user && who.indexOf(u) < 0) who.push(u); }
-    Object.keys(ST.contacts || {}).forEach(addWho);
-    (ST.threads || []).forEach(function(t){ if (t.other) addWho(t.other); });
-    var peopleReady = (ST.dmPeople && ST.dmPeople.length) ? Promise.resolve() :
-      jget(BASE + "/dmIndex/" + ST.user + ".json").catch(function(){ return {}; }).then(function(v){
-        if (v && !v.error) ST.dmPeople = Object.keys(v).filter(function(u){ return u && u !== ST.user; });
-      });
-    peopleReady.then(function(){
-      (ST.dmPeople || []).forEach(addWho);
-      if (ST.user && who.indexOf(ST.user) < 0) who.push(ST.user);
-      who = who.slice(0, 80);
-      return Promise.all(who.map(function(u){
-        return jget(BASE + "/status/" + u + ".json").then(function(v){ return {u:u, v:v}; }).catch(function(){ return {u:u, v:null}; });
-      }));
-    }).then(function(list){
+    Object.keys(ST.contacts || {}).forEach(function(u){ if (who.indexOf(u) < 0) who.push(u); });
+    (ST.threads || []).forEach(function(t){ if (t.other && who.indexOf(t.other) < 0) who.push(t.other); });
+    if (ST.user && who.indexOf(ST.user) < 0) who.push(ST.user);
+    who = who.slice(0, 80);
+    Promise.all(who.map(function(u){
+      return jget(BASE + "/status/" + u + ".json").then(function(v){ return {u:u, v:v}; }).catch(function(){ return {u:u, v:null}; });
+    })).then(function(list){
       var now = Date.now(), arr = [];
       list.forEach(function(x){
         var box = x.v;
@@ -2709,56 +2657,43 @@
       });
       arr.sort(function(a,b){ return b.ts - a.ts; });
       ST.statuses = arr;
-      /* own statuses stay in their own row at the top, like WhatsApp; the list below is other people */
+      /* one row per person, newest first, own row on top — like WhatsApp */
       var byUser = {}, order = [];
       arr.forEach(function(st){
         if (!byUser[st.user]){ byUser[st.user] = []; order.push(st.user); }
         byUser[st.user].push(st);
       });
+      order.sort(function(a,b){
+        if (a === ST.user) return -1;
+        if (b === ST.user) return 1;
+        return (byUser[b][0].ts || 0) - (byUser[a][0].ts || 0);
+      });
       ST.statusByUser = byUser;
-      var mine = byUser[ST.user] || [];
-      ST.mineStatuses = mine;
-      var omT = $("updMineT"), omS = $("updMineS"), omRow = $("updMine"), omAv = $("updMineRing");
-      if (omT) omT.textContent = mine.length ? "حالتي" : "إضافة حالة";
-      if (omS) omS.textContent = mine.length
-        ? ((mine.length > 1 ? mine.length + " حالات · " : "") + ago(mine[0].ts))
-        : "اكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة";
-      if (omAv) omAv.style.borderColor = mine.length ? "#1DAA61" : "";
-      if (omRow) omRow.classList.toggle("hasst", !!mine.length);
-      order = order.filter(function(u){ return u !== ST.user; });
-      order.sort(function(a,b){ return (byUser[b][0].ts || 0) - (byUser[a][0].ts || 0); });
-      if (!order.length){
-        el.innerHTML = '<div style="padding:10px 16px 30px;color:var(--dim);font-size:13.5px;line-height:1.9">' +
-          (mine.length ? "مفيش حالات جديدة من الناس اللي بتكلمهم." : 'لسه محدش نزّل حالة.<br>دوس "إضافة حالة" واكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة.') + '</div>';
+      if (!arr.length){
+        el.innerHTML = '<div style="padding:10px 16px 30px;color:var(--dim);font-size:13.5px;line-height:1.9">لسه محدش نزّل حالة.<br>دوس "إضافة حالة" واكتب حاجة أو صوّر — بتختفي بعد ٢٤ ساعة.</div>';
       } else {
         var seen = {};
         try { seen = JSON.parse(localStorage.getItem("wasi.stseen." + ST.user) || "{}"); } catch(e){ seen = {}; }
-        var LIMIT = 4;
-        var shown = ST.updAll ? order : order.slice(0, LIMIT);
         var h = "";
-        shown.forEach(function(u){
+        order.forEach(function(u){
           var list = byUser[u] || []; if (!list.length) return;
           var newest = list[0];
+          var mine = (u === ST.user);
           var unseen = list.some(function(x){ return !seen[x.id]; });
+          var nm = mine ? "حالتي" : (newest.name || u);
           h += '<div class="uprow" data-stuser="' + esc(u) + '"><div class="ring"' + (unseen ? '' : ' style="background:#8696a0"') + '>' +
             '<div class="av" data-stav="' + esc(u) + '"></div></div>' +
-            '<div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:600;color:var(--txt)">' + esc(newest.name || u) + '</div>' +
+            '<div style="flex:1;min-width:0"><div style="font-size:16.5px;font-weight:600;color:var(--txt)">' + esc(nm) + '</div>' +
             '<div style="font-size:13px;color:var(--dim);margin-top:3px">' +
             (list.length > 1 ? list.length + " حالات · " : "") + esc(ago(newest.ts)) + '</div></div></div>';
         });
-        if (!ST.updAll && order.length > LIMIT){
-          h += '<div class="uprow" id="updMore" style="justify-content:center;cursor:pointer">' +
-            '<div style="font-size:14.5px;color:#1DAA61;font-weight:600">عرض ' + (order.length - LIMIT) + ' عناصر أخرى</div></div>';
-        }
         el.innerHTML = h;
-        var more = $("updMore");
-        if (more) more.onclick = function(){ ST.updAll = true; paintUpdates(); };
         Array.prototype.forEach.call(el.querySelectorAll("[data-stav]"), function(d){
           var u = d.getAttribute("data-stav"), list = byUser[u] || [];
           paintAvatar(d, {name:(list[0] && list[0].name) || u}, u);
         });
       }
-      var dot = $("updDot"); if (dot) dot.classList.toggle("hide", !order.length);
+      var dot = $("updDot"); if (dot) dot.classList.toggle("hide", !arr.length);
     }).catch(function(){
       el.innerHTML = '<div style="padding:10px 16px 30px;color:var(--dim);font-size:13.5px">مش قادر أجيب الحالات</div>';
     });
@@ -3429,13 +3364,7 @@
     toast("الكاش اتمسح ✅");
   };
 
-  $("updMine").onclick = function(){
-    /* his own row opens his own status, like WhatsApp; with nothing posted it starts one */
-    if (ST.mineStatuses && ST.mineStatuses.length && window.__P && window.__P.openStatusViewer){
-      window.__P.openStatusViewer(ST.mineStatuses, 0, true); return;
-    }
-    $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet");
-  };
+  $("updMine").onclick = function(){ $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet"); };
   $("updText").onclick = function(){ $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet"); };
   $("updCam").onclick = function(){ $("stFile").click(); };
   $("updLock").onclick = function(){ openInfo("خصوصية الحالة","الحالة بتظهر لكل اللي عندهم اسم المستخدم بتاعك، وبتختفي بعد ٢٤ ساعة."); };
@@ -3590,20 +3519,12 @@
     });
   }
   function refreshDM(t){
-    var pair = pairOf(ST.user, t.other);
-    return jget(BASE + "/dm/" + pair + ".json").then(function(v){
+    return jget(BASE + "/dm/" + pairOf(ST.user, t.other) + ".json").then(function(v){
       v = v || {};
       var msgs = Object.keys(v).map(function(k){ var m = v[k] || {}; m.id = k; return m; });
       msgs.sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-      /* a message still on its way (or one that failed) is not on the server yet, so a
-         background refresh must not wipe it off the screen: put it back after the server copy */
-      var have = {};
-      msgs.forEach(function(m){ have[m.ts] = 1; });
-      var out = (ST.outbox && ST.outbox[pair]) || [];
-      out = out.filter(function(m){ return !have[m.ts]; });
-      if (ST.outbox) ST.outbox[pair] = out;
-      t.msgs = msgs.concat(out).sort(function(a, b){ return (a.ts || 0) - (b.ts || 0); });
-      t.lastTs = t.msgs.length ? t.msgs[t.msgs.length - 1].ts : 0;
+      t.msgs = msgs;
+      t.lastTs = msgs.length ? msgs[msgs.length - 1].ts : 0;
     }).catch(function(){});
   }
   var SYS_TTL = 10 * 60 * 1000; /* the "met in an anonymous chat" line lives 10 minutes, then it is gone */
@@ -3625,8 +3546,7 @@
       }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
-      var tstate = m.pending ? "pending" : (m.failed ? "failed"
-        : ((t.readAt && m.ts && t.readAt >= m.ts && myPriv().receipts) ? "read" : (t.otherOnline ? "deliv" : "sent")));
+      var tstate = (t.readAt && m.ts && t.readAt >= m.ts && myPriv().receipts) ? "read" : (t.otherOnline ? "deliv" : "sent");
       var html = mine ? bubbleOut(m, m.id, tstate) : bubbleIn(m);
       h += html.replace("%TAIL%", prevSide === side ? "" : " tail");
       prevSide = side;
@@ -3635,20 +3555,6 @@
     box.innerHTML = h;
     box.scrollTop = box.scrollHeight;
     paintRxBadges();
-    Array.prototype.forEach.call(box.querySelectorAll("[data-retry]"), function(el){
-      el.onclick = function(ev){
-        ev.stopPropagation();
-        var id = el.getAttribute("data-retry");
-        var i = -1;
-        (t.msgs || []).forEach(function(m, k){ if (m.id === id) i = k; });
-        if (i < 0) return;
-        var m = t.msgs[i];
-        t.msgs.splice(i, 1);
-        var pk = pairOf(ST.user, t.other);
-        if (ST.outbox && ST.outbox[pk]) ST.outbox[pk] = ST.outbox[pk].filter(function(x){ return x.id !== m.id; });
-        sendDMText(t, m.text || "", m.reply || null);
-      };
-    });
   }
   function openDM(other){
     if (!ST.user || !other) return;
@@ -3673,7 +3579,6 @@
       ST.favs = favs || {};
       ST.cleared = {};
       var others = Object.keys(idx).filter(function(o){ return o && o !== me && !blocks[o]; });
-      ST.dmPeople = Object.keys(idx).filter(function(o){ return o && o !== me; });
       if (!others.length) return done([]);
       return Promise.all(others.map(function(o){
         var pair = pairOf(me, o);
