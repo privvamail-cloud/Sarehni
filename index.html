@@ -1655,7 +1655,7 @@
       return;
     }
     var h = "";
-    if (ST.official && ST.official.length){
+    if (ST.official && ST.official.length && chip === "all"){
       var lastOff = ST.official[ST.official.length - 1] || {};
       h += '<div class="crow" id="rowOfficial"><div class="av" style="background:#1DAA61;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">W</div>' +
         '<div class="mid"><div class="nm">WASI Administration' + vb("__official") + '</div>' +
