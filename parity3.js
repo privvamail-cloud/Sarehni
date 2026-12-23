@@ -215,12 +215,18 @@
     return {threads:threads, people:people, msgs:msgs.slice(0, 12)};
   }
   var ib = document.getElementById("ibList");
+  var searchSig = "";
   if (ib) new MutationObserver(function(){
     var inp = document.getElementById("qSearch");
     var q = inp ? inp.value : "";
-    if (W.norm(q).length < 2) return;
+    if (W.norm(q).length < 2){ searchSig = ""; return; }
     var r = searchAll(q);
     if (!r.msgs.length) return;
+    /* appending the results mutates this same list, so without this guard the observer
+       keeps retriggering itself and the page locks up the moment a search matches a message */
+    var sig = W.norm(q) + "|" + r.msgs.map(function(x){ return (x.m && (x.m.id || x.m.ts)) || ""; }).join(",");
+    if (sig === searchSig) return;
+    searchSig = sig;
     var box = ib;
     var sec = box.querySelector(".psearchres");
     if (sec) sec.parentNode.removeChild(sec);
