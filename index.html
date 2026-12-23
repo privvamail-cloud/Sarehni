@@ -687,7 +687,7 @@
       <div class="wrow" id="setPrivacy"><div class="txt"><div class="t">الخصوصية</div><div class="s">الحسابات المحظورة، الرسائل ذاتية الاختفاء</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.4"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10" stroke-linecap="round"/></svg></div></div>
       <div class="wrow" id="setLists"><div class="txt"><div class="t">القوائم</div><div class="s">إدارة الأشخاص والمجموعات</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><circle cx="8.4" cy="11" r="1.9"/><path d="M5.4 16.4c.5-1.6 1.7-2.4 3-2.4s2.5.8 3 2.4M14 9.5h4M14 13h4" stroke-linecap="round"/></svg></div></div>
       <div class="wrow" id="setChats"><div class="txt"><div class="t">الدردشات</div><div class="s">سجل الدردشة، نسخة احتياطية</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H9l-5 4V6.5Z" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke-linecap="round"/></svg></div></div>
-      <div class="wrow" id="rowTheme"><div class="txt"><div class="t">الشكل</div><div class="s">سمة الدردشة، أيقونة التطبيق، سمة التطبيق</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.7-1.2-2.8 0-.9.7-1.6 1.7-1.6h1.6a4.4 4.4 0 0 0 4.4-4.4c0-3.6-3.8-6.4-8.5-6.4Z"/><circle cx="8" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="7.2" cy="13" r="1.2" fill="currentColor" stroke="none"/></svg></div></div>
+      <div class="wrow" id="rowTheme"><div class="txt"><div class="t">الشكل</div><div class="s">سمة التطبيق وألوانه</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.7-1.2-2.8 0-.9.7-1.6 1.7-1.6h1.6a4.4 4.4 0 0 0 4.4-4.4c0-3.6-3.8-6.4-8.5-6.4Z"/><circle cx="8" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.2" r="1.2" fill="currentColor" stroke="none"/><circle cx="7.2" cy="13" r="1.2" fill="currentColor" stroke="none"/></svg></div></div>
       <div class="wrow" id="setBroadcast"><div class="txt"><div class="t">رسائل جماعية</div><div class="s">إدارة القوائم وإرسال الرسائل الجماعية</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9.5h3.5L15 5v14l-7.5-4.5H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z" stroke-linejoin="round"/><path d="M18 9.5c1.4 1.6 1.4 3.4 0 5" stroke-linecap="round"/></svg></div></div>
       <div class="wrow" id="setEvents"><div class="txt"><div class="t">المناسبات</div><div class="s">عرض المناسبات وإدارتها</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3.5V7M16 3.5V7M3.5 10h17" stroke-linecap="round"/><circle cx="8.5" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg></div></div>
       <div class="wrow" id="setNotifs"><div class="txt"><div class="t">الإشعارات</div><div class="s">نغمات الرسالة والمجموعة والمكالمة</div></div><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3.6a5.6 5.6 0 0 0-5.6 5.6v3.2L4.8 16h14.4l-1.6-3.6V9.2A5.6 5.6 0 0 0 12 3.6Z" stroke-linejoin="round"/><path d="M10 18.6a2 2 0 0 0 4 0" stroke-linecap="round"/></svg></div></div>
@@ -1273,6 +1273,21 @@
     return (p && p.name) || u;
   }
   function isContact(u){ return !!(ST.contacts && ST.contacts[u]); }
+
+  /* privacy choices live on the account; every screen that shows someone else
+     reads them here instead of guessing */
+  function privOf(u){
+    var x = (ST.users && ST.users[u]) || {};
+    var p = x.privacy || {};
+    return {
+      lastSeen: p.lastSeen !== false,
+      photo: p.photo !== false,
+      about: p.about !== false,
+      receipts: p.receipts !== false,
+      groups: p.groups !== false
+    };
+  }
+  function myPriv(){ return privOf(ST.user); }
 
   function paintAvatar(el, u, fallback){
     if (!el) return;
@@ -3392,7 +3407,7 @@
       }
       var mine = (m.from === ST.user);
       var side = mine ? "out" : "in";
-      var tstate = (t.readAt && m.ts && t.readAt >= m.ts) ? "read" : (t.otherOnline ? "deliv" : "sent");
+      var tstate = (t.readAt && m.ts && t.readAt >= m.ts && myPriv().receipts) ? "read" : (t.otherOnline ? "deliv" : "sent");
       var html = mine ? bubbleOut(m, m.id, tstate) : bubbleIn(m);
       h += html.replace("%TAIL%", prevSide === side ? "" : " tail");
       prevSide = side;
@@ -3471,7 +3486,10 @@
 
   function markRead(t){
     if (!t || !t.dm || !ST.user) return;
-    jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+    var pv = myPriv();
+    if (pv.lastSeen) jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+    /* receipts off means the other side never gets a blue tick from this account */
+    if (!pv.receipts) return;
     var newest = 0;
     (t.msgs || []).forEach(function(m){ if (m.from !== ST.user && m.ts && m.ts > newest) newest = m.ts; });
     if (!newest) return;
@@ -3479,10 +3497,11 @@
   }
   setInterval(function(){
     if (document.hidden || !ST.user) return;
+    if (!myPriv().lastSeen) return;
     jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
   }, 30000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && ST.user) jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
+    if (!document.hidden && ST.user && myPriv().lastSeen) jput(BASE + "/users/" + ST.user + "/lastSeen.json", Date.now()).catch(function(){});
   });
   function pingTyping(){
     var t = ST.thread;
@@ -3540,7 +3559,9 @@
     if (!u) return;
     ST.ctUser = u;
     var p = (ST.users && ST.users[u]) || {};
-    paintAvatar($("ctAv"), p, u);
+    var pv = privOf(u);
+    /* hidden photo: the letter avatar, exactly like a person with no picture */
+    paintAvatar($("ctAv"), pv.photo ? p : {avatar:""}, u);
     $("ctName").innerHTML = esc(displayName(u)) + vb(u, true);
     $("ctUser").textContent = "@" + u;
     $("ctSaveTxt").textContent = isContact(u) ? "تعديل" : "حفظ";
@@ -3646,7 +3667,8 @@
     loadInbox:loadInbox, renderList:renderList, displayName:displayName, esc:esc, pairOf:pairOf,
     findThread:findThread, msgById:msgById, paintAvatar:paintAvatar, clockOf:clockOf, listTime:listTime,
     dayLabel:dayLabel, ago:ago, norm:norm, vb:vb, openContact:openContact, isContact:isContact,
-    findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex, secCode:showSecurityCode};
+    findPeople:findPeople, loadContacts:loadContacts, authReady:authReady, rndHex:rndHex, secCode:showSecurityCode,
+    privOf:privOf, myPriv:myPriv};
 
   /* ---------------- init ---------------- */
   (function init(){
@@ -3664,7 +3686,7 @@
 <script src="parity1.js?v=20261223c1"></script>
 <script src="parity2.js?v=20261222u6"></script>
 <script src="parity3.js?v=20261223d4"></script>
-<script src="parity4.js?v=20261223e3"></script>
+<script src="parity4.js?v=20261223e4"></script>
 <script src="parity5.js?v=20261221b"></script>
 <script src="parity6.js?v=20261223b5"></script>
 <script src="parity7.js?v=20261223b1"></script>
@@ -3672,7 +3694,7 @@
 <script src="parity9.js?v=20261222k"></script>
 <script src="parity10.js?v=20261222e"></script>
 <script src="parity11.js?v=20261222f2"></script>
-<script src="parity12.js?v=20261223k1"></script>
+<script src="parity12.js?v=20261223k2"></script>
 <script src="parity13.js?v=20261222q"></script>
 <script src="parity14.js?v=20261222r"></script>
 <script src="parity15.js?v=20261222s2"></script>
