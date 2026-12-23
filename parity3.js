@@ -225,7 +225,8 @@
     /* appending the results mutates this same list, so without this guard the observer
        keeps retriggering itself and the page locks up the moment a search matches a message */
     var sig = W.norm(q) + "|" + r.msgs.map(function(x){ return (x.m && (x.m.id || x.m.ts)) || ""; }).join(",");
-    if (sig === searchSig) return;
+    /* the list re-renders wipe our section, so repaint when it is gone even for the same query */
+    if (sig === searchSig && ib.querySelector(".psearchres")) return;
     searchSig = sig;
     var box = ib;
     var sec = box.querySelector(".psearchres");
