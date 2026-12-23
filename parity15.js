@@ -10,6 +10,9 @@
      problem at a bigger size: it sits in the bottom bar and does nothing. Hidden until
      communities are actually built; delete this line to bring the tab back. */
   var HIDE_TABS = ["tab_com"];
+  /* calls quick actions with nothing behind them: a dialpad cannot call phone numbers
+     from this app, and scheduled calls do not exist */
+  var HIDE_QK = ["sched", "pad"];
   /* controls that can be wired to something real */
   function wire(){
     var dev = $id("youDevices");
@@ -39,6 +42,10 @@
     }
   }
   function hide(){
+    HIDE_QK.forEach(function(k){
+      var b = document.querySelector('[data-qk="' + k + '"]');
+      if (b && b.style.display !== "none") b.style.display = "none";
+    });
     REMOVE.concat(HIDE_TABS).forEach(function(id){
       var el = $id(id);
       if (el && el.parentNode && el.style.display !== "none") el.style.display = "none";
