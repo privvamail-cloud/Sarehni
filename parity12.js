@@ -58,13 +58,15 @@
     /* force=true after a block or unblock: the button has to change to the other state */
     if (!force && old && old.getAttribute("data-u") === u) return;
     if (old) old.parentNode.removeChild(old);
-    var seen = p.lastSeen ? ("آخر ظهور " + String(W.ago(p.lastSeen)).replace(/^من /, "قبل ")) : "مش متاح";
+    /* their privacy choices decide what this screen may show */
+    var pv = W.privOf ? W.privOf(u) : { lastSeen: true, about: true, photo: true };
+    var seen = (pv.lastSeen && p.lastSeen) ? ("آخر ظهور " + String(W.ago(p.lastSeen)).replace(/^من /, "قبل ")) : "مش متاح";
     var box = document.createElement("div");
     box.id = "ctExtra"; box.setAttribute("data-u", u);
     box.style.cssText = "background:var(--panel);margin-top:8px;padding:12px 16px;box-shadow:0 1px 1px rgba(11,20,26,.06)";
     box.innerHTML =
       '<div style="font-size:12px;color:var(--dim);margin-bottom:2px">نبذة</div>' +
-      '<div style="font-size:15px;margin-bottom:10px">' + esc(p.about || "مفيش نبذة") + '</div>' +
+      '<div style="font-size:15px;margin-bottom:10px">' + esc((pv.about && p.about) || "مفيش نبذة") + '</div>' +
       '<div style="font-size:12px;color:var(--dim);margin-bottom:2px">آخر ظهور</div>' +
       '<div style="font-size:15px;margin-bottom:10px">' + esc(seen) + '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
