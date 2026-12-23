@@ -299,7 +299,7 @@
       var r = roleOf(g, u);
       var lbl = r === "owner" ? "المالك" : (r === "admin" ? "مشرف" : "عضو");
       var isBot = P.isBot && P.isBot(u);
-      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(0,0,0,.06)">' +
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid rgba(0,0,0,.06);flex-wrap:wrap">' +
         '<div style="flex:1;min-width:0"><div style="font-size:15px">' + esc(nameOf(u)) + (isBot ? ' <span style="font-size:11px;background:#1DAA61;color:#fff;border-radius:6px;padding:1px 5px">بوت</span>' : W.vb(u)) + '</div>' +
         '<div style="font-size:12px;color:var(--dim);direction:ltr;text-align:right">@' + esc(u) + ' · ' + lbl + '</div></div>' +
         (adm && r !== "owner" ? '<button class="sbtn" data-grole="' + esc(u) + '" style="width:auto;padding:5px 10px;font-size:12px">' + (r === "admin" ? "شيل الإشراف" : "خليه مشرف") + '</button>' : '') +
@@ -314,7 +314,9 @@
     }
     h += '<div style="margin-top:12px"><button class="sbtn danger" data-gleave="1">خروج من المجموعة</button></div>';
     document.getElementById("msgSheetT").textContent = "معلومات المجموعة";
-    document.getElementById("msgSheetBody").innerHTML = h;
+    /* the rows have no side padding of their own, so long names and the action buttons
+       ran off the right edge and were cut */
+    document.getElementById("msgSheetBody").innerHTML = '<div style="padding:0 14px 10px">' + h + '</div>';
     W.openSheet("msgSheet");
     P.infoGid = gid;
     bindInfo();
