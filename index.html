@@ -1195,6 +1195,9 @@
   }
 
   /* ---------------- sheets ---------------- */
+  /* kept for anything that still wants the list, but closing no longer depends on it:
+     a sheet added later (طلب التوثيق, for one) was never in the list and stayed open
+     on top of the screen after it had done its job */
   var SHEETS = ["menuSheet","newSheet","msgSheet","themeSheet","passSheet","infoSheet","aboutSheet","statusSheet","contactSheet"];
   function askConfirm(msg, onYes, danger){
     var w = document.createElement("div");
@@ -1214,7 +1217,7 @@
   }
   function closeSheets(){
     $("scrim").classList.add("hide");
-    SHEETS.forEach(function(x){ var el = $(x); if (el) el.classList.add("hide"); });
+    [].slice.call(document.querySelectorAll(".sheet")).forEach(function(el){ el.classList.add("hide"); });
   }
   $("scrim").onclick = closeSheets;
 
