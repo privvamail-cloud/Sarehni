@@ -226,28 +226,46 @@
     }
     if (b.getAttribute("data-pdel")){
       W.closeSheets();
-      W.askConfirm("تحذف الدردشة من قائمتك؟ الرسايل مش هتتمسح عند الطرف التاني.", function(){
-        W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", Date.now()).catch(function(){});
-        P.savePref(o, {del: Date.now()});
-        ST.threads = (ST.threads || []).filter(function(t){ return t.key !== "d:" + o; });
-        W.renderList(); setTimeout(P.refresh, 60);
-        W.toast("اتحذفت من قائمتك");
-      }, true);
+      W.askConfirm("تحذف الدردشة من قائمتك؟ الرسايل مش هتتمسح عند الطرف التاني.", function(){ P.deleteChat(o); }, true);
     }
   });
 
-  /* hide deleted chats even before prefs reload */
+  /* ---------- deleting a chat ----------
+     one implementation, used by both menus. A deleted chat stays hidden until a
+     message newer than the delete arrives — otherwise the refresh put the row
+     straight back and the button looked like it did nothing. */
+  function hideDeletedChats(){
+    var box = document.getElementById("ibList"); if (!box) return;
+    [].slice.call(box.querySelectorAll(".crow[data-thread]")).forEach(function(row){
+      var o = otherOf(row); if (!o) return;
+      var pr = P.prefs[o] || {};
+      if (!pr.del){ if (row.style.display === "none") row.style.display = ""; return; }
+      var t = null;
+      (ST.threads || []).forEach(function(x){ if (x && x.key === "d:" + o) t = x; });
+      var newest = (t && t.lastTs) || 0;
+      row.style.display = (newest > pr.del) ? "" : "none";
+    });
+  }
+  P.hideDeletedChats = hideDeletedChats;
+  P.deleteChat = function(o){
+    if (!o || !me()) return;
+    var now = Date.now();
+    W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", now).catch(function(){});
+    ST.cleared = ST.cleared || {}; ST.cleared[W.pairOf(me(), o)] = now;
+    P.savePref(o, {del: now});
+    ST.threads = (ST.threads || []).filter(function(t){ return t.key !== "d:" + o; });
+    if (ST.thread && ST.thread.other === o) ST.thread = null;
+    W.show("inbox"); W.renderList(); W.loadInbox();
+    hideDeletedChats(); setTimeout(hideDeletedChats, 250); setTimeout(hideDeletedChats, 900);
+    W.toast("اتحذفت من قائمتك");
+  };
+
   var origRefresh = P.refresh;
   P.refresh = function(){
-    var box = document.getElementById("ibList");
-    if (box){
-      [].slice.call(box.querySelectorAll(".crow[data-thread]")).forEach(function(row){
-        var o = otherOf(row); if (!o) return;
-        var pr = P.prefs[o] || {};
-        if (pr.del) row.style.display = "none";
-      });
-    }
-    origRefresh();
+    var r = origRefresh();
+    setTimeout(hideDeletedChats, 120);
+    setTimeout(hideDeletedChats, 600);
+    return r;
   };
 
   /* muted chats never buzz: suppress the title flash the app does */
