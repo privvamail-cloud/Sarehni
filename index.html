@@ -3207,7 +3207,44 @@
   $("rplyX").onclick = clearReply;
 
   $("setEdit").onclick = function(){ show("profile"); };
-  $("setSearch").onclick = function(){ openInfo("بحث في الإعدادات","البحث في الإعدادات لسه مش مضاف."); };
+  /* a real search: it filters the settings rows that are actually on the screen.
+     Rows the placeholder-hider already removed are left alone (they carry their own
+     display:none), so clearing the search never resurrects them. */
+  function setFilterClear(scr){
+    [].slice.call(scr.querySelectorAll("[data-qhide]")).forEach(function(el){
+      el.style.display = ""; el.removeAttribute("data-qhide");
+    });
+  }
+  $("setSearch").onclick = function(){
+    var scr = document.getElementById("settings"); if (!scr) return;
+    var bar = document.getElementById("setQBar");
+    if (bar){ setFilterClear(scr); bar.parentNode.removeChild(bar); return; }
+    bar = document.createElement("div");
+    bar.id = "setQBar";
+    bar.style.cssText = "padding:8px 12px";
+    bar.innerHTML = '<input id="setQ" type="search" placeholder="دوّر في الإعدادات" autocomplete="off" ' +
+      'style="width:100%;box-sizing:border-box;border:1px solid #d7dde3;border-radius:10px;padding:9px 12px;font:inherit" />';
+    var host = scr.querySelector(".scroll") || scr;
+    host.insertBefore(bar, host.firstChild);
+    var inp = document.getElementById("setQ");
+    inp.addEventListener("input", function(){
+      var q = inp.value.trim().toLowerCase();
+      setFilterClear(scr);
+      if (!q) return;
+      [].slice.call(scr.querySelectorAll(".wrow")).forEach(function(r){
+        if (r.style.display === "none" && !r.hasAttribute("data-qhide")) return;
+        if (r.textContent.toLowerCase().indexOf(q) > -1) return;
+        r.setAttribute("data-qhide", "1"); r.style.display = "none";
+      });
+      [].slice.call(scr.querySelectorAll(".wgroup")).forEach(function(g){
+        var rows = [].slice.call(g.querySelectorAll(".wrow"));
+        if (!rows.length) return;
+        var any = rows.some(function(r){ return r.style.display !== "none"; });
+        if (!any){ g.setAttribute("data-qhide", "1"); g.style.display = "none"; }
+      });
+    });
+    setTimeout(function(){ try { inp.focus(); } catch(e){} }, 80);
+  };
   $("setPrivacy").onclick = function(){ show("privacy"); paintAccount(); };
   $("setLists").onclick = function(){ infoFor("lists"); };
   $("setChats").onclick = function(){ infoFor("chats"); };
@@ -3273,7 +3310,32 @@
   $("updText").onclick = function(){ $("stText").value = ""; $("stErr").textContent = ""; openSheet("statusSheet"); };
   $("updCam").onclick = function(){ $("stFile").click(); };
   $("updLock").onclick = function(){ openInfo("خصوصية الحالة","الحالة بتظهر لكل اللي عندهم اسم المستخدم بتاعك، وبتختفي بعد ٢٤ ساعة."); };
-  $("updSearch").onclick = function(){ openInfo("بحث في الحالات","البحث في الحالات لسه مش مضاف."); };
+  $("updSearch").onclick = function(){
+    var scr = document.getElementById("updates"); if (!scr) return;
+    var bar = document.getElementById("updQBar");
+    if (bar){
+      [].slice.call(scr.querySelectorAll("[data-qhide]")).forEach(function(el){ el.style.display = ""; el.removeAttribute("data-qhide"); });
+      bar.parentNode.removeChild(bar); return;
+    }
+    bar = document.createElement("div");
+    bar.id = "updQBar";
+    bar.style.cssText = "padding:8px 12px";
+    bar.innerHTML = '<input id="updQ" type="search" placeholder="دوّر على حد بالاسم" autocomplete="off" ' +
+      'style="width:100%;box-sizing:border-box;border:1px solid #d7dde3;border-radius:10px;padding:9px 12px;font:inherit" />';
+    var host = scr.querySelector(".scroll") || scr;
+    host.insertBefore(bar, host.firstChild);
+    var inp = document.getElementById("updQ");
+    inp.addEventListener("input", function(){
+      var q = inp.value.trim().toLowerCase();
+      [].slice.call(scr.querySelectorAll("[data-qhide]")).forEach(function(el){ el.style.display = ""; el.removeAttribute("data-qhide"); });
+      if (!q) return;
+      [].slice.call(scr.querySelectorAll("[data-stuser]")).forEach(function(r){
+        if (r.textContent.toLowerCase().indexOf(q) > -1) return;
+        r.setAttribute("data-qhide", "1"); r.style.display = "none";
+      });
+    });
+    setTimeout(function(){ try { inp.focus(); } catch(e){} }, 80);
+  };
   $("updMenu").onclick = function(){ openSheet("menuSheet"); };
   $("updList").addEventListener("click", function(ev){
     var r = ev.target.closest ? ev.target.closest("[data-stuser]") : null;
