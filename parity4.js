@@ -328,6 +328,16 @@
   function reload(gid, cb){
     return W.jget(gurl(gid)).catch(function(){ return null; }).then(function(v){
       if (v) P.groups[gid] = v;
+      /* a new name or picture has to reach the open chat header and the inbox row,
+         not only the sheet that shows it */
+      if (v && !v.error){
+        (ST.threads || []).forEach(function(t){ if (t.key === "g:" + gid){ if (v.name) t.name = v.name; if (v.icon !== undefined) t.icon = v.icon; } });
+        if (ST.thread && ST.thread.gid === gid){
+          if (v.name) ST.thread.name = v.name;
+          var cn = document.getElementById("chName");
+          if (cn && v.name) cn.textContent = v.name;
+        }
+      }
       if (cb) cb();
       if (ST.thread && ST.thread.gid === gid) P.renderGroup(ST.thread);
     });
