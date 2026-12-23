@@ -1,4 +1,4 @@
-/* parity6.js — status viewers, my statuses, two-step lock, linked devices, delete-account request */
+/* parity6.js — status viewers, my statuses, device PIN lock, linked devices, delete-account request */
 (function(){
   var W = window.__W; if (!W) return;
   var ST = W.ST, BASE = W.BASE, P = window.__P = window.__P || {};
@@ -73,7 +73,7 @@
     head.appendChild(b);
   }, 2000);
 
-  /* ---------- two-step lock (device lock on top of the account password) ---------- */
+  /* ---------- قفل برمز: a lock for THIS device, not protection for the account ---------- */
   function sha(txt){
     if (!window.crypto || !crypto.subtle) return Promise.resolve(String(txt));
     return crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)).then(function(buf){
@@ -84,16 +84,18 @@
     W.jget(BASE + "/users/" + me() + "/twoStep.json").catch(function(){ return null; }).then(function(cur){
       var on = !!cur;
       var h = '<div class="wgroup" style="margin-top:0">' +
-        '<div class="wrow"><div class="txt"><div class="t">التحقق بخطوتين</div><div class="s">' + (on ? "مفعّل على الحساب ده" : "مش مفعّل") + '</div></div>' +
+        '<div class="wrow"><div class="txt"><div class="t">قفل برمز</div><div class="s">' + (on ? "مفعّل" : "مش مفعّل") + '</div></div>' +
         '<label style="margin-inline-start:auto"><input type="checkbox" id="tsOn" ' + (on ? "checked" : "") + ' style="width:20px;height:20px;accent-color:#1DAA61" /></label></div>' +
         '</div><div id="tsBox"></div>' +
-        '<div style="padding:10px 16px;font-size:12.5px;color:var(--dim);line-height:1.7">لما تفعّلها، التطبيق بيطلب رمز ٦ أرقام في كل مرة تفتح فيها على جهاز جديد. الرمز بيتحفظ مشفّر ومحدش يقدر يشوفه.</div>';
-      overlay("التحقق بخطوتين", h);
+        '<div style="padding:10px 16px;font-size:12.5px;color:var(--dim);line-height:1.8">' +
+        'القفل ده بيحمي الجهاز اللي إنت عليه: لو حد فتح التطبيق على الموبايل بتاعك وهو مفتوح، مش هيقدر يدخل من غير الرمز.<br>' +
+        'اللي معاه كلمة سر حسابك يقدر يدخل من جهاز تاني — القفل ده مش حماية للحساب نفسه. الرمز بيتحفظ مشفّر ومحدش يقدر يشوفه، ولا بيتسأل تاني على الجهاز ده.</div>';
+      overlay("قفل برمز", h);
       var box = document.getElementById("tsBox");
       var cb = document.getElementById("tsOn");
       if (cb) cb.onchange = function(){
         if (!this.checked){
-          W.jdel(BASE + "/users/" + me() + "/twoStep.json").then(function(){ W.toast("اتقفل التحقق"); P.openTwoStep(); });
+          W.jdel(BASE + "/users/" + me() + "/twoStep.json").then(function(){ W.toast("اتشال القفل"); P.openTwoStep(); });
           return;
         }
         box.innerHTML = '<div class="wgroup"><div class="wrow"><div class="txt"><div class="t">اختار رمز ٦ أرقام</div></div></div>' +
@@ -104,13 +106,13 @@
           if (!/^\d{6}$/.test(pin)){ W.toast("الرمز لازم ٦ أرقام"); return; }
           sha(pin).then(function(h2){
             return W.jput(BASE + "/users/" + me() + "/twoStep.json", {hash:h2, at:Date.now()});
-          }).then(function(){ W.toast("اتفعّل التحقق ✅"); P.openTwoStep(); }).catch(function(){ W.toast("مقدرتش أحفظ"); });
+          }).then(function(){ W.toast("اتفعّل القفل ✅"); P.openTwoStep(); }).catch(function(){ W.toast("مقدرتش أحفظ"); });
         };
       };
     });
   };
 
-  /* ---------- two-step enforcement at sign-in ---------- */
+  /* ---------- the lock is asked for before the session starts ---------- */
   function authClearLocal(){
     try {
       localStorage.removeItem("sarehni.idt"); localStorage.removeItem("sarehni.rt");
@@ -128,12 +130,12 @@
   };
   P.askTwoStep = function(user, rec, done){
     var h = '<div style="padding:4px 16px 16px">' +
-      '<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px">الحساب ده عليه تحقق بخطوتين. اكتب رمز الـ٦ أرقام اللي اخترته، وهيتفتح على الجهاز ده من غير ما يسألك تاني.</div>' +
+      '<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px">الجهاز ده عليه قفل برمز. اكتب الرمز الـ٦ أرقام اللي اخترته، وهيتفتح من غير ما يسألك تاني على الجهاز ده.</div>' +
       '<input id="tsGatePin" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••" style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #d7dde3;text-align:center;letter-spacing:8px;font-size:22px" />' +
       '<div id="tsGateErr" style="color:#e53935;font-size:12.5px;margin-top:8px;min-height:16px"></div>' +
       '<button id="tsGateGo" style="margin-top:10px;width:100%;border:0;border-radius:12px;background:#1DAA61;color:#fff;font:inherit;font-weight:600;padding:13px;cursor:pointer">تأكيد</button>' +
       '<button id="tsGateCancel" style="margin-top:8px;width:100%;border:0;background:none;color:#667781;font:inherit;padding:10px;cursor:pointer">رجوع</button></div>';
-    overlay("التحقق بخطوتين", h);
+    overlay("قفل برمز", h);
     var tries = 0;
     var go = function(){
       var inp = document.getElementById("tsGatePin"), err = document.getElementById("tsGateErr");
@@ -232,7 +234,7 @@
     var grp = document.createElement("div");
     grp.className = "wgroup";
     grp.innerHTML =
-      '<div class="wrow" id="setTwo"><div class="txt"><div class="t">التحقق بخطوتين</div><div class="s">رمز ٦ أرقام مع كلمة السر</div></div></div>' +
+      '<div class="wrow" id="setTwo"><div class="txt"><div class="t">قفل برمز</div><div class="s">قفل للجهاز ده برمز ٦ أرقام</div></div></div>' +
       '<div class="wrow" id="setDev"><div class="txt"><div class="t">الأجهزة على المتصفح ده</div><div class="s">الجلسات اللي دخلت Wasi من المتصفح ده</div></div></div>' +
       '<div class="wrow danger" id="setDelAcc"><div class="txt"><div class="t">حذف الحساب</div><div class="s">طلب بيتشاف من الإدارة</div></div></div>';
     var logout = document.getElementById("doLogout");
