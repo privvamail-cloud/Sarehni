@@ -334,8 +334,11 @@
   }
 
   function bindInfo(){
-    var body = document.getElementById("msgSheetBody"); if (!body || body.getAttribute("data-gbound")) return;
-    body.setAttribute("data-gbound", "1");
+    var body = document.getElementById("msgSheetBody"); if (!body || body.__ginfoBound) return;
+    /* the sheet body is reused by every screen: a flag on the element keeps exactly one
+       delegated listener, while the old attribute dance re-bound it and made every tap
+       (promote, kick, rename) run twice and cancel itself out */
+    body.__ginfoBound = 1;
     body.addEventListener("click", function(ev){
       var gid = P.infoGid; if (!gid) return;
       var g = P.groups[gid] || {};
@@ -345,7 +348,7 @@
       if (u){
         var cur = roleOf(g, u);
         W.jput(BASE + "/groups/" + gid + "/members/" + u + "/role.json", cur === "admin" ? "member" : "admin").then(function(){
-          return sysMsg(gid, (cur === "admin" ? "بقى " : "بقى ") + nameOf(u) + (cur === "admin" ? " عضو" : " مشرف"));
+          return sysMsg(gid, cur === "admin" ? ("شال " + nameOf(me()) + " إشراف " + nameOf(u)) : ("خلّى " + nameOf(me()) + " " + nameOf(u) + " مشرف"));
         }).then(function(){ return reload(gid, function(){ P.openGroupInfo(gid); }); });
         return;
       }
@@ -360,11 +363,35 @@
         return;
       }
       if (b.getAttribute("data-grename")){
-        var nm = prompt("اسم المجموعة الجديد", g.name || "");
-        if (!nm) return;
-        W.jput(BASE + "/groups/" + gid + "/name.json", nm).then(function(){
-          return sysMsg(gid, "غيّر " + nameOf(me()) + " اسم المجموعة لـ «" + nm + "»");
-        }).then(function(){ return reload(gid, function(){ P.openGroupInfo(gid); }); });
+        /* a native prompt() is blocked in app webviews and looks nothing like the rest of
+           the app, so the new name is typed into the same sheet */
+        document.getElementById("msgSheetT").textContent = "اسم المجموعة";
+        document.getElementById("msgSheetBody").innerHTML =
+          '<div style="padding:2px 0 10px">' +
+          '<input id="gRenInp" value="' + esc(g.name || "") + '" autocomplete="off" ' +
+          'style="width:100%;box-sizing:border-box;border:1px solid #d0d7de;border-radius:10px;padding:9px 10px;font:inherit" />' +
+          '<div id="gRenErr" style="font-size:12.5px;color:#e53935;margin-top:6px"></div>' +
+          '<button class="sbtn" id="gRenGo" style="margin-top:8px">حفظ</button></div>';
+        var saveName = function(){
+          var inp = document.getElementById("gRenInp"), err = document.getElementById("gRenErr");
+          var nm = (inp && inp.value || "").trim();
+          if (err) err.textContent = "";
+          if (!nm){ if (err) err.textContent = "اكتب اسم للمجموعة"; return; }
+          if (nm === (g.name || "")){ P.openGroupInfo(gid); return; }
+          if (nm.length > 40){ if (err) err.textContent = "الاسم طويل أوي"; return; }
+          var go = document.getElementById("gRenGo"); if (go) go.disabled = true;
+          W.jput(BASE + "/groups/" + gid + "/name.json", nm).then(function(v){
+            if (v && v.error){ if (err) err.textContent = "مقدرتش أحفظ الاسم"; if (go) go.disabled = false; return; }
+            return sysMsg(gid, "غيّر " + nameOf(me()) + " اسم المجموعة لـ «" + nm + "»").catch(function(){})
+              .then(function(){ reload(gid, function(){ P.openGroupInfo(gid); W.loadInbox(); W.toast("اتغير الاسم"); }); });
+          });
+        };
+        var rgo = document.getElementById("gRenGo"); if (rgo) rgo.onclick = saveName;
+        var rin = document.getElementById("gRenInp");
+        if (rin){
+          rin.addEventListener("keydown", function(ev){ if (ev.key === "Enter"){ ev.preventDefault(); saveName(); } });
+          setTimeout(function(){ try{ rin.focus(); rin.select(); }catch(e){} }, 120);
+        }
         return;
       }
       if (b.getAttribute("data-gicon")){
@@ -404,7 +431,6 @@
         }).join("") + '</div>';
         document.getElementById("msgSheetT").textContent = "إضافة أعضاء";
         document.getElementById("msgSheetBody").innerHTML = hh;
-        body.removeAttribute("data-gbound");
         var addByUser = function(){
           var inp = document.getElementById("gAddUser"), err = document.getElementById("gAddErr");
           var u = (inp && inp.value || "").trim().toLowerCase().replace(/^@/, "");
@@ -430,7 +456,6 @@
           if (!bb) return;
           var who = bb.getAttribute("data-gaddone");
           body.removeEventListener("click", addHandler);
-          body.removeAttribute("data-gbound");
           W.jput(BASE + "/groups/" + gid + "/members/" + who + ".json", {role:"member", joinedAt:Date.now()}).then(function(){
             return W.jput(BASE + "/groupIndex/" + who + "/" + gid + ".json", 1).catch(function(){});
           }).then(function(){ return sysMsg(gid, "ضاف " + nameOf(me()) + " " + nameOf(who) + " للمجموعة"); })
