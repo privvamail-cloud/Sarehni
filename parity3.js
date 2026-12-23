@@ -180,7 +180,7 @@
       var gone = 0;
       try {
         /* only the throwaway keys: cached sizes, per-chat read marks, device snapshots.
-           The session, the theme, the seen list and the two-step device marks stay. */
+           The session, the theme, the seen list and the device-lock marks stay. */
         var drop = /^(wasi_size_|wasi_device_|wasi_.+_lr_)/;
         var kill = [];
         for (var i = 0; i < localStorage.length; i++){
