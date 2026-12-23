@@ -548,7 +548,7 @@
   function exportChat(t){
     if (!t) return;
     var nm = t.name || t.other || "محادثة";
-    var out = ["محادثة واتساب - وسي", nm, ""];
+    var out = ["محادثة Wasi", nm, ""];
     (t.msgs || []).forEach(function(m){
       var when = "";
       try { when = new Date(m.ts || 0).toLocaleString("ar-EG"); } catch(e){ when = String(m.ts || ""); }
