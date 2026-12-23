@@ -47,7 +47,13 @@
     loadMe().then(function(u){
       var pr = u.privacy || {};
       var on = function(k, d){ return pr[k] === undefined ? d : !!pr[k]; };
+      /* the two switches that used to live only on the old privacy screen are here now,
+         so there is one privacy screen and nothing is lost */
+      var meRec = (ST.me || {});
       var h = '<div class="wgroup" style="margin-top:0">' +
+        toggleRow("pvOnline", "اظهر \"متصل الآن\"", "الناس تشوف انت متصل ولا لأ", meRec.showOnline !== false) +
+        toggleRow("pvVisits", "اظهر عدد الزوار", "عدد الناس اللي فتحوا بروفايلك", meRec.showVisits !== false) +
+        '</div><div class="wgroup">' +
         toggleRow("pvSeen", "آخر ظهور", "مين يقدر يشوف آخر ظهور ليك", on("lastSeen", true)) +
         toggleRow("pvPhoto", "صورة البروفايل", "مين يقدر يشوف صورتك", on("photo", true)) +
         toggleRow("pvAbout", "نبذة عنك", "مين يقدر يشوف النبذة", on("about", true)) +
@@ -56,6 +62,17 @@
         '</div>' +
         '<div style="padding:10px 16px;font-size:12.5px;color:var(--dim);line-height:1.7">الإعدادات دي بتتحفظ في حسابك وبتحكم اللي بيتعرض للتانين في شاشة جهة الاتصال.</div>';
       overlay("الخصوصية", h);
+      [["pvOnline","showOnline"],["pvVisits","showVisits"]].forEach(function(pair){
+        var el = document.getElementById(pair[0]);
+        if (!el) return;
+        el.onchange = function(){
+          var v = this.checked;
+          ST.me = ST.me || {};
+          ST.me[pair[1]] = v;
+          if (ST.users && ST.users[me()]) ST.users[me()][pair[1]] = v;
+          saveField(pair[1], v).then(function(){ W.toast("اتحفظ"); });
+        };
+      });
       [["pvSeen","lastSeen"],["pvPhoto","photo"],["pvAbout","about"],["pvRead","receipts"],["pvGroups","groups"]].forEach(function(pair){
         var el = document.getElementById(pair[0]);
         if (!el) return;
@@ -201,6 +218,21 @@
       };
     }
   };
+  /* the You tab pointed at an older privacy screen with two switches and two dead rows;
+     it now opens the same privacy screen the settings row opens */
+  (function(){
+    var yp = document.getElementById("youPrivacy");
+    if (!yp) return;
+    var c = yp.cloneNode(true);
+    yp.parentNode.replaceChild(c, yp);
+    c.onclick = function(ev){ ev.stopPropagation(); P.openPrivacy(); };
+    var yl = document.getElementById("youLists");
+    if (yl){
+      var c2 = yl.cloneNode(true);
+      yl.parentNode.replaceChild(c2, yl);
+      c2.onclick = function(ev){ ev.stopPropagation(); P.openLists(); };
+    }
+  })();
   Object.keys(map).forEach(function(id){
     var el = document.getElementById(id);
     if (!el) return;
