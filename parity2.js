@@ -273,11 +273,7 @@
     }
     if (b.getAttribute("data-cdel")){
       W.closeSheets();
-      W.askConfirm("تحذف الدردشة من قائمتك؟", function(){
-        W.jput(BASE + "/dmCleared/" + W.pairOf(me(), o) + "/" + me() + ".json", Date.now()).catch(function(){});
-        P.savePref(o, {del: Date.now()});
-        ST.thread = null; W.show("inbox"); W.loadInbox(); W.toast("اتحذفت");
-      }, true);
+      W.askConfirm("تحذف الدردشة من قائمتك؟ الرسايل مش هتتمسح عند الطرف التاني.", function(){ P.deleteChat(o); }, true);
     }
   });
 
